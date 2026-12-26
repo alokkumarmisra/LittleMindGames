@@ -1,4 +1,4 @@
-﻿
+
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
   html { height: 100%; }
@@ -353,12 +353,6 @@
   @media (min-width: 1024px) {
     .hub-grid {
       grid-template-columns: repeat(4, 1fr);
-    }
-  }`r`n    .hub-grid { grid-template-columns: repeat(2, 1fr); gap: clamp(8px, 2.5vw, 14px); }`r`n  }reens */
-  @media (max-width: 520px) {
-    .hub-grid {
-      grid-template-columns: repeat(2, 1fr);
-      gap: clamp(8px, 2.5vw, 14px);
     }
   }
 
@@ -2598,8 +2592,48 @@
     .hindi-hero { width: clamp(90px, 20vh, 150px); height: clamp(90px, 20vh, 150px); font-size: clamp(55px, 13vh, 100px); }
   }
 
-  
+  @media (min-width: 768px) {
     .opt { width: 130px; height: 130px; }
+  }
+
+  /* ---------- accessibility: visible keyboard focus, smaller phones ---------- */
+  :focus-visible {
+    outline: 3px solid #9457e8;
+    outline-offset: 3px;
+  }
+
+  .parent-reset {
+    margin: 10px auto 4px;
+    padding: 6px 12px;
+    font-family: inherit;
+    font-size: 12px;
+    color: #4a6fa5;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(74, 111, 165, 0.3);
+    border-radius: 10px;
+    cursor: pointer;
+    opacity: 0.85;
+  }
+  .parent-reset:hover { opacity: 1; }
+
+  @media (max-width: 360px) {
+    .screen { padding-left: 8px; padding-right: 8px; }
+    .options { gap: 8px; }
+    .opt { width: clamp(64px, 18vw, 80px); height: clamp(64px, 18vw, 80px); font-size: clamp(24px, 7vw, 34px); }
+    .topbar { gap: 6px; }
+    .sound-btn, .home-btn { min-width: 40px; min-height: 40px; }
+  }
+
+  /* Respect the OS "reduce motion" setting: keep games fully playable,
+     just remove continuous/looping decorative animations. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+    .bg-float, .bubble, .ambient-sparkle, .fly-star, .sparkle { display: none !important; }
   }
 
 

@@ -76,6 +76,16 @@
     <button class="btn btn-orange" onclick="openCertificate()">🏅 My Certificate</button>
   </div>
 
+  <div class="hub-section install-section">
+    <div class="install-title">📲 Play on your phone!</div>
+    <p class="install-sub">Install this app for easy play anytime.</p>
+    <div class="install-buttons">
+      <button class="btn btn-green install-btn" id="btn-install-android" onclick="installForAndroid()">🤖 Download for Android</button>
+      <button class="btn btn-blue install-btn" id="btn-install-ios" onclick="installForIOS()">🍎 Download for iPhone / iPad</button>
+    </div>
+    <div id="install-note" class="install-note" aria-live="polite"></div>
+  </div>
+
   <div class="total-stars">⭐ Total stars: <span class="star-count">0</span></div>
   <button type="button" class="parent-reset" onclick="resetProgress()">Parent: reset progress</button>
 </div>

@@ -5315,6 +5315,67 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
+
+/* ============================================================
+   APP INSTALL (PWA) ? Android / iOS download buttons
+   ============================================================ */
+let deferredInstallPrompt = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  showInstallNote("✅ App installed! You can open it from your home screen.");
+});
+
+function isStandaloneApp() {
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+
+function showInstallNote(msg) {
+  const el = document.getElementById("install-note");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.toggle("show", !!msg);
+}
+
+async function installForAndroid() {
+  if (isStandaloneApp()) {
+    showInstallNote("✅ This app is already installed on your device.");
+    return;
+  }
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    try {
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice && choice.outcome === "accepted") {
+        showInstallNote("✅ Installing... Find Little Mind Games on your home screen.");
+      } else {
+        showInstallNote("To install later: open browser menu (⋮) and tap \"Install app\" or \"Add to Home screen\".");
+      }
+    } catch (e) {
+      showInstallNote("To install: open browser menu (⋮) and tap \"Install app\" or \"Add to Home screen\".");
+    }
+    deferredInstallPrompt = null;
+    return;
+  }
+  showInstallNote("To download/install on Android:\n1. Open this page in Chrome.\n2. Tap the menu (⋮) at top-right.\n3. Tap \"Install app\" or \"Add to Home screen\".\n4. Confirm to install.");
+}
+
+function installForIOS() {
+  if (isStandaloneApp()) {
+    showInstallNote("✅ This app is already installed on your device.");
+    return;
+  }
+  const isiOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (isiOS) {
+    showInstallNote("To download/install on iPhone/iPad:\n1. Open this page in Safari.\n2. Tap the Share button (⬆️).\n3. Scroll down and tap \"Add to Home Screen\".\n4. Tap \"Add\".");
+  } else {
+    showInstallNote("To install on iPhone/iPad:\n1. Open this page in Safari on your iPhone/iPad.\n2. Tap Share (⬆️).\n3. Tap \"Add to Home Screen\".\n4. Tap \"Add\".\n\nOn Android, use the Android button instead.");
+  }
+}
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js").catch(() => {

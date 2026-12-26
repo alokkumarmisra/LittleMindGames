@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <!-- Google Tag Manager -->
@@ -10,17 +10,23 @@
 </script>
 <!-- End Google Tag Manager -->
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="Fun educational games for Nursery, Preschool, Kindergarten and Class 1–3: numbers, letters, Hindi, colors, shapes, tracing and more.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Little Mind Games">
 <meta name="theme-color" content="#7ed6ff">
 <title>Little Mind Games 🎈 Nursery to Class 3</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon-192.svg">
+<link rel="apple-touch-icon" href="icon-192.svg">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<noscript><div style="padding:16px;margin:12px;background:#fff3cd;color:#5c3b00;border-radius:12px;font-family:Arial,sans-serif;text-align:center;">Little Mind Games needs JavaScript turned on to play.</div></noscript>
 
-<button id="music-btn" title="Music on/off" onclick="toggleMusicBtn()">🎵</button>
+<button id="music-btn" title="Music on/off" aria-label="Toggle background music" onclick="toggleMusicBtn()">🎵</button>
 
 <canvas id="confetti"></canvas>
 
@@ -71,6 +77,7 @@
   </div>
 
   <div class="total-stars">⭐ Total stars: <span class="star-count">0</span></div>
+  <button type="button" class="parent-reset" onclick="resetProgress()">Parent: reset progress</button>
 </div>
 
 <!-- ========== CATEGORY: NUMBER & MATH ========== -->
@@ -989,16 +996,16 @@
 <div class="screen scrollable" id="screen-case">
   <div class="topbar">
     <button class="home-btn" onclick="goHome()">🏠</button>
-    <span id="cs-round">Round 1 / 10</span>
+    <span id="case-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
       <button class="sound-btn" onclick="toggleSound()">🔊</button>
     </span>
   </div>
-  <div class="prompt" id="cs-prompt">Find the small letter that matches! 👇</div>
-  <div class="case-hero-slot" id="cs-hero"></div>
-  <div class="options" id="cs-options"></div>
-  <div class="feedback" id="cs-fb"></div>
+  <div class="prompt" id="case-prompt">Find the small letter that matches! 👇</div>
+  <div class="case-hero-slot" id="case-hero"></div>
+  <div class="options" id="case-options"></div>
+  <div class="feedback" id="case-fb"></div>
 </div>
 
 <!-- ========== GAME 18: TEEN NUMBERS (11–20 ten-frame) ========== -->
@@ -1329,10 +1336,7 @@
     </span>
   </div>
   <div class="prompt" id="mmg-prompt">Which one is longer? Measure and compare! 📏</div>
-  <div class="compare-row" id="mmg-row">
-    <div class="group" id="mmg-left"></div>
-    <div class="group" id="mmg-right"></div>
-  </div>
+  <div class="compare-row" id="mmg-row"></div>
   <div class="feedback" id="mmg-fb"></div>
 </div>
 
@@ -1391,8 +1395,9 @@
   </div>
 
   <div class="cert-name-row no-print" id="cert-name-row">
+    <label for="cert-name" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">Your name for the certificate</label>
     <input class="cert-name-input" id="cert-name" type="text" maxlength="24"
-           placeholder="Write your name here!" oninput="updateCertName()">
+           placeholder="Write your name here!" oninput="updateCertName()" autocomplete="name" aria-label="Your name for the certificate">
   </div>
 
   <div class="certificate" id="certificate">

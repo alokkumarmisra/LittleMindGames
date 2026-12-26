@@ -1,4 +1,4 @@
-﻿
+
 "use strict";
 /* ============================================================
    LITTLE MIND GAMES — 17 games for Nursery, Pre-School & Class 1.
@@ -7,6 +7,8 @@
    ============================================================ */
 
 const $ = (id) => document.getElementById(id);
+const qs = (sel, root = document) => root.querySelector(sel);
+const qsa = (sel, root = document) => [...root.querySelectorAll(sel)];
 const OBJECTS  = ["🍎","🎈","⭐","🐤","🍓","🚗","🦋","🐟","🌸","⚽","🧁","🐢"];
 const MEM_EMOJI = ["🐶","🐱","🐰","🦊","🐼","🐸","🦁","🐷"];
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
@@ -17,6 +19,9 @@ const WORDS = [
   ["🚗","Car"],["🌳","Tree"],["🐤","Duck"],["🍇","Grapes"],["🦋","Butterfly"],
   ["👑","Crown"],["🏠","House"],["🥕","Carrot"],["🐷","Pig"],["⭐","Star"],
   ["🎩","Hat"],["🍕","Pizza"],["🐝","Bee"],["🚀","Rocket"],["🧀","Cheese"],
+  ["🍦","Ice cream"],["🍯","Jam"],["🪁","Kite"],["📓","Notebook"],["🦉","Owl"],
+  ["👸","Queen"],["☂️","Umbrella"],["🎻","Violin"],["🍉","Watermelon"],
+  ["🎼","Xylophone"],["🧘","Yoga"],["🦓","Zebra"],
 ];
 
 /* Rhyming pairs for Rhyme Time: [emojiA, wordA, emojiB, wordB] — both words rhyme! */
@@ -61,7 +66,7 @@ const SHAPES = [
 const HINDI_VOWELS = [
   ["अ","अंगूर","🍇"],["आ","आम","🥭"],["इ","इमली","🌳"],["ई","ईख","🌱"],
   ["उ","उल्लू","🦉"],["ऊ","ऊन","🐑"],["ए","एक","1️⃣"],["ऐ","ऐनक","👓"],
-  ["ओ","ओली","🪁"],["औ","औरत","👩"],["अं","अनार","🔴"],["ऋ","ऋषि","🧘"],
+  ["ओ","ओठ","👄"],["औ","औरत","👩"],["अं","अंक","🔢"],["ऋ","ऋषि","🧘"],
 ];
 /* Hindi consonants (व्यंजन) — first few, kid-friendly */
 const HINDI_CONSONANTS = [
@@ -70,7 +75,7 @@ const HINDI_CONSONANTS = [
   ["ट","टमाटर","🍅"],["ठ","ठेला","🛒"],["ड","ड्रम","🥁"],["ढ","ढोल","🥁"],
   ["त","तरबूज़","🍉"],["थ","थैला","🛍️"],["द","दवा","💊"],["ध","धनुष","🏹"],
   ["न","नाक","👃"],["प","पतंग","🪁"],["फ","फूल","🌸"],["ब","बंदर","🐒"],
-  ["भ","भीड़","👥"],["म","मछली","🐟"],["य","याक","—"],["र","रथ","🛺"],
+  ["भ","भीड़","👥"],["म","मछली","🐟"],["य","योग","🧘"],["र","रथ","🛺"],
   ["ल","लड्डू","🟠"],["व","वन","🌳"],["श","शेर","🦁"],["ष","षट्कोण","⬡"],
   ["स","सूरज","☀️"],["ह","हाथी","🐘"],
 ];
@@ -79,6 +84,61 @@ let mode = null;      // which game is running
 let stars = 0;        // total stars across the hub
 let locked = false;   // block taps during animations
 let soundOn = true;   // voice (speech synthesis) toggle
+let certName = "";    // remembered name on the certificate
+
+/* ---------------- local progress persistence ---------------- */
+const STORAGE_KEY = "littlemindgames-progress-v1";
+const prefersReducedMotion = window.matchMedia
+  ? window.matchMedia("(prefers-reduced-motion: reduce)")
+  : { matches: false };
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (data && typeof data === "object") {
+      stars = Number.isFinite(data.stars) ? Math.max(0, Math.floor(data.stars)) : 0;
+      gamesWon = new Set(Array.isArray(data.gamesWon) ? data.gamesWon.filter(x => typeof x === "string") : []);
+      soundOn = data.soundOn !== false;
+      musicOn = data.musicOn !== false;
+      certName = typeof data.certName === "string" ? data.certName.slice(0, 24) : "";
+    }
+  } catch (e) { /* storage unavailable or corrupted — start fresh */ }
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      stars,
+      gamesWon: [...gamesWon],
+      soundOn,
+      musicOn,
+      certName,
+    }));
+  } catch (e) { /* private mode / quota — game still works in memory */ }
+}
+
+/* Parent-accessible reset with confirmation */
+function resetProgress() {
+  if (!window.confirm("Reset all stars, completed games and certificate progress? This cannot be undone.")) return;
+  stars = 0;
+  gamesWon = new Set();
+  certName = "";
+  soundOn = true;
+  musicOn = true;
+  locked = false;
+  saveProgress();
+  document.querySelectorAll(".sound-btn").forEach(b => b.textContent = "🔊");
+  const mb = $("music-btn");
+  if (mb) mb.textContent = "🎵";
+  ensureMusicBus();
+  if (musicGain) musicGain.gain.value = 1;
+  updateMusicForScreen();
+  updateStars();
+  if (mode === "cert") openCertificate();
+  sndPop();
+}
 
 /* ---------------- sound effects (Web Audio, no files) ---------------- */
 let audioCtx = null;
@@ -87,7 +147,10 @@ function ensureAudio() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (AC) audioCtx = new AC();
   }
-  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  if (audioCtx && audioCtx.state === "suspended") {
+    const p = audioCtx.resume();
+    if (p && typeof p.catch === "function") p.catch(() => {});
+  }
 }
 
 function tone(freq, start, dur, type = "sine", vol = 0.25) {
@@ -168,8 +231,9 @@ function musicNote(freq, when, dur, type, vol) {
 
 /* scheduler: runs every 120ms and queues notes ~0.35s ahead */
 function musicSchedule() {
-  if (!musicTrack) return;
-  const t = MUSIC_TRACKS[musicTrack];
+  if (!musicTrack || !audioCtx) return;
+  if (document.hidden) { musicNextTime = audioCtx.currentTime + 0.1; return; }
+  const t = MUSIC_TRACKS[musicTrack] || MUSIC_TRACKS.home;
   const stepDur = 60 / t.bpm;                       // seconds per step
   while (musicNextTime < audioCtx.currentTime + 0.35) {
     const m = t.melody[musicStep % t.melody.length];
@@ -188,9 +252,10 @@ function startMusic(trackName) {
   ensureAudio();
   ensureMusicBus();
   if (!audioCtx) return;               // no Web Audio -> no music, game still works
-  if (!musicOn || musicTrack === trackName) return;
+  const safeTrack = MUSIC_TRACKS[trackName] ? trackName : "home";
+  if (!musicOn || musicTrack === safeTrack) return;
   stopMusic();
-  musicTrack = trackName;
+  musicTrack = safeTrack;
   musicStep = 0;
   musicNextTime = audioCtx.currentTime + 0.1;
   musicTimer = setInterval(musicSchedule, 120);
@@ -209,35 +274,35 @@ function toggleMusicBtn() {
   if (musicGain) musicGain.gain.value = musicOn ? 1 : 0;
   if (musicOn) updateMusicForScreen();  // resume current screen's track
   else stopMusic();
+  saveProgress();
 }
 
 /* keep the right track playing whenever the screen changes.
    Every game belongs to a "game type": Numbers & Math, Letters & Words,
    or Colors/Shapes/Fun — each with its own slow background music. */
+/* Every key below is an actual `mode` value used by a game, and every value
+   is a real track in MUSIC_TRACKS (home / numbers / letters / fun). */
 const MUSIC_FOR_MODE = {
+  /* Numbers & Math */
   count: "numbers", order: "numbers", moreless: "numbers", missing: "numbers",
   add: "numbers", sub: "numbers", hundred: "numbers", logic: "numbers", teen: "numbers",
+  sprint: "numbers", tables: "numbers", compare: "numbers", clock: "numbers", money: "numbers",
+  neighbors: "numbers", evenodd: "numbers", skip: "numbers", bonds: "numbers", place: "numbers",
+  division: "numbers", measurement: "numbers", numgrid: "numbers", fraction: "numbers",
+  /* Letters & Words */
   alphabet: "letters", words: "letters", tracing: "letters", hindi: "letters", hinditrace: "letters",
   rhymes: "letters", fillin: "letters", abcorder: "letters", vowels: "letters",
-  hunt: "letters", case: "letters",
-  colors: "fun", shapes: "fun", patterns: "fun", odd: "fun", memory: "fun", daysmonths: "fun",
-  /* Class 1–3 games */
-  sprint: "numbers", tables: "numbers", compare: "numbers", clock: "numbers", money: "numbers",
-  spell: "letters",
-  /* extra Numbers & Math games */
-  neighbors: "numbers", evenodd: "numbers", skip: "numbers", bonds: "numbers", place: "numbers",
-  /* Color games */
-  colorsplash: "colorsplash", mixedmatch: "mixedmatch", shadowcolors: "shadowcolors",
-  rainboworder: "rainboworder", colorsort: "colorsort", colormaze: "colormaze",
-  colorbingo: "colorbingo", colorwheel: "colorwheel", colorpattern: "colorpattern",
-  colorguess: "colorguess", colormix: "colormix", colormemory: "colormemory", colorspeed: "colorspeed",
-  /* Shape & Fun games */
-  shapebuild: "shapebuild", symmetry: "symmetry", shapememory: "shapememory",
-  buildpattern: "buildpattern", shapesort: "shapesort",
-  shapetracing: "shapetracing", shapecount: "shapecount", shapemaze: "shapemaze", halveshape: "halveshape",
-  /* Big Kids games */
-  fraction: "fraction", shapepuzzle: "shapepuzzle", logicgrid: "logicgrid", numgrid: "numgrid",
-  division: "division", measurement: "measurement", patfinder: "patfinder", wordscramble: "wordscramble",
+  hunt: "letters", case: "letters", spell: "letters", wordscramble: "letters",
+  /* Colors, Shapes & Fun */
+  colors: "fun", csplash: "fun", mmatch: "fun", shadow: "fun", rainbow: "fun",
+  csort: "fun", cmaze: "fun", cbingo: "fun", cwheel: "fun", cpattern: "fun",
+  colorguess: "fun", colormix: "fun", colormemory: "fun", colorspeed: "fun",
+  shapes: "fun", patterns: "fun", odd: "fun", memory: "fun", daysmonths: "fun",
+  shapebuild: "fun", symmetry: "fun", shapememory: "fun", buildpattern: "fun", shapesort: "fun",
+  shapetracing: "fun", shapecount: "fun", shapemaze: "fun", halveshape: "fun",
+  shapepuzzle: "fun", logicgrid: "fun", patfinder: "fun",
+  /* Certificate / menus use the calm home loop */
+  cert: "home",
 };
 
 function updateMusicForScreen() {
@@ -273,14 +338,32 @@ function toggleSound() {
   if (!soundOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
   document.querySelectorAll(".sound-btn").forEach(b => b.textContent = soundOn ? "🔊" : "🔇");
   if (soundOn) { ensureAudio(); sndPop(); }
+  saveProgress();
 }
 
 /* ---------------- screens + stars ---------------- */
+let navGeneration = 0; // guards delayed callbacks after navigation
+
 function show(id) {
+  const target = $(id);
+  if (!target) return;
+  navGeneration++;
+  locked = false;
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-  $(id).classList.add("active");
+  target.classList.add("active");
+  // clear transient reward particles so nothing floats over the next screen
+  qsa(".fly-star, .sparkle").forEach(el => el.remove());
+  if (id !== "screen-win") stopConfetti();
+  if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
   window.scrollTo(0, 0);
   updateMusicForScreen(); /* swap background music per game type */
+}
+
+/* Delayed game callbacks are cancelled automatically if the child navigates
+   away or restarts the game before the timer fires. */
+function later(fn, ms) {
+  const gen = navGeneration;
+  return setTimeout(() => { if (gen === navGeneration) fn(); }, ms);
 }
 
 function updateStars() {
@@ -320,6 +403,9 @@ function flyStar(x, y) {
 /* burst of little sparkles flying outward from a point */
 const SPARKLE_CHARS = ["✦", "✧", "⭐", "✨", "💛", "🩷", "💙"];
 function burstSparkles(x, y, n = 12) {
+  if (prefersReducedMotion.matches) return;
+  x = Number.isFinite(x) ? x : window.innerWidth / 2;
+  y = Number.isFinite(y) ? y : window.innerHeight / 2;
   for (let i = 0; i < n; i++) {
     const s = document.createElement("div");
     s.className = "sparkle";
@@ -340,14 +426,17 @@ function burstSparkles(x, y, n = 12) {
 function addStar(e) {
   stars++;
   updateStars();
-  if (e && e.clientX) {
+  saveProgress();
+  if (e && typeof e.clientX === "number" && e.clientX > 0) {
     flyStar(e.clientX, e.clientY);
     burstSparkles(e.clientX, e.clientY);
   }
 }
 
-/* ambient glitter twinkling across the sky */
+/* ambient glitter twinkling across the sky (paused when hidden or reduced-motion) */
 function ambientSparkle() {
+  if (document.hidden || prefersReducedMotion.matches) return;
+  if (qsa(".ambient-sparkle").length > 8) return; // cap DOM nodes on low-end devices
   const s = document.createElement("div");
   s.className = "ambient-sparkle";
   s.textContent = pick(["✦", "✧", "⋆", "✨"]);
@@ -358,7 +447,7 @@ function ambientSparkle() {
   document.body.appendChild(s);
   setTimeout(() => s.remove(), 3300);
 }
-setInterval(() => { if (Math.random() < 0.8) ambientSparkle(); }, 650);
+setInterval(() => { if (Math.random() < 0.8) ambientSparkle(); }, 900);
 
 /* glossy 3D bubbles drifting up the screen */
 const BUBBLE_COLORS = [
@@ -369,6 +458,8 @@ const BUBBLE_COLORS = [
   ["rgba(255,215,110,0.55)", "rgba(255,171,46,0.30)"],
 ];
 function spawnBubble() {
+  if (document.hidden || prefersReducedMotion.matches) return;
+  if (qsa(".bubble").length > 5) return; // cap DOM nodes
   const b = document.createElement("div");
   b.className = "bubble";
   const size = 18 + Math.random() * 52;
@@ -382,7 +473,7 @@ function spawnBubble() {
   document.body.appendChild(b);
   setTimeout(() => b.remove(), 15000);
 }
-setInterval(() => { if (Math.random() < 0.75) spawnBubble(); }, 900);
+setInterval(() => { if (Math.random() < 0.75) spawnBubble(); }, 1400);
 
 function clearFb(id) {
   const fb = $(id);
@@ -417,7 +508,13 @@ window.addEventListener("resize", resizeCanvas);
 window.addEventListener("orientationchange", () => setTimeout(resizeCanvas, 200));
 resizeCanvas();
 
+function stopConfetti() {
+  if (confettiBits.length) confettiBits = [];
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
 function burstConfetti(n = 120) {
+  if (prefersReducedMotion.matches) return;
   const colors = ["#ff5d8f","#ffb45d","#ffe066","#7ee081","#6ec6ff","#b98bff"];
   for (let i = 0; i < n; i++) {
     confettiBits.push({
@@ -516,6 +613,9 @@ function renderOptions(boxId, values, handler, builder) {
   box.innerHTML = "";
   values.forEach((v, i) => {
     const b = builder ? builder(v, i) : defaultOpt(v, i);
+    const label = typeof v === "object" && v !== null ? (v.name || v[0] || String(v)) : String(v);
+    if (!b.getAttribute("aria-label")) b.setAttribute("aria-label", label);
+    b.setAttribute("type", "button");
     b.onclick = (e) => handler(v, b, e);
     box.appendChild(b);
   });
@@ -550,43 +650,49 @@ function shapeDiv(name, color) {
   return d;
 }
 
+/* Every game mode maps to its starter so "Play Again" works for all games. */
+const GAME_STARTERS = {
+  count: startCount, order: startOrder, moreless: startMoreLess,
+  missing: startMissing, add: startAdd, sub: startSub,
+  alphabet: startAlphabet, words: startWords, colors: startColors,
+  csplash: startColorSplash, mmatch: startMixedMatch, shadow: startShadowColors,
+  rainbow: startRainbowOrder, csort: startColorSort, cmaze: startColorMaze,
+  cbingo: startColorBingo, cwheel: startColorWheel, cpattern: startColorPattern,
+  shapes: startShapes, patterns: startPatterns, odd: startOdd, memory: startMemory,
+  hundred: startHundred, logic: startLogic, tracing: startTracing,
+  hindi: startHindi, hinditrace: startHindiTrace, teen: startTeen,
+  daysmonths: startDaysMonths, sprint: startSprint, tables: startTables,
+  compare: startCompare, clock: startClock, money: startMoney, spell: startSpell,
+  neighbors: startNeighbors, evenodd: startEvenOdd, skip: startSkip,
+  bonds: startBonds, place: startPlace, rhymes: startRhymes, fillin: startFillIn,
+  abcorder: startAbcOrder, vowels: startVowels, hunt: startHunt, case: startCaseMatch,
+  /* Shapes & Fun + Big Kids + extra Color / Numbers games */
+  shapebuild: startShapeBuilder, symmetry: startSymmetry, shapememory: startShapeMemory,
+  buildpattern: startBuildPattern, shapesort: startShapeSort, fraction: startFractionFun,
+  shapepuzzle: startShapePuzzles, logicgrid: startLogicGrid, numgrid: startNumberGrid,
+  colorguess: startColorGuess, colormix: startColorMix, colormemory: startColorMemory,
+  colorspeed: startColorSpeed, shapetracing: startShapeTracing, shapecount: startShapeCount,
+  shapemaze: startShapeMaze, halveshape: startShapeSymmetry, division: startDivisionDash,
+  measurement: startMeasurementMagic, patfinder: startPatternFinder,
+  wordscramble: startWordScramble,
+};
+
 function replay() {
-  const starters = {
-    count: startCount, order: startOrder, moreless: startMoreLess,
-    missing: startMissing, add: startAdd, sub: startSub,
-    alphabet: startAlphabet, words: startWords, colors: startColors,
-    shapes: startShapes, patterns: startPatterns, odd: startOdd, memory: startMemory,
-    hundred: startHundred, logic: startLogic, tracing: startTracing, hindi: startHindi,
-    hinditrace: startHindiTrace, teen: startTeen, daysmonths: startDaysMonths,
-    /* extra Letters & Words games */
-    rhymes: startRhymes, fillin: startFillIn, abcorder: startAbcOrder, vowels: startVowels,
-    hunt: startHunt, case: startCaseMatch,
-    /* Class 1–3 games */
-    sprint: startSprint, tables: startTables, compare: startCompare,
-    clock: startClock, money: startMoney, spell: startSpell,
-    /* extra Numbers & Math games */
-    neighbors: startNeighbors, evenodd: startEvenOdd, skip: startSkip,
-    bonds: startBonds, place: startPlace,
-    /* new Color games */
-    colorsplash: startColorSplash, mixedmatch: startMixedMatch,
-    shadowcolors: startShadowColors, rainboworder: startRainbowOrder,
-    colorsort: startColorSort, colormaze: startColorMaze,
-    colorbingo: startColorBingo, colorwheel: startColorWheel,
-    colorpattern: startColorPattern,
-  };
-  if (mode && starters[mode]) starters[mode]();
+  if (mode && GAME_STARTERS[mode]) GAME_STARTERS[mode]();
+  else goHome();
 }
 
-const gamesWon = new Set(); // which games the child has completed
+let gamesWon = new Set(); // which games the child has completed
 
 function winGame(title, sub) {
-  if (mode) gamesWon.add(mode);
+  if (mode) { gamesWon.add(mode); saveProgress(); }
   sndFanfare();
   burstConfetti(160);
   speak("Hooray! You did it!");
   $("win-title").textContent = title;
   $("win-sub").textContent = sub;
-  setTimeout(() => show("screen-win"), 500);
+  const gen = navGeneration;
+  later(() => { if (gen === navGeneration) show("screen-win"); }, 500);
 }
 
 /* ============================================================
@@ -626,7 +732,7 @@ function answerCount(num, btn, e) {
         tone(400 + i * 60, 0, 0.12, "triangle", 0.18);
       }, i * 130);
     });
-    setTimeout(() => {
+    later(() => {
       countRound++;
       if (countRound > COUNT_ROUNDS) {
         winGame("You counted to 10! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Counting superstar! 🌟`);
@@ -636,7 +742,7 @@ function answerCount(num, btn, e) {
     sndBoop();
     ohFb("count-fb", "Try again! 💪");
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -681,7 +787,7 @@ function tapTile(n, tile, e) {
     sndBoop();
     ohFb("order-fb", `That's ${n}. Find ${expectingNext}! 😊`);
     tile.classList.add("shake");
-    setTimeout(() => tile.classList.remove("shake"), 450);
+    later(() => tile.classList.remove("shake"), 450);
   }
 }
 
@@ -749,7 +855,7 @@ function tapGroup(sideId, e) {
       o.classList.add("counted");
       tone(400 + i * 60, 0, 0.12, "triangle", 0.18);
     }, i * 110));
-    setTimeout(() => {
+    later(() => {
       mlRound++;
       if (mlRound > ML_ROUNDS) {
         winGame("More or Less — you rock! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Comparison champ! 🌟`);
@@ -759,7 +865,7 @@ function tapGroup(sideId, e) {
     sndBoop();
     ohFb("ml-fb", "Count each side again 👀");
     $(sideId).classList.add("shake");
-    setTimeout(() => $(sideId).classList.remove("shake"), 450);
+    later(() => $(sideId).classList.remove("shake"), 450);
   }
 }
 
@@ -813,7 +919,7 @@ function answerMissing(num, btn, e) {
       c.classList.remove("gone");
       c.style.animation = "pop-in 0.4s ease";
     });
-    setTimeout(() => {
+    later(() => {
       msRound++;
       if (msRound > MS_ROUNDS) {
         winGame("All the numbers found! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Detective of numbers! 🌟`);
@@ -823,7 +929,7 @@ function answerMissing(num, btn, e) {
     sndBoop();
     ohFb("ms-fb", "Look again! 🔍");
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -871,7 +977,7 @@ function answerAdd(num, btn, e) {
     const box = $("add-box");
     box.textContent = addTotal;
     box.classList.add("filled");
-    setTimeout(() => {
+    later(() => {
       addRound++;
       if (addRound > ADD_ROUNDS) {
         winGame("Adding is easy for you! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Math star! 🌟`);
@@ -881,7 +987,7 @@ function answerAdd(num, btn, e) {
     sndBoop();
     ohFb("add-fb", "Count them all again! 💪");
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -932,7 +1038,7 @@ function answerSub(num, btn, e) {
     sndYay();
     addStar(e);
     yayFb("sub-fb", pick(PRAISE));
-    setTimeout(() => {
+    later(() => {
       subRound++;
       if (subRound > SUB_ROUNDS) {
         winGame("Take Away — you did it! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Subtraction star! 🌟`);
@@ -942,7 +1048,7 @@ function answerSub(num, btn, e) {
     sndBoop();
     ohFb("sub-fb", "Count the ones left! 💪");
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -982,7 +1088,7 @@ function nextAlphabet() {
         `<span class="w-emoji">${word[0]}</span>` +
         `<span class="w-text">${word[1]}</span>` +
       '</div>';
-    speak(`${word[1]}. Which word starts with the letter ${abLetter}?`);
+    speak(`${word[1]}. Which letter starts this word?`);
   }
 
   const opts = makeLetterOptions(abLetter, 3);
@@ -991,7 +1097,7 @@ function nextAlphabet() {
 
 function pickWordStartingWith(letter) {
   const match = WORDS.find(w => w[1][0].toUpperCase() === letter);
-  return match || ["❓", letter];
+  return match || pick(WORDS);
 }
 
 function makeLetterOptions(correct, count) {
@@ -1019,7 +1125,7 @@ function answerAlphabet(letter, btn, e) {
     addStar(e);
     yayFb("ab-fb", pick(PRAISE));
     speak(`${abLetter}! Yes!`);
-    setTimeout(() => {
+    later(() => {
       abRound++;
       if (abRound > AB_ROUNDS) {
         winGame("You know your ABCs! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Alphabet champion! 🌟`);
@@ -1029,7 +1135,7 @@ function answerAlphabet(letter, btn, e) {
     sndBoop();
     ohFb("ab-fb", `That's ${letter}. Try again! 😊`);
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -1073,7 +1179,7 @@ function answerWord(letter, btn, e) {
     addStar(e);
     yayFb("wb-fb", `${wbWord[1]} starts with ${startL}! 🎉`);
     speak(`${wbWord[1]} starts with ${startL}! Great job!`);
-    setTimeout(() => {
+    later(() => {
       wbRound++;
       if (wbRound > WB_ROUNDS) {
         winGame("You're a word wizard! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Reading star! 🌟`);
@@ -1083,7 +1189,7 @@ function answerWord(letter, btn, e) {
     sndBoop();
     ohFb("wb-fb", "Say the word out loud and try again! 😊");
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -1173,7 +1279,7 @@ function answerColorName(name, btn, e) {
     speak(`Yes! ${cfColor[0]}`);
     const nameEl = document.querySelector("#cf-stage .color-name");
     if (nameEl) { nameEl.textContent = cfColor[0]; nameEl.style.color = cfColor[1]; }
-    setTimeout(() => {
+    later(() => {
       cfRound++;
       if (cfRound > CF_ROUNDS) {
         winGame("Rainbow expert! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Color champion! 🌟`);
@@ -1183,7 +1289,7 @@ function answerColorName(name, btn, e) {
     sndBoop();
     ohFb("cf-fb", "Look at the color again! 👀");
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -1195,7 +1301,7 @@ function answerColorFind(name, btn, e) {
     addStar(e);
     yayFb("cf-fb", pick(PRAISE));
     speak(`Yes! ${cfColor[0]}`);
-    setTimeout(() => {
+    later(() => {
       cfRound++;
       if (cfRound > CF_ROUNDS) {
         winGame("Rainbow expert! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Color champion! 🌟`);
@@ -1205,7 +1311,7 @@ function answerColorFind(name, btn, e) {
     sndBoop();
     ohFb("cf-fb", `That's not ${cfColor[0]}! Try again 😊`);
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -1218,7 +1324,7 @@ let csRound = 0, csTarget = null;
 const SPLASH_DRAWINGS = [
   { name: "House", svg: `<svg class="splash-svg" viewBox="0 0 100 100"><path class="splash-part" data-part="wall" d="M20,55 L20,90 L80,90 L80,55"/><path class="splash-part" data-part="roof" d="M15,55 L50,20 L85,55"/><rect class="splash-part" data-part="door" x="40" y="65" width="20" height="25"/><circle class="splash-part" data-part="window" cx="30" cy="45" r="8"/><circle class="splash-part" data-part="window2" cx="70" cy="45" r="8"/></svg>` },
   { name: "Sun", svg: `<svg class="splash-svg" viewBox="0 0 100 100"><circle class="splash-part" data-part="center" cx="50" cy="50" r="18"/><line class="splash-part" data-part="r1" x1="50" y1="15" x2="50" y2="28"/><line class="splash-part" data-part="r2" x1="50" y1="72" x2="50" y2="85"/><line class="splash-part" data-part="r3" x1="15" y1="50" x2="28" y2="50"/><line class="splash-part" data-part="r4" x1="72" y1="50" x2="85" y2="50"/><line class="splash-part" data-part="r5" x1="25" y1="25" x2="33" y2="33"/><line class="splash-part" data-part="r6" x1="75" y1="25" x2="67" y2="33"/><line class="splash-part" data-part="r7" x1="25" y1="75" x2="33" y2="67"/><line class="splash-part" data-part="r8" x1="75" y1="75" x2="67" y2="67"/></svg>` },
-  { name: "Flower", svg: `<svg class="splash-svg" viewBox="0 0 100 100"><circle class="splash-part" data-part="p1" cx="50" cy="30" r="10"/><circle class="splash-part" data-part="p2" cx="70" cy="40" r="10"/><circle class="splash-part" data-part="p3" cx="70" cy="60" r="10"/><circle class="splash-part" data-part="p4" cx="50" cy="70" r="10"/><circle class="splash-part" data-part="p5" cx="30" cy="60" r="10"/><circle class="splash-part" data-part="p6" cx="30" cy="40" r="10"/><circle class="splash-part" data-part="center" cx="50" cy="50" r="8"/><line class="splash-part" data-part="stem" x1="50" y1="70" x2="50" y2="95"/><line class="splash-part" data-part="leaf1" d="M50,82 Q35,75 30,85 Q38,85 50,82"/><line class="splash-part" data-part="leaf2" d="M50,76 Q65,69 70,79 Q62,79 50,76"/></svg>` },
+  { name: "Flower", svg: `<svg class="splash-svg" viewBox="0 0 100 100"><circle class="splash-part" data-part="p1" cx="50" cy="30" r="10"/><circle class="splash-part" data-part="p2" cx="70" cy="40" r="10"/><circle class="splash-part" data-part="p3" cx="70" cy="60" r="10"/><circle class="splash-part" data-part="p4" cx="50" cy="70" r="10"/><circle class="splash-part" data-part="p5" cx="30" cy="60" r="10"/><circle class="splash-part" data-part="p6" cx="30" cy="40" r="10"/><circle class="splash-part" data-part="center" cx="50" cy="50" r="8"/><line class="splash-part" data-part="stem" x1="50" y1="70" x2="50" y2="95"/><path class="splash-part" data-part="leaf1" d="M50,82 Q35,75 30,85 Q38,85 50,82"/><path class="splash-part" data-part="leaf2" d="M50,76 Q65,69 70,79 Q62,79 50,76"/></svg>` },
   { name: "Tree", svg: `<svg class="splash-svg" viewBox="0 0 100 100"><rect class="splash-part" data-part="trunk" x="40" y="60" width="20" height="35"/><path class="splash-part" data-part="leaf1" d="M30,60 L50,20 L70,60"/><path class="splash-part" data-part="leaf2" d="M25,75 L50,40 L75,75"/><path class="splash-part" data-part="leaf3" d="M35,50 L50,25 L65,50"/></svg>` },
   { name: "Fish", svg: `<svg class="splash-svg" viewBox="0 0 100 100"><path class="splash-part" data-part="body" d="M15,50 Q35,20 60,35 Q85,50 60,65 Q35,80 15,50Z"/><path class="splash-part" data-part="tail" d="M85,50 L100,35 L100,65Z"/><circle class="splash-part" data-part="eye" cx="35" cy="45" r="4"/><path class="splash-part" data-part="fin" d="M45,35 Q55,20 60,35"/></svg>` },
   { name: "Bird", svg: `<svg class="splash-svg" viewBox="0 0 100 100"><circle class="splash-part" data-part="body" cx="50" cy="55" r="22"/><circle class="splash-part" data-part="head" cx="50" cy="30" r="14"/><circle class="splash-part" data-part="eye" cx="45" cy="27" r="3"/><path class="splash-part" data-part="beak" d="M35,30 L20,33 L35,36"/><path class="splash-part" data-part="wing" d="M35,50 Q50,38 65,50 Q60,60 40,60Z"/><line class="splash-part" data-part="leg1" x1="45" y1="77" x2="42" y2="92"/><line class="splash-part" data-part="leg2" x1="55" y1="77" x2="58" y2="92"/></svg>` },
@@ -1243,9 +1349,10 @@ function nextColorSplash() {
   const drawing = SPLASH_DRAWINGS[(csRound - 1) % SPLASH_DRAWINGS.length];
   const colors = ["Red","Blue","Yellow","Green","Orange","Purple"];
   csTarget = pick(colors);
+  const targetHex = COLORS.find(c => c[0] === csTarget)[1];
   const stage = $("cs-stage");
-  stage.innerHTML = `<div style="text-align:center"><p style="font-size:clamp(18px,4.5vw,28px);font-weight:bold;margin-bottom:6px">${drawing.name}</p>${drawing.svg}</div>`;
-  speak(`Paint the ${drawing.name}! What color?`);
+  stage.innerHTML = `<div style="text-align:center"><p style="font-size:clamp(18px,4.5vw,28px);font-weight:bold;margin-bottom:6px">Paint the ${drawing.name} <span style="color:${targetHex}">${csTarget}</span>!</p>${drawing.svg}</div>`;
+  speak(`Paint the ${drawing.name} ${csTarget}!`);
   const optColors = shuffle([csTarget, ...shuffle(colors.filter(c => c !== csTarget)).slice(0, 3)]);
   renderOptions("cs-options", optColors, answerCs, (v) => {
     const b = document.createElement("button");
@@ -1258,17 +1365,17 @@ function nextColorSplash() {
   });
 }
 
-function answerCs(name) {
+function answerCs(name, btn, e) {
   if (locked) return;
   if (name === csTarget) {
     locked = true;
     sndYay();
-    addStar(null);
+    addStar(e);
     yayFb("cs-fb", `${csTarget}! ${pick(PRAISE)}`);
     speak(`Yes! ${csTarget}!`);
-    const parts = document.querySelectorAll("#cs-stage .splash-part");
-    parts.forEach(p => { p.style.fill = csTarget; p.style.stroke = "none"; });
-    setTimeout(() => {
+    const hex = COLORS.find(c => c[0] === csTarget)[1];
+    qsa("#cs-stage .splash-part").forEach(p => { p.style.fill = hex; p.style.stroke = "none"; });
+    later(() => {
       csRound++;
       if (csRound > CFS_ROUNDS) {
         winGame("Painting pro! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Color artist! 🌟`);
@@ -1341,7 +1448,7 @@ function onMixedMatch(blob) {
       yayFb("mm-fb", pick(PRAISE));
       speak(`Yes! ${mmCorrect} matches!`);
       mmChosen.forEach(b => { b.style.borderColor = "#4caf50"; });
-      setTimeout(() => {
+      later(() => {
         mmRound++;
         if (mmRound > MM_ROUNDS) {
           winGame("Matching master! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Pattern pro! 🌟`);
@@ -1413,7 +1520,7 @@ function onShadow(btn) {
     btn.classList.add("correct-shadow");
     yayFb("shd-fb", pick(PRAISE));
     speak(`Yes! ${shdColor} shadow!`);
-    setTimeout(() => {
+    later(() => {
       shdRound++;
       if (shdRound > SHD_ROUNDS) {
         winGame("Shadow finder! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Shadow expert! 🌟`);
@@ -1498,7 +1605,7 @@ function onRainbow(btn) {
       addStar(null);
       yayFb("rm-fb", pick(PRAISE));
       speak("Rainbow complete!");
-      setTimeout(() => {
+      later(() => {
         rmRound++;
         if (rmRound > RM_ROUNDS) {
           winGame("Rainbow master! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Order expert! 🌟`);
@@ -1509,7 +1616,7 @@ function onRainbow(btn) {
     sndBoop();
     ohFb("rm-fb", "Not that color! Remember ROYGBV!");
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -1536,7 +1643,10 @@ function nextColorSort() {
   const sortColors = [
     { name: "Red", hex: "#e53935" },
     { name: "Yellow", hex: "#ffeb3b" },
-    { name: "Green", hex: "#4caf50" }
+    { name: "Green", hex: "#4caf50" },
+    { name: "Orange", hex: "#ff9800" },
+    { name: "Blue", hex: "#2196f3" },
+    { name: "Purple", hex: "#9c27b0" }
   ];
   const sortMap = { "🍎":"Red","🍋":"Yellow","🌳":"Green","🍊":"Orange","🫐":"Blue","🍇":"Purple" };
   scItems = shuffle([...sortItems]).slice(0, 6);
@@ -1582,13 +1692,13 @@ function onSortBin(bin) {
     scSelected.classList.add("done");
     scSelected.classList.remove("selected");
     scSelected = null;
-    const doneCount = $("sc-area .sort-item.done").length;
+    const doneCount = qsa(".sort-item.done", $("sc-area")).length;
     if (doneCount >= scItems.length) {
       locked = true;
       addStar(null);
       yayFb("sc-fb", pick(PRAISE));
       speak("All sorted! Great job!");
-      setTimeout(() => {
+      later(() => {
         scRound++;
         if (scRound > CSORT_ROUNDS) {
           winGame("Sorting star! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Sort master! 🌟`);
@@ -1626,11 +1736,9 @@ function nextColorMaze() {
   const cellColors = [];
   for (let i = 0; i < gridSize; i++) cellColors.push(pick(allNames));
   const targetCount = 3 + ((Math.random() * 2) | 0);
-  for (let i = 0; i < targetCount; i++) {
-    const idx = Math.floor(Math.random() * gridSize);
-    cellColors[idx] = cmTargetColor;
-  }
-  cmTotal = targetCount;
+  const spots = shuffle(Array.from({ length: gridSize }, (_, i) => i)).slice(0, targetCount);
+  spots.forEach(idx => { cellColors[idx] = cmTargetColor; });
+  cmTotal = cellColors.filter(c => c === cmTargetColor).length;
   const grid = $("cm-grid");
   grid.innerHTML = "";
   grid.style.gridTemplateColumns = `repeat(5, 1fr)`;
@@ -1657,7 +1765,7 @@ function onMazeCell(cell) {
       addStar(null);
       yayFb("cm-fb", pick(PRAISE));
       speak(`All ${cmTargetColor} found!`);
-      setTimeout(() => {
+      later(() => {
         cmRound++;
         if (cmRound > CM_ROUNDS) {
           winGame("Color hunter! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Maze master! 🌟`);
@@ -1668,7 +1776,7 @@ function onMazeCell(cell) {
     sndBoop();
     cell.classList.add("wrong-maze");
     ohFb("cm-fb", `No! That's not ${cmTargetColor}!`);
-    setTimeout(() => cell.classList.remove("wrong-maze"), 600);
+    later(() => cell.classList.remove("wrong-maze"), 600);
   }
 }
 
@@ -1703,6 +1811,8 @@ function nextColorBingo() {
     cell.addEventListener("click", () => onBingo(cell));
     grid.appendChild(cell);
   }
+  const prevCaller = qs(".bingo-caller", grid.parentNode);
+  if (prevCaller) prevCaller.remove();
   const caller = document.createElement("div");
   caller.className = "bingo-caller";
   cbCalled = usedColors[Math.floor(Math.random() * usedColors.length)];
@@ -1745,7 +1855,7 @@ function onBingo(cell) {
     sndBoop();
     ohFb("cb-fb", `That's not ${cbCalled}!`);
     cell.classList.add("shake");
-    setTimeout(() => cell.classList.remove("shake"), 450);
+    later(() => cell.classList.remove("shake"), 450);
   }
 }
 
@@ -1804,7 +1914,7 @@ function answerCw(name) {
     speak(`Yes! ${cwResult}!`);
     const result = document.querySelector("#cw-stage .wheel-result");
     if (result) { result.textContent = cwResult; result.style.background = MIX_HEX[cwResult]; result.classList.add("filled"); }
-    setTimeout(() => {
+    later(() => {
       cwRound++;
       if (cwRound > CW_ROUNDS) {
         winGame("Color mixer! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Mixing expert! 🌟`);
@@ -1883,7 +1993,7 @@ function answerCp(name) {
     speak(`Yes! ${cpAnswer}!`);
     const mystery = document.querySelector("#cp-row .pat-mystery");
     if (mystery) { mystery.style.background = MIX_HEX[cpAnswer]; mystery.style.border = "4px solid #4caf50"; mystery.style.animation = "none"; mystery.textContent = "✓"; mystery.classList.add("pat-color"); mystery.classList.remove("pat-mystery"); }
-    setTimeout(() => {
+    later(() => {
       cpRound++;
       if (cpRound > CP_ROUNDS) {
         winGame("Pattern pro! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Pattern master! 🌟`);
@@ -1931,8 +2041,7 @@ function nextShape() {
     const s = pick(SHAPES);
     if (!opts.includes(s[0])) opts.push(s[0]);
   }
-  shuffle(opts);
-  renderOptions("sh-options", opts, answerShape, shapeOpt);
+  renderOptions("sh-options", shuffle(opts), answerShape, shapeOpt);
 }
 
 function shapeOpt(v, i) {
@@ -1952,7 +2061,7 @@ function answerShape(name, btn, e) {
     speak(`Yes! It's a ${name}`);
     const nameEl = $("sh-name");
     if (nameEl) { nameEl.textContent = shShape[0]; nameEl.style.color = shShape[2]; }
-    setTimeout(() => {
+    later(() => {
       shRound++;
       if (shRound > SH_ROUNDS) {
         winGame("Shape safari complete! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Shape expert! 🌟`);
@@ -1962,7 +2071,7 @@ function answerShape(name, btn, e) {
     sndBoop();
     ohFb("sh-fb", "That's a different shape! 😊");
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -2043,7 +2152,7 @@ function answerPattern(item, btn, e) {
       q.style.background = "rgba(255,255,255,0.7)";
       q.style.border = "4px solid rgba(255,255,255,0.8)";
     }
-    setTimeout(() => {
+    later(() => {
       ppRound++;
       if (ppRound > PP_ROUNDS) {
         winGame("Patterns are easy for you! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Pattern pro! 🌟`);
@@ -2053,7 +2162,7 @@ function answerPattern(item, btn, e) {
     sndBoop();
     ohFb("pp-fb", "Say the pattern out loud! 🗣️");
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -2103,7 +2212,7 @@ function tapOdd(isOdd, btn, e) {
     addStar(e);
     yayFb("oo-fb", `Found it! ${pick(PRAISE)}`);
     btn.classList.add("found");
-    setTimeout(() => {
+    later(() => {
       ooRound++;
       if (ooRound > OO_ROUNDS) {
         winGame("Sharp eyes! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Observation champion! 🌟`);
@@ -2113,7 +2222,7 @@ function tapOdd(isOdd, btn, e) {
     sndBoop();
     ohFb("oo-fb", "Look for the different one! 👀");
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -2161,29 +2270,29 @@ function flipCard(card) {
   const second = card;
   memLock = true;
 
-  if (memFirst.dataset.emoji === second.dataset.emoji) {
-    setTimeout(() => {
+  const first = memFirst;
+  memFirst = null;
+  if (first.dataset.emoji === second.dataset.emoji) {
+    later(() => {
       sndMatch();
-      memFirst.classList.add("matched");
+      first.classList.add("matched");
       second.classList.add("matched");
-      memFirst.classList.remove("flipped");
+      first.classList.remove("flipped");
       second.classList.remove("flipped");
       addStar();
       memPairs++;
       yayFb("mem-fb", pick(["A pair! 💕","Match! 🎉","Great eyes! 👀","You found it! ⭐"]));
-      memFirst = null;
       memLock = false;
       if (memPairs === MEM_PAIRS) {
-        setTimeout(() => {
+        later(() => {
           winGame("You found all the pairs! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Memory champion! 🌟`);
         }, 600);
       }
     }, 350);
   } else {
-    setTimeout(() => {
-      memFirst.classList.remove("flipped");
+    later(() => {
+      first.classList.remove("flipped");
       second.classList.remove("flipped");
-      memFirst = null;
       memLock = false;
     }, 900);
   }
@@ -2254,7 +2363,7 @@ function tapBoardCell(n, cell, e) {
     cell.textContent = n;
     hdFound++;
     yayFb("hd-fb", `Yes! ${n}! ${pick(PRAISE)}`);
-    setTimeout(() => {
+    later(() => {
       locked = false;
       nextHunt();
     }, 1100);
@@ -2262,7 +2371,7 @@ function tapBoardCell(n, cell, e) {
     sndBoop();
     hdWrongTries++;
     cell.classList.add("shake");
-    setTimeout(() => cell.classList.remove("shake"), 450);
+    later(() => cell.classList.remove("shake"), 450);
     if (hdWrongTries >= 2) {
       // hint: pulse one of the still-hidden "?" cells so the child
       // knows the target is still out there (the old code pointed at
@@ -2272,7 +2381,7 @@ function tapBoardCell(n, cell, e) {
       if (!hintCell) hintCell = hiddenCells[0];
       if (hintCell) {
         hintCell.classList.add("target-hint");
-        setTimeout(() => hintCell.classList.remove("target-hint"), 2500);
+        later(() => hintCell.classList.remove("target-hint"), 2500);
       }
       ohFb("hd-fb", `Keep looking! ${hdCurrent} is hiding somewhere on the board! 🔍`);
     } else {
@@ -2354,7 +2463,7 @@ function answerLogic(num, btn, e) {
     yayFb("lg-fb", pick(PRAISE));
     const q = document.querySelector("#lg-row .q");
     if (q) { q.classList.remove("q"); q.textContent = lgAnswer; }
-    setTimeout(() => {
+    later(() => {
       lgRound++;
       if (lgRound > LG_ROUNDS) {
         winGame("Logic train completed! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Big brain alert! 🧠`);
@@ -2364,7 +2473,7 @@ function answerLogic(num, btn, e) {
     sndBoop();
     ohFb("lg-fb", "Say the numbers out loud. How much does each hop add? 🗣️");
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -2389,15 +2498,50 @@ function startTracing() {
   sizeTraceCanvas(); // size after the screen is visible (rect is 0 while hidden)
 }
 
-function sizeTraceCanvas() {
-  const rect = tCanvas.getBoundingClientRect();
+/* Resize a tracing canvas for the current devicePixelRatio while keeping any
+   child-drawn strokes (guide lines/letters are redrawn fresh at the new size). */
+function resizeTraceCanvas(canvas, ctx, redraw, isStrokePixel) {
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width < 2 || rect.height < 2) return;
   const dpr = window.devicePixelRatio || 1;
-  tCanvas.width = Math.max(1, Math.round(rect.width * dpr));
-  tCanvas.height = Math.max(1, Math.round(rect.height * dpr));
-  tCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawTraceLetter();
+  const newW = Math.max(1, Math.round(rect.width * dpr));
+  const newH = Math.max(1, Math.round(rect.height * dpr));
+  if (canvas.width === newW && canvas.height === newH) return;
+
+  let strokes = null;
+  if (canvas.width > 1 && canvas.height > 1) {
+    const tmp = document.createElement("canvas");
+    tmp.width = canvas.width; tmp.height = canvas.height;
+    const tctx = tmp.getContext("2d");
+    tctx.drawImage(canvas, 0, 0);
+    const img = tctx.getImageData(0, 0, tmp.width, tmp.height);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] === 0 || !isStrokePixel(d[i], d[i + 1], d[i + 2])) d[i + 3] = 0;
+    }
+    tctx.putImageData(img, 0, 0);
+    strokes = tmp;
+  }
+  canvas.width = newW;
+  canvas.height = newH;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  redraw();
+  if (strokes) {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(strokes, 0, 0, newW, newH);
+    ctx.restore();
+  }
+}
+
+const isPinkStroke = (r, g, b) => r > 200 && g < 160 && b > 100 && b < 200;
+const isGreenStroke = (r, g, b) => r < 180 && g > 150 && b < 180;
+
+function sizeTraceCanvas() {
+  resizeTraceCanvas(tCanvas, tCtx, drawTraceLetter, isPinkStroke);
 }
 window.addEventListener("resize", () => { if (mode === "tracing") sizeTraceCanvas(); });
+window.addEventListener("orientationchange", () => { if (mode === "tracing") setTimeout(sizeTraceCanvas, 220); });
 
 function buildTraceLetterRow() {
   const row = $("trace-letters");
@@ -2467,18 +2611,21 @@ function tracePos(e) {
 }
 
 function traceStart(e) {
+  if (e.pointerType === "mouse" && e.button !== 0) return;
   tracing = true;
-  tCanvas.setPointerCapture(e.pointerId);
+  try { tCanvas.setPointerCapture(e.pointerId); } catch (err) { /* capture optional */ }
   const p = tracePos(e);
   tCtx.fillStyle = "rgba(255,93,143,0.85)";
   tCtx.beginPath();
   tCtx.arc(p.x, p.y, 7, 0, Math.PI * 2);
   tCtx.fill();
+  tCtx.beginPath();
+  tCtx.moveTo(p.x, p.y);
   tone(500, 0, 0.05, "triangle", 0.12);
 }
 
 function traceMove(e) {
-  if (!tracing) return;
+  if (!tracing || (e.pointerType === "mouse" && !e.buttons)) { traceEnd(); return; }
   const p = tracePos(e);
   tCtx.strokeStyle = "rgba(255,93,143,0.85)";
   tCtx.lineWidth = 14;
@@ -2489,6 +2636,8 @@ function traceMove(e) {
   tCtx.beginPath();
   tCtx.arc(p.x, p.y, 7, 0, Math.PI * 2);
   tCtx.fill();
+  tCtx.beginPath();
+  tCtx.moveTo(p.x, p.y);
 }
 
 function traceEnd() {
@@ -2499,8 +2648,6 @@ function traceEnd() {
 
 // reward when the child has drawn over a good part of the letter area
 function checkTraceCoverage() {
-  const w = tCanvas.width / (window.devicePixelRatio || 1);
-  const h = tCanvas.height / (window.devicePixelRatio || 1);
   const img = tCtx.getImageData(0, 0, tCanvas.width, tCanvas.height).data;
   const dpr = window.devicePixelRatio || 1;
   let pink = 0, total = 0;
@@ -2509,11 +2656,11 @@ function checkTraceCoverage() {
       total++;
       const i = (y * tCanvas.width + x) * 4;
       // pinkish stroke pixels
-      if (img[i] > 200 && img[i + 1] < 160 && img[i + 2] > 100 && img[i + 2] < 200) pink++;
+      if (isPinkStroke(img[i], img[i + 1], img[i + 2])) pink++;
     }
   }
   const coverage = pink / total;
-  if (coverage > 0.012 && !traceDone.has(tLetter)) {
+  if (pink > 20 && coverage > 0.012 && !traceDone.has(tLetter)) {
     traceDone.add(tLetter);
     sndYay();
     addStar();
@@ -2521,7 +2668,7 @@ function checkTraceCoverage() {
     speak(`${tLetter}! Beautiful!`);
     updateTraceLetterRow();
     // auto-advance to the next unfinished letter
-    setTimeout(() => {
+    later(() => {
       const nextL = TRACE_LETTERS.find(L => !traceDone.has(L));
       if (nextL) {
         traceIdx = TRACE_LETTERS.indexOf(nextL);
@@ -2540,20 +2687,26 @@ function traceClear() {
   drawTraceLetter();
 }
 
+let traceHintTimer = null;
 function traceHint() {
   sndPop();
   speak(`This is the letter ${tLetter}`);
+  if (traceHintTimer) clearTimeout(traceHintTimer);
   // flash the guide letter bigger for a moment
   const w = tCanvas.width / (window.devicePixelRatio || 1);
   const h = tCanvas.height / (window.devicePixelRatio || 1);
+  const shown = tLetter;
   tCtx.save();
   tCtx.font = `bold ${h * 0.8}px "Comic Sans MS", "Segoe UI", sans-serif`;
   tCtx.textAlign = "center";
   tCtx.textBaseline = "middle";
   tCtx.fillStyle = "rgba(255,171,46,0.35)";
-  tCtx.fillText(tLetter, w / 2, h / 2 + h * 0.04);
+  tCtx.fillText(shown, w / 2, h / 2 + h * 0.04);
   tCtx.restore();
-  setTimeout(drawTraceLetter, 900);
+  traceHintTimer = later(() => {
+    traceHintTimer = null;
+    if (mode === "tracing" && tLetter === shown) drawTraceLetter();
+  }, 900);
 }
 
 function traceNextLetter() {
@@ -2575,7 +2728,6 @@ function traceNextLetter() {
   c.addEventListener("pointermove", traceMove);
   c.addEventListener("pointerup", traceEnd);
   c.addEventListener("pointercancel", traceEnd);
-  c.addEventListener("pointerleave", traceEnd);
 })();
 
 /* ============================================================
@@ -2606,14 +2758,10 @@ function startHindiTrace() {
 }
 
 function sizeHtCanvas() {
-  const rect = htCanvas.getBoundingClientRect();
-  const dpr = window.devicePixelRatio || 1;
-  htCanvas.width = Math.max(1, Math.round(rect.width * dpr));
-  htCanvas.height = Math.max(1, Math.round(rect.height * dpr));
-  htCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawHtLetter();
+  resizeTraceCanvas(htCanvas, htCtx, drawHtLetter, isGreenStroke);
 }
 window.addEventListener("resize", () => { if (mode === "hinditrace") sizeHtCanvas(); });
+window.addEventListener("orientationchange", () => { if (mode === "hinditrace") setTimeout(sizeHtCanvas, 220); });
 
 function buildHtLetterRow() {
   const row = $("ht-letters");
@@ -2694,18 +2842,21 @@ function htPos(e) {
 }
 
 function htStart(e) {
+  if (e.pointerType === "mouse" && e.button !== 0) return;
   htTracing = true;
-  htCanvas.setPointerCapture(e.pointerId);
+  try { htCanvas.setPointerCapture(e.pointerId); } catch (err) { /* capture optional */ }
   const p = htPos(e);
   htCtx.fillStyle = "rgba(76,200,90,0.85)";
   htCtx.beginPath();
   htCtx.arc(p.x, p.y, 7, 0, Math.PI * 2);
   htCtx.fill();
+  htCtx.beginPath();
+  htCtx.moveTo(p.x, p.y);
   tone(500, 0, 0.05, "triangle", 0.12);
 }
 
 function htMove(e) {
-  if (!htTracing) return;
+  if (!htTracing || (e.pointerType === "mouse" && !e.buttons)) { htEnd(); return; }
   const p = htPos(e);
   htCtx.strokeStyle = "rgba(76,200,90,0.85)";
   htCtx.lineWidth = 14;
@@ -2716,6 +2867,8 @@ function htMove(e) {
   htCtx.beginPath();
   htCtx.arc(p.x, p.y, 7, 0, Math.PI * 2);
   htCtx.fill();
+  htCtx.beginPath();
+  htCtx.moveTo(p.x, p.y);
 }
 
 function htEnd() {
@@ -2734,11 +2887,11 @@ function checkHtCoverage() {
       total++;
       const i = (y * htCanvas.width + x) * 4;
       // greenish stroke pixels (76,200,90 @ 85% over white)
-      if (img[i] < 180 && img[i + 1] > 150 && img[i + 2] < 180) green++;
+      if (isGreenStroke(img[i], img[i + 1], img[i + 2])) green++;
     }
   }
   const coverage = green / total;
-  if (coverage > 0.012 && !htDone.has(htLetter)) {
+  if (green > 20 && coverage > 0.012 && !htDone.has(htLetter)) {
     htDone.add(htLetter);
     sndYay();
     addStar();
@@ -2756,8 +2909,10 @@ function htClear() {
   drawHtLetter();
 }
 
+let htHintTimer = null;
 function htHint() {
   sndPop();
+  if (htHintTimer) clearTimeout(htHintTimer);
   const it = htItem(htLetter);
   speakHindi(`यह अक्षर ${htLetter} है। ${it.word}`);
   // flash the guide letter bigger for a moment
@@ -2770,7 +2925,11 @@ function htHint() {
   htCtx.fillStyle = "rgba(255,171,46,0.35)";
   htCtx.fillText(htLetter, w / 2, h / 2 + h * 0.08);
   htCtx.restore();
-  setTimeout(drawHtLetter, 900);
+  const shown = htLetter;
+  htHintTimer = later(() => {
+    htHintTimer = null;
+    if (mode === "hinditrace" && htLetter === shown) drawHtLetter();
+  }, 900);
 }
 
 function htNextLetter() {
@@ -2792,7 +2951,6 @@ function htNextLetter() {
   c.addEventListener("pointermove", htMove);
   c.addEventListener("pointerup", htEnd);
   c.addEventListener("pointercancel", htEnd);
-  c.addEventListener("pointerleave", htEnd);
 })();
 
 /* ============================================================
@@ -2836,7 +2994,7 @@ function nextHindi() {
         `<span class="w-emoji">${hiLetter[2]}</span>` +
         `<span class="w-text">${hiLetter[1]}</span>` +
       '</div>';
-    speakHindi(`${hiLetter[1]}. ${hiLetter[0]} से शुरू होता है`);
+    speakHindi(`${hiLetter[1]}। यह किस अक्षर से शुरू होता है?`);
   }
 
   // 3 options: correct + 2 distinct random letters from the pool
@@ -2875,7 +3033,7 @@ function answerHindi(h, btn, e) {
     addStar(e);
     yayFb("hi-fb", `${hiLetter[0]} — ${hiLetter[1] }! ${pick(PRAISE)}`);
     speakHindi(`${hiLetter[0]}। बहुत बढ़िया!`);
-    setTimeout(() => {
+    later(() => {
       hiRound++;
       if (hiRound > HI_ROUNDS) {
         winGame("शाबाश! You know your हिंदी! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! हिंदी champion! 🌟`);
@@ -2885,7 +3043,7 @@ function answerHindi(h, btn, e) {
     sndBoop();
     ohFb("hi-fb", `That's ${h[0]}. Try again! 😊`);
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -2954,7 +3112,7 @@ function answerTeen(num, btn, e) {
     addStar(e);
     yayFb("tn-fb", `10 and ${num - 10} more is ${num}! ${pick(PRAISE)}`);
     speak(`Ten and ${num - 10} more makes ${num}!`);
-    setTimeout(() => {
+    later(() => {
       tnRound++;
       if (tnRound > TN_ROUNDS) {
         winGame("Teen numbers are easy! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Teen number hero! 🌟`);
@@ -2964,7 +3122,7 @@ function answerTeen(num, btn, e) {
     sndBoop();
     ohFb("tn-fb", "Count the big box first — it's 10! Then add the rest 💪");
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -3050,7 +3208,7 @@ function answerDaysMonths(item, btn, e) {
       cell.classList.add("filled-cell");
       cell.innerHTML = `<span class="s-emoji">${item[1]}</span><span>${item[0]}</span>`;
     }
-    setTimeout(() => {
+    later(() => {
       dmRound++;
       if (dmRound > DM_ROUNDS) {
         winGame("You know your calendar! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Days and months master! 🌟`);
@@ -3060,7 +3218,7 @@ function answerDaysMonths(item, btn, e) {
     sndBoop();
     ohFb("dm-fb", "Look at the days in order! 👀");
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -3147,7 +3305,7 @@ function answerSprint(num, btn, e) {
     addStar(e);
     yayFb("sprt-fb", `${sprtAnswer}! ${pick(PRAISE)}`);
     speak(`${sprtAnswer}. Correct!`);
-    setTimeout(() => {
+    later(() => {
       sprtRound++;
       if (sprtRound > SPRT_ROUNDS) {
         winGame("Math Sprint champion! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Quick math star! ⚡`);
@@ -3157,7 +3315,7 @@ function answerSprint(num, btn, e) {
     sndBoop();
     ohFb("sprt-fb", "Try again! 💪");
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -3218,7 +3376,7 @@ function answerTables(num, btn, e) {
     addStar(e);
     yayFb("tbl-fb", `${tblAnswer}! ${pick(PRAISE)}`);
     speak(`${tblAnswer}. Yes!`);
-    setTimeout(() => {
+    later(() => {
       tblRound++;
       if (tblRound > TBL_ROUNDS) {
         winGame("Tables master! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Multiplication champ! ✖️`);
@@ -3228,7 +3386,7 @@ function answerTables(num, btn, e) {
     sndBoop();
     ohFb("tbl-fb", "Count the groups again! 🔢");
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -3276,8 +3434,8 @@ function tapCompare(side, e) {
     addStar(e);
     yayFb("cmp-fb", `${$(side).textContent} is bigger! ${pick(PRAISE)}`);
     $(side).style.filter = "saturate(1.3) brightness(1.1)";
-    setTimeout(() => { $(side).style.filter = ""; }, 1200);
-    setTimeout(() => {
+    later(() => { $(side).style.filter = ""; }, 1200);
+    later(() => {
       cmpRound++;
       if (cmpRound > CMP_ROUNDS) {
         winGame("Number comparison champ! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Big number boss! 🐘`);
@@ -3287,7 +3445,7 @@ function tapCompare(side, e) {
     sndBoop();
     ohFb("cmp-fb", "Look at the digits — which is bigger? 👀");
     $(side).classList.add("shake");
-    setTimeout(() => $(side).classList.remove("shake"), 450);
+    later(() => $(side).classList.remove("shake"), 450);
   }
 }
 
@@ -3376,7 +3534,7 @@ function answerClock(v, btn, e) {
     addStar(e);
     yayFb("clk-fb", `${v}! ${pick(PRAISE)}`);
     speak(`Yes! ${v}`);
-    setTimeout(() => {
+    later(() => {
       clkRound++;
       if (clkRound > CLK_ROUNDS) {
         winGame("Time expert! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Clock master! 🕐`);
@@ -3386,7 +3544,7 @@ function answerClock(v, btn, e) {
     sndBoop();
     ohFb("clk-fb", "Look at the short hand for the hour! 👀");
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -3443,7 +3601,7 @@ function answerMoney(num, btn, e) {
     yayFb("mny-fb", `₹${mnyTotal}! ${pick(PRAISE)}`);
     speak(`Yes! ${mnyTotal} rupees.`);
     $("mny-total").textContent = `Total = ₹${mnyTotal} 💰`;
-    setTimeout(() => {
+    later(() => {
       mnyRound++;
       if (mnyRound > MNY_ROUNDS) {
         winGame("Money smart! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Rupee expert! 🪙`);
@@ -3453,7 +3611,7 @@ function answerMoney(num, btn, e) {
     sndBoop();
     ohFb("mny-fb", "Count one by one: 1, 2, 5… 💪");
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -3561,7 +3719,7 @@ function checkSpell() {
     addStar();
     yayFb("spl-fb", `${splWord}! ${pick(PRAISE)}`);
     speak(`${splWord.toLowerCase()}. Well done!`);
-    setTimeout(() => {
+    later(() => {
       splRound++;
       if (splRound > SPL_ROUNDS) {
         winGame("Word builder superstar! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Spelling champion! 🔡`);
@@ -3574,7 +3732,7 @@ function checkSpell() {
     ohFb("spl-fb", "Almost! Tap a letter box to take it back, or press Clear 🧽");
     document.querySelectorAll("#spl-slots .wb-slot").forEach(s => {
       s.classList.add("shake");
-      setTimeout(() => s.classList.remove("shake"), 450);
+      later(() => s.classList.remove("shake"), 450);
     });
   }
 }
@@ -3634,7 +3792,7 @@ function answerNeighbors(num, btn, e) {
     addStar(e);
     yayFb("nb-fb", `${nbAnswer}! ${pick(PRAISE)}`);
     speak(`${nbAnswer}. Yes!`);
-    setTimeout(() => {
+    later(() => {
       nbRound++;
       if (nbRound > NB_ROUNDS) {
         winGame("Neighbor expert! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Number street champion! 🏠`);
@@ -3644,7 +3802,7 @@ function answerNeighbors(num, btn, e) {
     sndBoop();
     ohFb("nb-fb", "Count on your fingers! 1, 2, 3… 💪");
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -3689,7 +3847,7 @@ function tapEvenOdd(guess, e) {
     addStar(e);
     yayFb("eo-fb", `${eoNum} is ${correct === "even" ? "EVEN" : "ODD"}! ${pick(PRAISE)}`);
     speak(`${eoNum} is ${correct}. Yes!`);
-    setTimeout(() => {
+    later(() => {
       eoRound++;
       if (eoRound > EO_ROUNDS) {
         winGame("Even–odd expert! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Sorting superstar! ⚖️`);
@@ -3699,7 +3857,7 @@ function tapEvenOdd(guess, e) {
     sndBoop();
     ohFb("eo-fb", "Can you pair it up? Try again! 👀");
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -3757,7 +3915,7 @@ function answerSkip(num, btn, e) {
     addStar(e);
     yayFb("sk-fb", `${skAnswer}! ${pick(PRAISE)}`);
     speak(`${skAnswer}. Well done!`);
-    setTimeout(() => {
+    later(() => {
       skRound++;
       if (skRound > SK_ROUNDS) {
         winGame("Skip counting star! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Jumping number champ! 🐸`);
@@ -3767,7 +3925,7 @@ function answerSkip(num, btn, e) {
     sndBoop();
     ohFb("sk-fb", `Jump by ${skStep}s again! 🔢`);
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -3832,7 +3990,7 @@ function answerBonds(num, btn, e) {
     const hideSide = $(bdMissingSide);
     hideSide.innerHTML = "";
     fillGroup(hideSide, bdMissing, pick(OBJECTS));
-    setTimeout(() => {
+    later(() => {
       bdRound++;
       if (bdRound > BD_ROUNDS) {
         winGame("Bond master! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Parts and wholes champion! 🧩`);
@@ -3842,7 +4000,7 @@ function answerBonds(num, btn, e) {
     sndBoop();
     ohFb("bd-fb", "Count the visible part, then think! 💪");
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -3930,7 +4088,7 @@ function answerPlace(num, btn, e) {
     addStar(e);
     yayFb("pv-fb", `${pvAnswer}! ${pick(PRAISE)}`);
     speak(`${pvAnswer}. Correct!`);
-    setTimeout(() => {
+    later(() => {
       pvRound++;
       if (pvRound > PV_ROUNDS) {
         winGame("Place value pro! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Tens and ones master! 🏗️`);
@@ -3940,7 +4098,7 @@ function answerPlace(num, btn, e) {
     sndBoop();
     ohFb("pv-fb", "Count the blue sticks (tens) first, then the pink cubes! 👀");
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -4010,7 +4168,7 @@ function answerRhyme(word, btn, e) {
     yayFb("rt-fb", `${rtPair[1]} and ${rtPair[3]} rhyme! 🎵 ${pick(PRAISE)}`);
     speak(`${rtPair[1]} and ${rtPair[3]} rhyme! Great job!`);
     btn.style.transform = "scale(1.12)";
-    setTimeout(() => {
+    later(() => {
       rtRound++;
       if (rtRound > RT_ROUNDS) {
         winGame("Rhyme master! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Rhyming champion! 🎵`);
@@ -4020,7 +4178,7 @@ function answerRhyme(word, btn, e) {
     sndBoop();
     ohFb("rt-fb", "Say both words out loud — do they sound the same? 😊");
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -4082,7 +4240,7 @@ function answerFillIn(letter, btn, e) {
       c.classList.remove("gone");
       c.style.animation = "pop-in 0.4s ease";
     });
-    setTimeout(() => {
+    later(() => {
       flRound++;
       if (flRound > FL_ROUNDS) {
         winGame("Word detective! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Missing letter master! 🧩`);
@@ -4092,7 +4250,7 @@ function answerFillIn(letter, btn, e) {
     sndBoop();
     ohFb("fl-fb", "Look at the picture and say the word slowly! 😊");
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -4140,7 +4298,7 @@ function tapAbcTile(letter, tile, e) {
     sndBoop();
     ohFb("ao-fb", `That's ${letter}. Find ${ALPHABET[aoExpecting]}! 😊`);
     tile.classList.add("shake");
-    setTimeout(() => tile.classList.remove("shake"), 450);
+    later(() => tile.classList.remove("shake"), 450);
   }
 }
 
@@ -4208,7 +4366,7 @@ function popVowel(letter, btn, e) {
       addStar(e);
       yayFb("vp-fb", `All the vowels popped! ${pick(PRAISE)}`);
       speak("All the vowels popped! Great job!");
-      setTimeout(() => {
+      later(() => {
         vpRound++;
         if (vpRound > VP_ROUNDS) {
           winGame("Vowel popper! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! A E I O U champion! 🎈`);
@@ -4224,7 +4382,7 @@ function popVowel(letter, btn, e) {
     sndBoop();
     ohFb("vp-fb", `${letter} is a consonant — find A, E, I, O or U! 😊`);
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -4283,7 +4441,7 @@ function tapHuntTile(letter, tile, e) {
       sndYay();
       yayFb("lh-fb", `You found all the ${lhTarget}'s! ${pick(PRAISE)}`);
       speak(`All the letter ${lhTarget} letters found! Great job!`);
-      setTimeout(() => {
+      later(() => {
         lhRound++;
         if (lhRound > LH_ROUNDS) {
           winGame("Letter detective! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Hidden letter hunter! 🔍`);
@@ -4298,7 +4456,7 @@ function tapHuntTile(letter, tile, e) {
     sndBoop();
     ohFb("lh-fb", `That's a ${letter}. Look for ${lhTarget}! 😊`);
     tile.classList.add("shake");
-    setTimeout(() => tile.classList.remove("shake"), 450);
+    later(() => tile.classList.remove("shake"), 450);
   }
 }
 
@@ -4318,22 +4476,22 @@ function startCaseMatch() {
 
 function nextCase() {
   locked = false;
-  clearFb("cs-fb");
-  $("cs-round").textContent = `Round ${csMatchRound} / ${CS_ROUNDS}`;
+  clearFb("case-fb");
+  $("case-round").textContent = `Round ${csMatchRound} / ${CS_ROUNDS}`;
 
   csLetter = pick(ALPHABET);
   csHeroUpper = Math.random() < 0.5;
   const hero = csHeroUpper ? csLetter : csLetter.toLowerCase();
   const answer = csHeroUpper ? csLetter.toLowerCase() : csLetter;
 
-  $("cs-prompt").textContent = csHeroUpper
+  $("case-prompt").textContent = csHeroUpper
     ? "Find the SMALL letter that matches the BIG one! 👇"
     : "Find the BIG letter that matches the small one! 👇";
   speak(csHeroUpper
     ? `Find the small letter ${answer}`
     : `Find the big letter ${csLetter}`);
 
-  $("cs-hero").innerHTML = `<div class="letter-hero case-hero">${hero}</div>`;
+  $("case-hero").innerHTML = `<div class="letter-hero case-hero">${hero}</div>`;
 
   // 3 options in the opposite case: correct + 2 distractors
   const set = new Set([answer]);
@@ -4343,7 +4501,7 @@ function nextCase() {
     const v = csHeroUpper ? L.toLowerCase() : L;
     if (v !== answer) set.add(v);
   }
-  renderOptions("cs-options", shuffle([...set]), answerCase, caseOpt);
+  renderOptions("case-options", shuffle([...set]), answerCase, caseOpt);
 }
 
 function caseOpt(v, i) {
@@ -4360,9 +4518,9 @@ function answerCase(letter, btn, e) {
     locked = true;
     sndYay();
     addStar(e);
-    yayFb("cs-fb", `${csLetter} and ${answer} match! ${pick(PRAISE)}`);
+    yayFb("case-fb", `${csLetter} and ${answer} match! ${pick(PRAISE)}`);
     speak(`${csLetter}! Yes, they match!`);
-    setTimeout(() => {
+    later(() => {
       csMatchRound++;
       if (csMatchRound > CS_ROUNDS) {
         winGame("Case match champion! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Big and small expert! 🔠`);
@@ -4370,9 +4528,9 @@ function answerCase(letter, btn, e) {
     }, 1400);
   } else {
     sndBoop();
-    ohFb("cs-fb", "That one doesn't match. Look for the same letter! 😊");
+    ohFb("case-fb", "That one doesn't match. Look for the same letter! 😊");
     btn.classList.add("shake");
-    setTimeout(() => btn.classList.remove("shake"), 450);
+    later(() => btn.classList.remove("shake"), 450);
   }
 }
 
@@ -4395,13 +4553,17 @@ function openCertificate() {
       `🔒 Collect <b>${CERT_STAR_GOAL - stars}</b> more star${CERT_STAR_GOAL - stars === 1 ? "" : "s"} to unlock your certificate!<br>` +
       `You have ⭐ ${stars} so far. You've completed ${gamesWon.size} game${gamesWon.size === 1 ? "" : "s"}. Keep playing! 💪`;
   } else {
+    // restore the child's previously saved name without inserting HTML
+    $("cert-name").value = certName;
     updateCertName();
   }
   show("screen-cert");
 }
 
 function updateCertName() {
-  const name = $("cert-name").value.trim();
+  const name = $("cert-name").value.trim().slice(0, 24);
+  certName = name;
+  saveProgress();
   $("cert-name-display").textContent = name || "Superstar";
   const today = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
   $("cert-date").textContent = today;
@@ -4416,7 +4578,7 @@ function printCertificate() {
   sndPop();
   // ensure the print layout shows only the certificate
   show("screen-cert");
-  setTimeout(() => window.print(), 150);
+  later(() => window.print(), 150);
 }
 
 // wake up audio on the very first touch/click anywhere
@@ -4452,7 +4614,7 @@ if ("speechSynthesis" in window) {
         `rotateY(${(px * MAX_TILT).toFixed(2)}deg) translateZ(4px) scale(0.96)`;
     });
     card.addEventListener("pointerup", () => {
-      setTimeout(() => { card.style.transform = ""; }, 120);
+      later(() => { card.style.transform = ""; }, 120);
     });
   });
 })();
@@ -4485,8 +4647,8 @@ function shapeBuilderOpt(v, i) { const b = document.createElement("button"); b.c
 function answerShapeBuilder(name, btn, e) {
   if (locked) return;
   if (name === sbAnswer) { locked = true; sndYay(); addStar(e); yayFb("sb-fb", "Built it! 🔧"); speak(name + " built!");
-    setTimeout(() => { sbRound++; sbRound > 10 ? winGame("Builder Pro! 🔧", `You earned ${stars} star${stars===1?'s':''}!`) : nextShapeBuilder(); }, 1400); }
-  else { sndBoop(); ohFb("sb-fb", "Wrong shape!"); btn.classList.add("shake"); setTimeout(() => btn.classList.remove("shake"), 450); }
+    later(() => { sbRound++; sbRound > 10 ? winGame("Builder Pro! 🔧", `You earned ${stars} star${stars===1?'s':''}!`) : nextShapeBuilder(); }, 1400); }
+  else { sndBoop(); ohFb("sb-fb", "Wrong shape!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
 }
 
 /* ---- SHAPE GAME 2: Symmetry Match ---- */
@@ -4508,34 +4670,53 @@ function nextSymmetry() {
 function answerSymmetry(name, btn, e) {
   if (locked) return;
   if (name === symAnswer) { locked = true; sndYay(); addStar(e); yayFb("sym-fb", "Symmetric! 🪞"); speak("Perfect match!");
-    setTimeout(() => { symRound++; symRound > 10 ? winGame("Symmetry Star! 🪞", `You earned ${stars} star${stars===1?'s':''}!`) : nextSymmetry(); }, 1400); }
-  else { sndBoop(); ohFb("sym-fb", "Not a match!"); btn.classList.add("shake"); setTimeout(() => btn.classList.remove("shake"), 450); }
+    later(() => { symRound++; symRound > 10 ? winGame("Symmetry Star! 🪞", `You earned ${stars} star${stars===1?'s':''}!`) : nextSymmetry(); }, 1400); }
+  else { sndBoop(); ohFb("sym-fb", "Not a match!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
 }
 
 /* ---- SHAPE GAME 3: Shape Memory ---- */
-let shmRound = 0;
+let shmRound = 0, shmFirst = null, shmPairs = 0, shmBusy = false;
+const SHM_PAIRS = 3;
 function startShapeMemory() { ensureAudio(); sndPop(); mode = "shapememory"; shmRound = 1; nextShapeMemory(); show("screen-shapemem"); }
 function nextShapeMemory() {
-  locked = false; clearFb("shm-fb");
+  locked = false; shmBusy = false; shmFirst = null; shmPairs = 0;
+  clearFb("shm-fb");
   $("shm-round").textContent = `Round ${shmRound} / 10`;
   const shapes = SHAPE_NAMES;
-  const pairs = [...shapes, ...shapes].slice(0, 6);
+  const pairs = [...shapes, ...shapes].slice(0, SHM_PAIRS * 2);
   const shuffled = shuffle(pairs);
   $("shm-grid").innerHTML = `<div style="display:grid;grid-template-columns:repeat(3,60px);gap:8px;justify-content:center;">
-    ${shuffled.map(s => `<button class="opt letter" style="font-size:28px;" onclick="shmTap(this)">${SHAPE_EMOJIS[s]}</button>`).join("")}
+    ${shuffled.map(s => `<button type="button" class="opt letter shm-card" data-shape="${s}" style="font-size:28px;" onclick="shmTap(this)">❓</button>`).join("")}
   </div>`;
   speak("Find matching shape pairs!");
 }
 function shmTap(btn) {
-  const e = {target:btn};
-  if (locked) return;
-  locked = true;
-  sndYay();
-  addStar(e);
-  btn.style.opacity = "0.4";
-  btn.disabled = true;
-  yayFb("shm-fb", "Match!");
-  setTimeout(() => { shmRound++; shmRound > 10 ? winGame("Memory Master! 🔷", `You earned ${stars} star${stars===1?'s':''}!`) : nextShapeMemory(); }, 1400);
+  if (locked || shmBusy || btn.disabled || btn === shmFirst) return;
+  sndFlip();
+  btn.textContent = SHAPE_EMOJIS[btn.dataset.shape];
+  if (!shmFirst) { shmFirst = btn; return; }
+  const first = shmFirst;
+  shmFirst = null;
+  shmBusy = true;
+  if (first.dataset.shape === btn.dataset.shape) {
+    sndYay();
+    first.disabled = true; btn.disabled = true;
+    first.style.opacity = btn.style.opacity = "0.5";
+    shmPairs++;
+    addStar();
+    yayFb("shm-fb", "Match! 🎉");
+    shmBusy = false;
+    if (shmPairs >= SHM_PAIRS) {
+      locked = true;
+      later(() => { shmRound++; shmRound > 10 ? winGame("Memory Master! 🔷", `You earned ${stars} star${stars===1?'s':''}!`) : nextShapeMemory(); }, 1400);
+    }
+  } else {
+    ohFb("shm-fb", "Not a match! Try again!");
+    later(() => {
+      first.textContent = "❓"; btn.textContent = "❓";
+      shmBusy = false;
+    }, 800);
+  }
 }
 
 /* ---- SHAPE GAME 4: Build Pattern ---- */
@@ -4555,8 +4736,8 @@ function nextBuildPattern() {
 function answerBuildPattern(name, btn, e) {
   if (locked) return;
   if (name === bldAnswer) { locked = true; sndYay(); addStar(e); yayFb("bld-fb", "Pattern found! 🔺"); speak("Yes!");
-    setTimeout(() => { bldRound++; bldRound > 10 ? winGame("Pattern Master! 🔺", `You earned ${stars} star${stars===1?'s':''}!`) : nextBuildPattern(); }, 1400); }
-  else { sndBoop(); ohFb("bld-fb", "Check the pattern!"); btn.classList.add("shake"); setTimeout(() => btn.classList.remove("shake"), 450); }
+    later(() => { bldRound++; bldRound > 10 ? winGame("Pattern Master! 🔺", `You earned ${stars} star${stars===1?'s':''}!`) : nextBuildPattern(); }, 1400); }
+  else { sndBoop(); ohFb("bld-fb", "Check the pattern!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
 }
 
 /* ---- SHAPE GAME 5: Shape Sort ---- */
@@ -4574,8 +4755,8 @@ function nextShapeSort() {
 function answerShapeSort(name, btn, e) {
   if (locked) return;
   if (name === ssAnswer) { locked = true; sndYay(); addStar(e); yayFb("ss-fb", "Sorted! 📦"); speak(name);
-    setTimeout(() => { ssRound++; ssRound > 10 ? winGame("Shape Sorter! 📦", `You earned ${stars} star${stars===1?'s':''}!`) : nextShapeSort(); }, 1400); }
-  else { sndBoop(); ohFb("ss-fb", "Not a " + ssAnswer + "!"); btn.classList.add("shake"); setTimeout(() => btn.classList.remove("shake"), 450); }
+    later(() => { ssRound++; ssRound > 10 ? winGame("Shape Sorter! 📦", `You earned ${stars} star${stars===1?'s':''}!`) : nextShapeSort(); }, 1400); }
+  else { sndBoop(); ohFb("ss-fb", "Not a " + ssAnswer + "!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
 }
 
 /* ============================================================
@@ -4616,8 +4797,8 @@ function fracOpt(v, i) { const b = document.createElement("button"); b.className
 function answerFractionFun(name, btn, e) {
   if (locked) return;
   if (name === frAnswer) { locked = true; sndYay(); addStar(e); yayFb("fr-fb", `${frAnswer}! 🍰`); speak(frAnswer);
-    setTimeout(() => { frRound++; frRound > 10 ? winGame("Fraction Master! 🍰", `You earned ${stars} star${stars===1?'s':''}!`) : nextFractionFun(); }, 1400); }
-  else { sndBoop(); ohFb("fr-fb", "Check the shaded parts!"); btn.classList.add("shake"); setTimeout(() => btn.classList.remove("shake"), 450); }
+    later(() => { frRound++; frRound > 10 ? winGame("Fraction Master! 🍰", `You earned ${stars} star${stars===1?'s':''}!`) : nextFractionFun(); }, 1400); }
+  else { sndBoop(); ohFb("fr-fb", "Check the shaded parts!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
 }
 
 /* ---- BIG KIDS GAME 2: Shape Puzzles ---- */
@@ -4634,8 +4815,8 @@ function nextShapePuzzle() {
 function answerShapePuzzle(name, btn, e) {
   if (locked) return;
   if (name === spAnswer) { locked = true; sndYay(); addStar(e); yayFb("sp-fb", "Perfect fit! 🧩"); speak("Fits!");
-    setTimeout(() => { spRound++; spRound > 10 ? winGame("Puzzle Pro! 🧩", `You earned ${stars} star${stars===1?'s':''}!`) : nextShapePuzzle(); }, 1400); }
-  else { sndBoop(); ohFb("sp-fb", "Try a different shape!"); btn.classList.add("shake"); setTimeout(() => btn.classList.remove("shake"), 450); }
+    later(() => { spRound++; spRound > 10 ? winGame("Puzzle Pro! 🧩", `You earned ${stars} star${stars===1?'s':''}!`) : nextShapePuzzle(); }, 1400); }
+  else { sndBoop(); ohFb("sp-fb", "Try a different shape!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
 }
 
 /* ---- BIG KIDS GAME 3: Logic Grid ---- */
@@ -4644,22 +4825,24 @@ function startLogicGrid() { ensureAudio(); sndPop(); mode = "logicgrid"; lg2Roun
 function nextLogicGrid() {
   locked = false; clearFb("lg2-fb");
   $("lg2-round").textContent = `Round ${lg2Round} / 10`;
-  lg2Target = pick(SHAPE_NAMES);
   lg2Color = pick(COLORS)[0];
-  $("lg2-grid").innerHTML = `<div style="text-align:center;"><div style="font-size:14px;margin-bottom:10px;">Find the <b>${lg2Color}</b> ${lg2Target}!</div>
+  const otherColors = shuffle(COLORS.filter(c => c[0] !== lg2Color)).slice(0, SHAPE_NAMES.length - 1);
+  const cellColors = shuffle([COLORS.find(c => c[0] === lg2Color), ...otherColors]);
+  const shapeOrder = shuffle(SHAPE_NAMES);
+  lg2Target = shapeOrder[cellColors.findIndex(c => c[0] === lg2Color)];
+  $("lg2-grid").innerHTML = `<div style="text-align:center;"><div style="font-size:14px;margin-bottom:10px;">Which shape is <b>${lg2Color}</b>?</div>
     <div style="display:grid;grid-template-columns:repeat(2,60px);gap:10px;justify-content:center;">
-      ${shuffle(SHAPE_NAMES.slice(0,4)).map(s => `<button class="opt letter" style="font-size:28px;background:${COLORS.find(c=>c[0]===lg2Color)[1]};color:white;padding:10px;border-radius:8px;">${SHAPE_EMOJIS[s]} ${s}</button>`).join("")}
-      ${shuffle(SHAPE_NAMES.slice(0,4)).map(s => `<button class="opt letter" style="font-size:28px;background:${COLORS.find(c=>c[0]!==lg2Color)[1]};color:white;padding:10px;border-radius:8px;">${SHAPE_EMOJIS[s]} ${s}</button>`).join("")}
+      ${shapeOrder.map((s, i) => `<div class="opt letter" style="font-size:28px;background:${cellColors[i][1]};color:#fff;padding:10px;border-radius:8px;">${SHAPE_EMOJIS[s]}</div>`).join("")}
     </div>
   </div>`;
-  renderOptions("lg2-options", shuffle([lg2Target, ...SHAPE_NAMES.filter(s=>s!==lg2Target)].slice(0,3)), answerLogicGrid, shapeBuilderOpt);
-  speak(`Find the ${lg2Color} ${lg2Target}!`);
+  renderOptions("lg2-options", shuffle(SHAPE_NAMES), answerLogicGrid, shapeBuilderOpt);
+  speak(`Which shape is ${lg2Color}?`);
 }
 function answerLogicGrid(name, btn, e) {
   if (locked) return;
   if (name === lg2Target) { locked = true; sndYay(); addStar(e); yayFb("lg2-fb", "Found it! 🔍"); speak("Yes!");
-    setTimeout(() => { lg2Round++; lg2Round > 10 ? winGame("Logic Master! 🔍", `You earned ${stars} star${stars===1?'s':''}!`) : nextLogicGrid(); }, 1400); }
-  else { sndBoop(); ohFb("lg2-fb", "Wrong shape! Look at the clues!"); btn.classList.add("shake"); setTimeout(() => btn.classList.remove("shake"), 450); }
+    later(() => { lg2Round++; lg2Round > 10 ? winGame("Logic Master! 🔍", `You earned ${stars} star${stars===1?'s':''}!`) : nextLogicGrid(); }, 1400); }
+  else { sndBoop(); ohFb("lg2-fb", "Wrong shape! Look at the clues!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
 }
 
 /* ---- BIG KIDS GAME 4: Number Grid ---- */
@@ -4679,14 +4862,15 @@ function nextNumberGrid() {
 }
 function numTap(btn, num) {
   const e = {target:btn};
+  if (locked) return;
   if (num === ngTarget) {
     locked = true; sndYay(); addStar(e); btn.style.background = "#4CAF50"; btn.style.color = "white";
     yayFb("ng-fb", `${num}! ✅`); speak(`${num} found!`);
-    setTimeout(() => { ngTarget++; ngRound++;
+    later(() => { ngTarget++; ngRound++;
       if (ngTarget > 10) winGame("Number Ninja! 🔢", `You earned ${stars} star${stars===1?'s':''}!`);
       else nextNumberGrid();
     }, 1400);
-  } else { sndBoop(); ohFb("ng-fb", `That's ${num}, not ${ngTarget}!`); btn.classList.add("shake"); setTimeout(() => btn.classList.remove("shake"), 450); locked = false; }
+  } else { sndBoop(); ohFb("ng-fb", `That's ${num}, not ${ngTarget}!`); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
 }
 
 /* ============================================================
@@ -4708,19 +4892,23 @@ function nextColorGuess() {
   $("cg-round").textContent = `Round ${cgRound} / 10`;
   const target = pick(CG_COLORS);
   cgAnswer = target.name;
-  const clues = ["🍓","🫐","🌻","🌳","🍊","🍇","🌸","🪵","🌑","☁️"];
+  const clues = [
+    ["🍓","strawberry"],["🫐","blueberry"],["🌻","sunflower"],["🌳","tree"],["🍊","orange"],
+    ["🍇","grapes"],["🌸","cherry blossom"],["🪵","wood"],["🌑","night sky"],["☁️","cloud"]
+  ];
   const ci = CG_COLORS.indexOf(target);
-  cgClue = clues[ci] || "🎨";
-  $("cg-stage").innerHTML = `<div style="text-align:center;"><div style="font-size:clamp(60px,14vw,100px);margin:10px;">${cgClue}</div><div style="font-size:18px;">This thing is this color. What color?</div></div>`;
-  renderOptions("cg-options", shuffle([cgAnswer, ...CG_COLORS.filter(c=>c.name!==cgAnswer).map(c=>c.name)].slice(0,4)), answerColorGuess, colorOpt);
-  speak(`What color is the strawberry?`);
+  const [emo, label] = clues[ci] || ["🎨","picture"];
+  cgClue = emo;
+  $("cg-stage").innerHTML = `<div style="text-align:center;"><div style="font-size:clamp(60px,14vw,100px);margin:10px;">${cgClue}</div><div style="font-size:18px;">What color is the ${label}?</div></div>`;
+  renderOptions("cg-options", shuffle([cgAnswer, ...shuffle(CG_COLORS.filter(c=>c.name!==cgAnswer).map(c=>c.name)).slice(0,3)]), answerColorGuess, colorOpt);
+  speak(`What color is the ${label}?`);
 }
 function colorOpt(v, i) { const b = document.createElement("button"); b.className = "opt"; b.textContent = v; return b; }
 function answerColorGuess(name, btn, e) {
   if (locked) return;
   if (name === cgAnswer) { locked = true; sndYay(); addStar(e); yayFb("cg-fb", `${name}! 🤔`); speak(name);
-    setTimeout(() => { cgRound++; cgRound > 10 ? winGame("Color Guru! 🤔", `You earned ${stars} star${stars===1?'s':''}!`) : nextColorGuess(); }, 1400); }
-  else { sndBoop(); ohFb("cg-fb", "Not that color!"); btn.classList.add("shake"); setTimeout(() => btn.classList.remove("shake"), 450); }
+    later(() => { cgRound++; cgRound > 10 ? winGame("Color Guru! 🤔", `You earned ${stars} star${stars===1?'s':''}!`) : nextColorGuess(); }, 1400); }
+  else { sndBoop(); ohFb("cg-fb", "Not that color!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
 }
 
 /* ---- COLOR GAME 2: Color Mix ---- */
@@ -4753,8 +4941,8 @@ function nextColorMix() {
 function answerColorMix(name, btn, e) {
   if (locked) return;
   if (name === cmxAnswer) { locked = true; sndYay(); addStar(e); yayFb("cmx-fb", `${name}! 🎨`); speak(name);
-    setTimeout(() => { cmxRound++; cmxRound > 10 ? winGame("Color Chemist! 🎨", `You earned ${stars} star${stars===1?'s':''}!`) : nextColorMix(); }, 1400); }
-  else { sndBoop(); ohFb("cmx-fb", "Try mixing again!"); btn.classList.add("shake"); setTimeout(() => btn.classList.remove("shake"), 450); }
+    later(() => { cmxRound++; cmxRound > 10 ? winGame("Color Chemist! 🎨", `You earned ${stars} star${stars===1?'s':''}!`) : nextColorMix(); }, 1400); }
+  else { sndBoop(); ohFb("cmx-fb", "Try mixing again!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
 }
 
 /* ---- COLOR GAME 3: Color Memory ---- */
@@ -4784,12 +4972,16 @@ function flipColorCard(idx, card) {
     first.card.classList.add("matched");
     sndMatch();
     cmemPairs++;
+    addStar();
+    $("cmem-label").textContent = `Find ${cmemPairs}/${cmemTotalPairs} pairs!`;
     if (cmemPairs >= cmemTotalPairs) {
-      addStar(); sndFanfare();
-      setTimeout(() => winGame("Memory Master! 🧠", `You earned ${stars} star${stars===1?'s':''}!`), 800);
+      sndFanfare();
+      later(() => winGame("Memory Master! 🧠", `You earned ${stars} star${stars===1?'s':''}!`), 800);
+    } else {
+      locked = false;
     }
   } else {
-    setTimeout(() => { card.classList.remove("flipped"); first.card.classList.remove("flipped"); locked = false; }, 900);
+    later(() => { card.classList.remove("flipped"); first.card.classList.remove("flipped"); locked = false; }, 900);
   }
 }
 
@@ -4802,13 +4994,14 @@ function nextColorSpeed() {
   const target = pick(CG_COLORS);
   csdAnswer = target;
   $("csd-stage").innerHTML = `<div style="text-align:center;font-size:clamp(28px,7vw,48px);font-weight:bold;color:#35507a;margin:16px;">${target.name}</div>`;
-  const options = [target, ...CG_COLORS.filter(c=>c.name!==target.name)].slice(0,4);
-  renderOptions("csd-options", shuffle(options), (c) => {
+  const wrongs = shuffle(CG_COLORS.filter(c=>c.name!==target.name)).slice(0,3);
+  const options = [target, ...wrongs];
+  renderOptions("csd-options", shuffle(options), (c, btn, e) => {
     if (locked) return;
-    if (c.name === csdAnswer.name) { locked = true; sndYay(); addStar(); yayFb("csd-fb", `${c.name}! ⚡`); speak(c.name);
-      setTimeout(() => { csdRound++; csdRound > 10 ? winGame("Speed Racer! ⚡", `You earned ${stars} star${stars===1?'s':''}!`) : nextColorSpeed(); }, 1000); }
-    else { sndBoop(); ohFb("csd-fb", "Wrong color!"); }
-  }, (c) => { const b = document.createElement("button"); b.className = "opt c0"; b.style.background = c.hex; b.style.color = "#fff"; b.style.textShadow = "1px 1px 2px rgba(0,0,0,0.3)"; b.textContent = c.name; return b; });
+    if (c.name === csdAnswer.name) { locked = true; sndYay(); addStar(e); yayFb("csd-fb", `${c.name}! ⚡`); speak(c.name);
+      later(() => { csdRound++; csdRound > 10 ? winGame("Speed Racer! ⚡", `You earned ${stars} star${stars===1?'s':''}!`) : nextColorSpeed(); }, 1000); }
+    else { sndBoop(); ohFb("csd-fb", "Wrong color!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
+  }, (c) => { const b = document.createElement("button"); b.className = "opt c0"; b.style.background = c.hex; b.style.color = c.name === "White" ? "#333" : "#fff"; b.style.textShadow = "1px 1px 2px rgba(0,0,0,0.3)"; b.textContent = c.name; return b; });
 }
 
 /* ============================================================
@@ -4831,9 +5024,9 @@ function nextShapeTracing() {
 function shapeTracingOpt(v, i) { const b = document.createElement("button"); b.className = "opt"; b.textContent = v; return b; }
 function answerShapeTracing(name, btn, e) {
   if (locked) return;
-  if (name === stAnswer[0]) { locked = true; sndYay(); addStar(e); yayFb("st-fb", "${name}! ✏️"); speak(name);
-    setTimeout(() => { stRound++; stRound > 10 ? winGame("Shape Tracer! ✏️", `You earned ${stars} star${stars===1?'s':''}!`) : nextShapeTracing(); }, 1400); }
-  else { sndBoop(); ohFb("st-fb", "Not that shape!"); btn.classList.add("shake"); setTimeout(() => btn.classList.remove("shake"), 450); }
+  if (name === stAnswer[0]) { locked = true; sndYay(); addStar(e); yayFb("st-fb", `${name}! ✏️`); speak(name);
+    later(() => { stRound++; stRound > 10 ? winGame("Shape Tracer! ✏️", `You earned ${stars} star${stars===1?'s':''}!`) : nextShapeTracing(); }, 1400); }
+  else { sndBoop(); ohFb("st-fb", "Not that shape!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
 }
 
 /* ---- SHAPE GAME 6: Shape Count ---- */
@@ -4853,17 +5046,17 @@ function nextShapeCount() {
     if (d >= 1 && d <= 10 && !opts.includes(d)) opts.push(d);
     g++;
   }
-  renderOptions("sch-options", shuffle(opts), (v) => {
+  renderOptions("sch-options", shuffle(opts), (v, btn, e) => {
     if (locked) return;
     if (v === schAnswer) { locked = true; sndYay(); addStar(e); yayFb("sch-fb", `${v} shapes! 🔢`); speak(String(v));
-      setTimeout(() => { schRound++; schRound > 10 ? winGame("Counter Pro! 🔢", `You earned ${stars} star${stars===1?'s':''}!`) : nextShapeCount(); }, 1400); }
+      later(() => { schRound++; schRound > 10 ? winGame("Counter Pro! 🔢", `You earned ${stars} star${stars===1?'s':''}!`) : nextShapeCount(); }, 1400); }
     else { sndBoop(); ohFb("sch-fb", "Count again!"); }
   }, (v, i) => { const b = document.createElement("button"); b.className = "opt c" + i; b.textContent = v; return b; });
   speak(`How many shapes? Count them!`);
 }
 
 /* ---- SHAPE GAME 7: Shape Maze ---- */
-let smzRound = 0, smzTarget = "", smzPath = [];
+let smzRound = 0, smzTarget = "", smzPath = [], smzFound = 0, smzTotal = 0;
 function startShapeMaze() { ensureAudio(); sndPop(); mode = "shapemaze"; smzRound = 1; nextShapeMaze(); show("screen-shmaze"); }
 function nextShapeMaze() {
   locked = false; clearFb("smz-fb");
@@ -4891,6 +5084,8 @@ function nextShapeMaze() {
       }
     }
   }
+  smzFound = 0;
+  smzTotal = smzPath.length;
   const wrongShapes = shapes3.filter(s => s !== smzTarget);
   let gridHTML = "";
   for (let r = 0; r < size; r++) {
@@ -4909,15 +5104,25 @@ function nextShapeMaze() {
 function smzTap(el, isCorrect) {
   if (locked) return;
   if (isCorrect) {
-    sndYay(); addStar();
+    if (el.dataset.found) return;
+    el.dataset.found = "1";
+    sndPop();
+    smzFound++;
     el.classList.add("correct-maze");
     el.style.background = "#4CAF50"; el.style.color = "#fff";
-    yayFb("smz-fb", "Found it! 🔀");
-    locked = true;
-    setTimeout(() => { smzRound++; smzRound > 10 ? winGame("Maze Master! 🔀", `You earned ${stars} star${stars===1?'s':''}!`) : nextShapeMaze(); }, 1000);
+    if (smzFound >= smzTotal) {
+      locked = true;
+      sndYay(); addStar();
+      yayFb("smz-fb", "Path complete! 🔀");
+      speak("You followed the path!");
+      later(() => { smzRound++; smzRound > 10 ? winGame("Maze Master! 🔀", `You earned ${stars} star${stars===1?'s':''}!`) : nextShapeMaze(); }, 1200);
+    } else {
+      yayFb("smz-fb", `${smzFound}/${smzTotal} path tiles! Keep going! 🔀`);
+    }
   } else {
     sndBoop(); el.classList.add("wrong-maze");
     ohFb("smz-fb", "That's not the path!");
+    later(() => el.classList.remove("wrong-maze"), 600);
   }
 }
 
@@ -4939,8 +5144,8 @@ function nextHalfShape() {
 function answerHalfShape(name, btn, e) {
   if (locked) return;
   if (name === hsAnswer[0]) { locked = true; sndYay(); addStar(e); yayFb("hs-fb", "Perfect match! 🪞"); speak(name);
-    setTimeout(() => { hsRound++; hsRound > 10 ? winGame("Symmetry Star! 🪞", `You earned ${stars} star${stars===1?'s':''}!`) : nextHalfShape(); }, 1400); }
-  else { sndBoop(); ohFb("hs-fb", "Try another half!"); btn.classList.add("shake"); setTimeout(() => btn.classList.remove("shake"), 450); }
+    later(() => { hsRound++; hsRound > 10 ? winGame("Symmetry Star! 🪞", `You earned ${stars} star${stars===1?'s':''}!`) : nextHalfShape(); }, 1400); }
+  else { sndBoop(); ohFb("hs-fb", "Try another half!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
 }
 
 /* ============================================================
@@ -4965,10 +5170,10 @@ function nextDivisionDash() {
     if (d >= 1 && d <= 10 && !opts.includes(d)) opts.push(d);
     g++;
   }
-  renderOptions("dv-options", shuffle(opts), (v) => {
+  renderOptions("dv-options", shuffle(opts), (v, btn, e) => {
     if (locked) return;
     if (v === dvAnswer) { locked = true; sndYay(); addStar(e); yayFb("dv-fb", `${dvQuotient} = ${v}! ➗`); speak(`The answer is ${v}`);
-      setTimeout(() => { dvRound++; dvRound > 10 ? winGame("Division Star! ➗", `You earned ${stars} star${stars===1?'s':''}!`) : nextDivisionDash(); }, 1400); }
+      later(() => { dvRound++; dvRound > 10 ? winGame("Division Star! ➗", `You earned ${stars} star${stars===1?'s':''}!`) : nextDivisionDash(); }, 1400); }
     else { sndBoop(); ohFb("dv-fb", "Not quite!"); }
   }, (v, i) => { const b = document.createElement("button"); b.className = "opt c" + i; b.textContent = v; return b; });
   speak(`What is ${dvDividend} divided by ${dvDivisor}?`);
@@ -5002,7 +5207,7 @@ function mmgTap(side) {
   if (side === mmgLonger) { locked = true; sndYay(); addStar();
     const el = $(`mmg-${side}`); el.classList.add("winner");
     yayFb("mmg-fb", `${side} is longer! 📏`); speak(`${side} is longer!`);
-    setTimeout(() => { mmgRound++; mmgRound > 10 ? winGame("Measurement Master! 📏", `You earned ${stars} star${stars===1?'s':''}!`) : nextMeasurementMagic(); }, 1200); }
+    later(() => { mmgRound++; mmgRound > 10 ? winGame("Measurement Master! 📏", `You earned ${stars} star${stars===1?'s':''}!`) : nextMeasurementMagic(); }, 1200); }
   else { sndBoop(); ohFb("mmg-fb", "That's not longer!"); }
 }
 
@@ -5039,8 +5244,8 @@ function nextPatternFinder() {
 function answerPatternFinder(name, btn, e) {
   if (locked) return;
   if (name === pfAnswer) { locked = true; sndYay(); addStar(e); yayFb("pf-fb", "Pattern found! 🔍"); speak("Yes!");
-    setTimeout(() => { pfRound++; pfRound > 10 ? winGame("Pattern Pro! 🔍", `You earned ${stars} star${stars===1?'s':''}!`) : nextPatternFinder(); }, 1400); }
-  else { sndBoop(); ohFb("pf-fb", "Wrong pattern!"); btn.classList.add("shake"); setTimeout(() => btn.classList.remove("shake"), 450); }
+    later(() => { pfRound++; pfRound > 10 ? winGame("Pattern Pro! 🔍", `You earned ${stars} star${stars===1?'s':''}!`) : nextPatternFinder(); }, 1400); }
+  else { sndBoop(); ohFb("pf-fb", "Wrong pattern!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
 }
 
 /* ---- BIG KIDS GAME 8: Word Scramble ---- */
@@ -5049,10 +5254,12 @@ function startWordScramble() { ensureAudio(); sndPop(); mode = "wordscramble"; w
 function nextWordScramble() {
   locked = false; clearFb("ws-fb"); wsPlaced = 0;
   $("ws-round").textContent = `Round ${wsRound} / 10`;
-  const w = WORDS[(Math.random()*WORDS.length)|0];
+  const singleWords = WORDS.filter(w => !/\s/.test(w[1]));
+  const w = pick(singleWords);
   wsWord = w[1].toUpperCase();
-  wsLetters = wsWord.split("").sort(() => Math.random()-0.5);
-  while (wsLetters.join("") === wsWord) wsLetters.sort(() => Math.random()-0.5);
+  wsLetters = shuffle(wsWord.split(""));
+  let wg = 0;
+  while (wsLetters.join("") === wsWord && wg++ < 40) wsLetters = shuffle(wsWord.split(""));
   $("ws-word").innerHTML = `<span class="w-emoji">${w[0]}</span><span class="w-text">${w[1]}</span>`;
   $("ws-slots").innerHTML = wsWord.split("").map(() => `<div class="wb-slot">_</div>`).join("");
   $("ws-tiles").innerHTML = wsLetters.map((l, i) => `<button class="wb-tile" onclick="wsTap(this,'${l}')" style="background:linear-gradient(180deg,#7ee081,#4cc85a 60%,#38ab48);">${l}</button>`).join("");
@@ -5074,10 +5281,10 @@ function wsTap(btn, letter) {
       if (built === wsWord) {
         locked = true; sndYay(); addStar();
         yayFb("ws-fb", `${wsWord}! Correct! 🔤`); speak(wsWord);
-        setTimeout(() => { wsRound++; wsRound > 10 ? winGame("Word Wizard! 🔤", `You earned ${stars} star${stars===1?'s':''}!`) : nextWordScramble(); }, 1400);
+        later(() => { wsRound++; wsRound > 10 ? winGame("Word Wizard! 🔤", `You earned ${stars} star${stars===1?'s':''}!`) : nextWordScramble(); }, 1400);
       } else {
         ohFb("ws-fb", "Not quite! Try again.");
-        setTimeout(() => wsReset(), 1500);
+        later(() => wsReset(), 1500);
       }
     }
   }
@@ -5087,6 +5294,33 @@ function wsReset() {
   $("ws-slots").innerHTML = wsWord.split("").map(() => `<div class="wb-slot">_</div>`).join("");
   $("ws-tiles").querySelectorAll(".wb-tile").forEach(t => t.classList.remove("used"));
   clearFb("ws-fb");
+}
+
+/* ============================================================
+   INIT: restore saved progress, sync toggles, enable offline PWA
+   ============================================================ */
+loadProgress();
+updateStars();
+document.querySelectorAll(".sound-btn").forEach(b => b.textContent = soundOn ? "🔊" : "🔇");
+const musicBtn = $("music-btn");
+if (musicBtn) {
+  musicBtn.textContent = musicOn ? "🎵" : "🔕";
+  musicBtn.setAttribute("aria-label", "Toggle background music");
+}
+document.querySelectorAll(".sound-btn").forEach(b => b.setAttribute("aria-label", "Toggle sounds and speech"));
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && window.speechSynthesis) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+});
+
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {
+      /* offline caching is optional — games still work normally */
+    });
+  });
 }
 
 

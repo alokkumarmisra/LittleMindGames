@@ -1,0 +1,1437 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google Tag Manager -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W3QBHLXG"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<!-- End Google Tag Manager -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="Fun educational games for Nursery, Preschool, Kindergarten and Class 1–3: numbers, letters, Hindi, colors, shapes, tracing and more.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Little Mind Games">
+<meta name="theme-color" content="#7ed6ff">
+<title>Little Mind Games 🎈 Nursery to Class 3</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon-192.svg">
+<link rel="apple-touch-icon" href="icon-192.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<button id="music-btn" title="Music on/off" onclick="toggleMusicBtn()">🎵</button>
+
+<canvas id="confetti"></canvas>
+
+<div class="bg-float" style="top:8%;  left:5%;  animation-delay:0s;">🎈</div>
+<div class="bg-float" style="top:12%; right:6%; animation-delay:1.2s;">☁️</div>
+<div class="bg-float" style="bottom:9%; left:8%; animation-delay:0.6s;">🌈</div>
+<div class="bg-float" style="bottom:13%; right:6%; animation-delay:1.8s;">⭐</div>
+
+<!-- ========== HOME / HUB ========== -->
+<div class="screen active scrollable" id="screen-home">
+  <div class="big-emoji">🎪</div>
+  <h1>Little Mind Games</h1>
+  <p class="subtitle">Pick a category and have fun! 🎉</p>
+
+  <!-- ========== CATEGORY CARDS ========== -->
+  <div class="hub-section">
+    <div class="hub-grid">
+      <button class="cat-card cat-numbers" onclick="showCategory('numbers')">
+        <span class="cat-emoji">🔢</span>
+        <span class="cat-name">Number & Math</span>
+        <span class="cat-count-label">14 Games</span>
+      </button>
+      <button class="cat-card cat-letters" onclick="showCategory('letters')">
+        <span class="cat-emoji">🔤</span>
+        <span class="cat-name">Letters & Words</span>
+        <span class="cat-count-label">11 Games</span>
+      </button>
+      <button class="cat-card cat-color" onclick="showCategory('color')">
+        <span class="cat-emoji">🎨</span>
+        <span class="cat-name">Color</span>
+        <span class="cat-count-label">14 Games</span>
+      </button>
+      <button class="cat-card cat-shapes" onclick="showCategory('shapes')">
+        <span class="cat-emoji">🔷</span>
+        <span class="cat-name">Shapes & Fun</span>
+        <span class="cat-count-label">14 Games</span>
+      </button>
+      <button class="cat-card cat-bigkids" onclick="showCategory('bigkids')">
+        <span class="cat-emoji">🚀</span>
+        <span class="cat-name">Class 1 to 3 — Big Kids</span>
+        <span class="cat-count-label">14 Games</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="hub-section" style="text-align:center;">
+    <button class="btn btn-orange" onclick="openCertificate()">🏅 My Certificate</button>
+  </div>
+
+  <div class="total-stars">⭐ Total stars: <span class="star-count">0</span></div>
+  <button type="button" class="parent-reset" onclick="resetProgress()">Parent: reset progress</button>
+</div>
+
+<!-- ========== CATEGORY: NUMBER & MATH ========== -->
+<div class="screen scrollable" id="screen-numbers">
+  <div class="topbar">
+    <button class="home-btn cat-back-btn" onclick="goHome()">🏠</button>
+    <span>Number & Math</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="cat-header">
+    <div>
+      <div class="cat-title">🔢 Number & Math</div>
+      <div class="cat-count">14 fun games to play!</div>
+    </div>
+  </div>
+  <p class="cat-subtitle">Tap a game to start playing! 👇</p>
+  <div class="hub-grid">
+    <button class="game-card gc-pink"   onclick="startCount()"><span class="g-emoji">🔢</span><span class="g-name">Count Stuff</span></button>
+    <button class="game-card gc-purple" onclick="startOrder()"><span class="g-emoji">🧩</span><span class="g-name">Numbers in Order</span></button>
+    <button class="game-card gc-orange" onclick="startMoreLess()"><span class="g-emoji">⚖️</span><span class="g-name">More or Less?</span></button>
+    <button class="game-card gc-blue"   onclick="startMissing()"><span class="g-emoji">🔍</span><span class="g-name">Missing Number</span></button>
+    <button class="game-card gc-green"  onclick="startAdd()"><span class="g-emoji">➕</span><span class="g-name">Happy Adding</span></button>
+    <button class="game-card gc-red"    onclick="startSub()"><span class="g-emoji">➖</span><span class="g-name">Take Away</span></button>
+    <button class="game-card gc-navy"   onclick="startHundred()"><span class="g-emoji">💯</span><span class="g-name">Count to 100</span></button>
+    <button class="game-card gc-mint"   onclick="startLogic()"><span class="g-emoji">🧠</span><span class="g-name">Logic Trains</span></button>
+    <button class="game-card gc-peach"  onclick="startTeen()"><span class="g-emoji">🔟</span><span class="g-name">Teen Numbers</span></button>
+    <button class="game-card gc-teal"   onclick="startNeighbors()"><span class="g-emoji">🏠</span><span class="g-name">Number Neighbors</span></button>
+    <button class="game-card gc-gold"   onclick="startEvenOdd()"><span class="g-emoji">⚖️</span><span class="g-name">Even or Odd</span></button>
+    <button class="game-card gc-lime"   onclick="startSkip()"><span class="g-emoji">🐸</span><span class="g-name">Skip Counting</span></button>
+    <button class="game-card gc-indigo" onclick="startBonds()"><span class="g-emoji">🧩</span><span class="g-name">Number Bonds</span></button>
+    <button class="game-card gc-navy"   onclick="startPlace()"><span class="g-emoji">🏗️</span><span class="g-name">Place Value</span></button>
+  </div>
+</div>
+
+<!-- ========== CATEGORY: LETTERS & WORDS ========== -->
+<div class="screen scrollable" id="screen-letters">
+  <div class="topbar">
+    <button class="home-btn cat-back-btn" onclick="goHome()">🏠</button>
+    <span>Letters & Words</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="cat-header">
+    <div>
+      <div class="cat-title">🔤 Letters & Words</div>
+      <div class="cat-count">11 fun games to play!</div>
+    </div>
+  </div>
+  <p class="cat-subtitle">Tap a game to start playing! 👇</p>
+  <div class="hub-grid">
+    <button class="game-card gc-gold" onclick="startAlphabet()"><span class="g-emoji">🔤</span><span class="g-name">Alphabet ABC</span></button>
+    <button class="game-card gc-rose" onclick="startWords()"><span class="g-emoji">🍎</span><span class="g-name">Word Bug</span></button>
+    <button class="game-card gc-peach" onclick="startTracing()"><span class="g-emoji">✏️</span><span class="g-name">Letter Tracing</span></button>
+    <button class="game-card gc-pink" onclick="startHindi()"><span class="g-emoji">🕉️</span><span class="g-name">हिंदी अक्षर</span></button>
+    <button class="game-card gc-mint" onclick="startHindiTrace()"><span class="g-emoji">✍️</span><span class="g-name">हिंदी लेखन</span></button>
+    <button class="game-card gc-blue"   onclick="startRhymes()"><span class="g-emoji">🎵</span><span class="g-name">Rhyme Time</span></button>
+    <button class="game-card gc-lime"   onclick="startFillIn()"><span class="g-emoji">🧩</span><span class="g-name">Missing Letter</span></button>
+    <button class="game-card gc-rose"   onclick="startAbcOrder()"><span class="g-emoji">🚂</span><span class="g-name">ABC Train</span></button>
+    <button class="game-card gc-peach"  onclick="startVowels()"><span class="g-emoji">🎈</span><span class="g-name">Vowel Pop</span></button>
+    <button class="game-card gc-indigo" onclick="startHunt()"><span class="g-emoji">🔍</span><span class="g-name">Letter Hunt</span></button>
+    <button class="game-card gc-teal"   onclick="startCaseMatch()"><span class="g-emoji">🔠</span><span class="g-name">Big & Small</span></button>
+  </div>
+</div>
+
+<!-- ========== CATEGORY: COLOR ========== -->
+<div class="screen scrollable" id="screen-color-cat">
+  <div class="topbar">
+    <button class="home-btn cat-back-btn" onclick="goHome()">🏠</button>
+    <span>Color</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="cat-header">
+    <div>
+      <div class="cat-title">🎨 Color</div>
+      <div class="cat-count">14 games to play!</div>
+    </div>
+  </div>
+  <p class="cat-subtitle">Let's learn colors! 👇</p>
+  <div class="hub-grid">
+    <button class="game-card gc-indigo" onclick="startColors()"><span class="g-emoji">🎨</span><span class="g-name">Color Fun</span></button>
+    <button class="game-card gc-orange" onclick="startColorSplash()"><span class="g-emoji">🖌️</span><span class="g-name">Color Splash</span></button>
+    <button class="game-card gc-lime" onclick="startMixedMatch()"><span class="g-emoji">🔀</span><span class="g-name">Mixed Match</span></button>
+    <button class="game-card gc-slate" onclick="startShadowColors()"><span class="g-emoji">👤</span><span class="g-name">Shadow Colors</span></button>
+    <button class="game-card gc-red" onclick="startRainbowOrder()"><span class="g-emoji">🌈</span><span class="g-name">Rainbow Order</span></button>
+    <button class="game-card gc-rose" onclick="startColorSort()"><span class="g-emoji">🗂️</span><span class="g-name">Color Sort</span></button>
+    <button class="game-card gc-blue" onclick="startColorMaze()"><span class="g-emoji">🔴</span><span class="g-name">Color Maze</span></button>
+    <button class="game-card gc-gold" onclick="startColorBingo()"><span class="g-emoji">🎯</span><span class="g-name">Color Bingo</span></button>
+    <button class="game-card gc-navy" onclick="startColorWheel()"><span class="g-emoji">🎨</span><span class="g-name">Color Wheel</span></button>
+    <button class="game-card gc-teal" onclick="startColorPattern()"><span class="g-emoji">🔁</span><span class="g-name">Color Pattern</span></button>
+    <button class="game-card gc-purple" onclick="startColorGuess()"><span class="g-emoji">🤔</span><span class="g-name">Color Guess</span></button>
+    <button class="game-card gc-gold" onclick="startColorMix()"><span class="g-emoji">🎨</span><span class="g-name">Color Mix</span></button>
+    <button class="game-card gc-lime" onclick="startColorMemory()"><span class="g-emoji">🧠</span><span class="g-name">Color Memory</span></button>
+    <button class="game-card gc-peach" onclick="startColorSpeed()"><span class="g-emoji">⚡</span><span class="g-name">Color Speed</span></button>
+  </div>
+</div>
+
+<!-- ========== CATEGORY: SHAPES & FUN ========== -->
+<div class="screen scrollable" id="screen-shapes-cat">
+  <div class="topbar">
+    <button class="home-btn cat-back-btn" onclick="goHome()">🏠</button>
+    <span>Shapes & Fun</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="cat-header">
+    <div>
+      <div class="cat-title">🔷 Shapes & Fun</div>
+      <div class="cat-count">14 fun games to play!</div>
+    </div>
+  </div>
+  <p class="cat-subtitle">Tap a game to start playing! 👇</p>
+  <div class="hub-grid">
+    <button class="game-card gc-lime"   onclick="startShapes()"><span class="g-emoji">🔺</span><span class="g-name">Shape Safari</span></button>
+    <button class="game-card gc-teal"   onclick="startPatterns()"><span class="g-emoji">🧵</span><span class="g-name">Pattern Party</span></button>
+    <button class="game-card gc-slate"  onclick="startOdd()"><span class="g-emoji">👀</span><span class="g-name">Odd One Out</span></button>
+    <button class="game-card gc-teal"   onclick="startMemory()"><span class="g-emoji">🐾</span><span class="g-name">Memory Match</span></button>
+    <button class="game-card gc-indigo" onclick="startDaysMonths()"><span class="g-emoji">📅</span><span class="g-name">Days & Months</span></button>
+    <button class="game-card gc-indigo" onclick="startShapeBuilder()"><span class="g-emoji">🔧</span><span class="g-name">Shape Builder</span></button>
+    <button class="game-card gc-rose" onclick="startSymmetry()"><span class="g-emoji">🪞</span><span class="g-name">Symmetry Match</span></button>
+    <button class="game-card gc-red" onclick="startShapeMemory()"><span class="g-emoji">🔷</span><span class="g-name">Shape Memory</span></button>
+    <button class="game-card gc-orange" onclick="startBuildPattern()"><span class="g-emoji">🔺</span><span class="g-name">Build Pattern</span></button>
+    <button class="game-card gc-lime" onclick="startShapeSort()"><span class="g-emoji">📦</span><span class="g-name">Shape Sort</span></button>
+    <button class="game-card gc-purple" onclick="startShapeTracing()"><span class="g-emoji">✏️</span><span class="g-name">Shape Tracing</span></button>
+    <button class="game-card gc-gold" onclick="startShapeCount()"><span class="g-emoji">🔢</span><span class="g-name">Shape Count</span></button>
+    <button class="game-card gc-red" onclick="startShapeMaze()"><span class="g-emoji">🔀</span><span class="g-name">Shape Maze</span></button>
+    <button class="game-card gc-teal" onclick="startShapeSymmetry()"><span class="g-emoji">🪞</span><span class="g-name">Half Shape</span></button>
+  </div>
+</div>
+
+<!-- ========== CATEGORY: CLASS 1 TO 3 — BIG KIDS ========== -->
+<div class="screen scrollable" id="screen-bigkids">
+  <div class="topbar">
+    <button class="home-btn cat-back-btn" onclick="goHome()">🏠</button>
+    <span>Big Kids Zone</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="cat-header">
+    <div>
+      <div class="cat-title">🚀 Class 1 to 3 — Big Kids!</div>
+      <div class="cat-count">14 awesome games to play!</div>
+    </div>
+  </div>
+  <p class="cat-subtitle">Ready for a challenge? Tap a game! 👇</p>
+  <div class="hub-grid">
+    <button class="game-card gc-red"    onclick="startSprint()"><span class="g-emoji">⚡</span><span class="g-name">Math Sprint</span></button>
+    <button class="game-card gc-navy"   onclick="startTables()"><span class="g-emoji">✖️</span><span class="g-name">Table Time</span></button>
+    <button class="game-card gc-blue"   onclick="startCompare()"><span class="g-emoji">🐘</span><span class="g-name">Big or Small</span></button>
+    <button class="game-card gc-gold"   onclick="startClock()"><span class="g-emoji">🕐</span><span class="g-name">Clock Smart</span></button>
+    <button class="game-card gc-mint"   onclick="startMoney()"><span class="g-emoji">🪙</span><span class="g-name">Money Money</span></button>
+    <button class="game-card gc-rose"   onclick="startSpell()"><span class="g-emoji">🔡</span><span class="g-name">Word Builder</span></button>
+    <button class="game-card gc-mint" onclick="startFractionFun()"><span class="g-emoji">🍰</span><span class="g-name">Fraction Fun</span></button>
+    <button class="game-card gc-navy" onclick="startShapePuzzles()"><span class="g-emoji">🧩</span><span class="g-name">Shape Puzzles</span></button>
+    <button class="game-card gc-gold" onclick="startLogicGrid()"><span class="g-emoji">🔍</span><span class="g-name">Logic Grid</span></button>
+    <button class="game-card gc-red" onclick="startNumberGrid()"><span class="g-emoji">🔢</span><span class="g-name">Number Grid</span></button>
+    <button class="game-card gc-mint" onclick="startDivisionDash()"><span class="g-emoji">➗</span><span class="g-name">Division Dash</span></button>
+    <button class="game-card gc-indigo" onclick="startMeasurementMagic()"><span class="g-emoji">📏</span><span class="g-name">Measurement</span></button>
+    <button class="game-card gc-peach" onclick="startPatternFinder()"><span class="g-emoji">🔍</span><span class="g-name">Pattern Finder</span></button>
+    <button class="game-card gc-lime" onclick="startWordScramble()"><span class="g-emoji">🔤</span><span class="g-name">Word Scramble</span></button>
+  </div>
+</div>
+
+<!-- ========== GAME 1: COUNT THE OBJECTS ========== -->
+<div class="screen scrollable" id="screen-count">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="count-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt">How many? Tap the right number! 👇</div>
+  <div class="object-area" id="count-area"></div>
+  <div class="options" id="count-options"></div>
+  <div class="feedback" id="count-fb"></div>
+</div>
+
+<!-- ========== GAME 2: NUMBERS IN ORDER ========== -->
+<div class="screen scrollable" id="screen-order">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span>Tap 1 → 10 in order!</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="order-prompt">Find number 1 👆</div>
+  <div class="tile-grid" id="tile-grid"></div>
+  <div class="feedback" id="order-fb"></div>
+</div>
+
+<!-- ========== GAME 3: MORE OR LESS ========== -->
+<div class="screen scrollable" id="screen-moreless">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="ml-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt">Which group has MORE? Tap it! 👆</div>
+  <div class="compare-row">
+    <div class="group" id="ml-left"></div>
+    <div class="group" id="ml-right"></div>
+  </div>
+  <div class="feedback" id="ml-fb"></div>
+</div>
+
+<!-- ========== GAME 4: MISSING NUMBER ========== -->
+<div class="screen scrollable" id="screen-missing">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="ms-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt">Oh no! One number is hiding. Which one? 👇</div>
+  <div class="seq-row" id="ms-seq"></div>
+  <div class="options" id="ms-options"></div>
+  <div class="feedback" id="ms-fb"></div>
+</div>
+
+<!-- ========== GAME 5: HAPPY ADDING ========== -->
+<div class="screen scrollable" id="screen-add">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="add-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt">Put the groups together. How many now? 👇</div>
+  <div class="add-area">
+    <div class="add-group" id="add-left"></div>
+    <div class="add-sign">+</div>
+    <div class="add-group" id="add-right"></div>
+  </div>
+  <div class="eq-row">
+    <span class="eq-box" id="add-box">?</span>
+  </div>
+  <div class="options" id="add-options"></div>
+  <div class="feedback" id="add-fb"></div>
+</div>
+
+<!-- ========== GAME 6: TAKE AWAY (subtraction) ========== -->
+<div class="screen scrollable" id="screen-sub">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="sub-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="sub-prompt">Oh no! Some are gone. How many are LEFT? 👇</div>
+  <div class="object-area" id="sub-area"></div>
+  <div class="options" id="sub-options"></div>
+  <div class="feedback" id="sub-fb"></div>
+</div>
+
+<!-- ========== GAME 7: ALPHABET ABC ========== -->
+<div class="screen scrollable" id="screen-alphabet">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="ab-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="ab-prompt">Tap the letter A! 👆</div>
+  <div id="ab-hero-slot"></div>
+  <div class="options" id="ab-options"></div>
+  <div class="feedback" id="ab-fb"></div>
+</div>
+
+<!-- ========== GAME 8: WORD BUG ========== -->
+<div class="screen scrollable" id="screen-words">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="wb-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="wb-prompt">Which letter does it start with? 👇</div>
+  <div class="word-row" id="wb-word">
+    <span class="w-emoji">🍎</span>
+    <span class="w-text">Apple</span>
+  </div>
+  <div class="options" id="wb-options"></div>
+  <div class="feedback" id="wb-fb"></div>
+</div>
+
+<!-- ========== GAME 9: COLOR FUN ========== -->
+<div class="screen scrollable" id="screen-colors">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="cf-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="cf-prompt">What color is this? 👇</div>
+  <div id="cf-stage"></div>
+  <div class="options" id="cf-options"></div>
+  <div class="feedback" id="cf-fb"></div>
+</div>
+
+<!-- ========== GAME 9b: COLOR SPLASH ========== -->
+<div class="screen scrollable" id="screen-colorsplash">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="cs-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="cs-prompt">Paint the picture! Choose the right color! 🎨</div>
+  <div class="color-splash-stage" id="cs-stage"></div>
+  <div class="options" id="cs-options"></div>
+  <div class="feedback" id="cs-fb"></div>
+</div>
+
+<!-- ========== GAME 9c: MIXED MATCH ========== -->
+<div class="screen scrollable" id="screen-mixedmatch">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="mm-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="mm-prompt">Match the colors! Which two match? 👇</div>
+  <div class="color-splash-stage" id="mm-stage"></div>
+  <div class="options" id="mm-options"></div>
+  <div class="feedback" id="mm-fb"></div>
+</div>
+
+<!-- ========== GAME 9d: SHADOW COLORS ========== -->
+<div class="screen scrollable" id="screen-shadow">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="shd-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="shd-prompt">Which shadow matches? 👀</div>
+  <div class="shadow-stage" id="shd-stage"></div>
+  <div class="options" id="shd-options"></div>
+  <div class="feedback" id="shd-fb"></div>
+</div>
+
+<!-- ========== GAME 9e: RAINBOW ORDER ========== -->
+<div class="screen scrollable" id="screen-rainbow">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="rm-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="rm-prompt">Put the colors in rainbow order! 👇</div>
+  <div class="rm-slots" id="rm-slots"></div>
+  <div class="rm-picks" id="rm-picks"></div>
+  <div class="feedback" id="rm-fb"></div>
+</div>
+
+<!-- ========== GAME 9f: COLOR SORT ========== -->
+<div class="screen scrollable" id="screen-csort">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="sc-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="sc-prompt">Sort the items into their color bins! 👇</div>
+  <div class="sort-area" id="sc-area"></div>
+  <div class="feedback" id="sc-fb"></div>
+</div>
+
+<!-- ========== GAME 9g: COLOR MAZE ========== -->
+<div class="screen scrollable" id="screen-cmaze">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="cm-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="cm-prompt">Follow the red path! Tap only red! 🔴</div>
+  <div class="maze-grid" id="cm-grid"></div>
+  <div class="feedback" id="cm-fb"></div>
+</div>
+
+<!-- ========== GAME 9h: COLOR BINGO ========== -->
+<div class="screen scrollable" id="screen-cbingo">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="cb-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="cb-prompt">Find the color on your Bingo card! 👇</div>
+  <div class="bingo-grid" id="cb-grid"></div>
+  <div class="feedback" id="cb-fb"></div>
+</div>
+
+<!-- ========== GAME 9i: COLOR WHEEL ========== -->
+<div class="screen scrollable" id="screen-cwheel">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="cw-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="cw-prompt">Mix colors! What do you get? 🎨</div>
+  <div class="wheel-stage" id="cw-stage"></div>
+  <div class="options" id="cw-options"></div>
+  <div class="feedback" id="cw-fb"></div>
+</div>
+
+<!-- ========== GAME 9j: COLOR PATTERN ========== -->
+<div class="screen scrollable" id="screen-cpattern">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="cp-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="cp-prompt">What color comes next in the pattern? 👇</div>
+  <div class="color-pattern-row" id="cp-row"></div>
+  <div class="options" id="cp-options"></div>
+  <div class="feedback" id="cp-fb"></div>
+</div>
+
+<!-- ========== GAME 11: COLOR GUESS ========== -->
+<div class="screen scrollable" id="screen-cguess">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="cg-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="cg-prompt">What color is hiding? Guess! 🤔</div>
+  <div id="cg-stage"></div>
+  <div class="options" id="cg-options"></div>
+  <div class="feedback" id="cg-fb"></div>
+</div>
+
+<!-- ========== GAME 12: COLOR MIX ========== -->
+<div class="screen scrollable" id="screen-cmix">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="cmx-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="cmx-prompt">What color do you get when you mix these? 🎨</div>
+  <div id="cmx-stage"></div>
+  <div class="options" id="cmx-options"></div>
+  <div class="feedback" id="cmx-fb"></div>
+</div>
+
+<!-- ========== GAME 13: COLOR MEMORY ========== -->
+<div class="screen scrollable" id="screen-cmemory">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="cmem-label">Find the pairs!</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt">Tap two cards. Find the matching color pairs! 🧠</div>
+  <div class="mem-grid" id="cmem-grid"></div>
+  <div class="feedback" id="cmem-fb"></div>
+</div>
+
+<!-- ========== GAME 14: COLOR SPEED ========== -->
+<div class="screen scrollable" id="screen-cspeed">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="csd-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="csd-prompt">Tap the color that's named! Go fast! ⚡</div>
+  <div id="csd-stage"></div>
+  <div class="options" id="csd-options"></div>
+  <div class="feedback" id="csd-fb"></div>
+</div>
+
+<!-- ========== GAME 10: SHAPE SAFARI ========== -->
+<div class="screen scrollable" id="screen-shapes">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="sh-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="sh-prompt">Which shape is this? 👇</div>
+  <div class="shape-stage" id="sh-stage"></div>
+  <div class="options" id="sh-options"></div>
+  <div class="feedback" id="sh-fb"></div>
+</div>
+
+<!-- ========== GAME 11: PATTERN PARTY ========== -->
+<div class="screen scrollable" id="screen-patterns">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="pp-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt">What comes next in the pattern? 👇</div>
+  <div class="pattern-row" id="pp-row"></div>
+  <div class="options" id="pp-options"></div>
+  <div class="feedback" id="pp-fb"></div>
+</div>
+
+<!-- ========== GAME 12: ODD ONE OUT ========== -->
+<div class="screen scrollable" id="screen-odd">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="oo-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt">One of these is different! Tap it! 👆</div>
+  <div class="odd-grid" id="oo-grid"></div>
+  <div class="feedback" id="oo-fb"></div>
+</div>
+
+<!-- ========== GAME 13: MEMORY MATCH ========== -->
+<div class="screen scrollable" id="screen-memory">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="mem-label">Find the pairs!</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt">Tap two cards. Find the matching pairs! 🐾</div>
+  <div class="mem-grid" id="mem-grid"></div>
+  <div class="feedback" id="mem-fb"></div>
+</div>
+
+<!-- ========== GAME 14: COUNT TO 100 (hundred board) ========== -->
+<div class="screen scrollable" id="screen-hundred">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="hd-round">Find 1 of 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="hd-prompt">Tap number 7 on the board! 👆</div>
+  <div class="board-grid" id="board-grid"></div>
+  <div class="feedback" id="hd-fb"></div>
+</div>
+
+<!-- ========== GAME 15: LOGIC TRAINS (number sequences) ========== -->
+<div class="screen scrollable" id="screen-logic">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="lg-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="lg-prompt">What comes next? 👇</div>
+  <div class="logic-row" id="lg-row"></div>
+  <div class="options" id="lg-options"></div>
+  <div class="feedback" id="lg-fb"></div>
+</div>
+
+<!-- ========== GAME 16a: SHAPE BUILDER ========== -->
+<div class="screen scrollable" id="screen-shapebuild">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="sb-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="sb-prompt">Build the shape! Choose the right pieces! 🔧</div>
+  <div class="shape-build-stage" id="sb-stage"></div>
+  <div class="options" id="sb-options"></div>
+  <div class="feedback" id="sb-fb"></div>
+</div>
+
+<!-- ========== GAME 16b: SYMMETRY MATCH ========== -->
+<div class="screen scrollable" id="screen-symmetry">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="sym-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="sym-prompt">Which half completes the shape? 🪞</div>
+  <div class="symmetry-stage" id="sym-stage"></div>
+  <div class="options" id="sym-options"></div>
+  <div class="feedback" id="sym-fb"></div>
+</div>
+
+<!-- ========== GAME 16c: SHAPE MEMORY ========== -->
+<div class="screen scrollable" id="screen-shapemem">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="shm-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="shm-prompt">Match the shape pairs! Find matching shapes! 🔷</div>
+  <div class="shape-mem-grid" id="shm-grid"></div>
+  <div class="feedback" id="shm-fb"></div>
+</div>
+
+<!-- ========== GAME 16d: BUILD PATTERN ========== -->
+<div class="screen scrollable" id="screen-buildpat">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="bld-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="bld-prompt">Continue the shape pattern! What's next? 🔺</div>
+  <div class="build-pat-row" id="bld-row"></div>
+  <div class="options" id="bld-options"></div>
+  <div class="feedback" id="bld-fb"></div>
+</div>
+
+<!-- ========== GAME 16e: SHAPE SORT ========== -->
+<div class="screen scrollable" id="screen-shapesort">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="ss-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="ss-prompt">Sort shapes into groups! 📦</div>
+  <div class="shape-sort-area" id="ss-area"></div>
+  <div class="options" id="ss-options"></div>
+  <div class="feedback" id="ss-fb"></div>
+</div>
+
+<!-- ========== GAME 11: SHAPE TRACING ========== -->
+<div class="screen scrollable" id="screen-shtracing">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="st-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="st-prompt">Tap the shape outline! Trace it with your tap! ✏️</div>
+  <div class="shape-stage" id="st-stage"></div>
+  <div class="options" id="st-options"></div>
+  <div class="feedback" id="st-fb"></div>
+</div>
+
+<!-- ========== GAME 12: SHAPE COUNT ========== -->
+<div class="screen scrollable" id="screen-shcount">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="sch-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="sch-prompt">How many shapes? Count and tap the number! 🔢</div>
+  <div class="object-area" id="sch-area"></div>
+  <div class="options" id="sch-options"></div>
+  <div class="feedback" id="sch-fb"></div>
+</div>
+
+<!-- ========== GAME 13: SHAPE MAZE ========== -->
+<div class="screen scrollable" id="screen-shmaze">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="smz-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="smz-prompt">Follow the path! Tap only circles! 🔀</div>
+  <div class="maze-grid" id="smz-grid"></div>
+  <div class="feedback" id="smz-fb"></div>
+</div>
+
+<!-- ========== GAME 14: HALF SHAPE (symmetry) ========== -->
+<div class="screen scrollable" id="screen-halveshape">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="hs-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="hs-prompt">Which half completes the picture? 🪞</div>
+  <div id="hs-stage"></div>
+  <div class="options" id="hs-options"></div>
+  <div class="feedback" id="hs-fb"></div>
+</div>
+
+<!-- ========== GAME 16: LETTER TRACING ========== -->
+<div class="screen scrollable" id="screen-tracing">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="tr-label">Trace the letters!</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="tr-prompt">Trace over the dotted letter with your finger! ☝️</div>
+  <div class="trace-wrap">
+    <canvas id="trace-canvas"></canvas>
+  </div>
+  <div class="trace-controls">
+    <button class="btn btn-blue" onclick="traceHint()">💡 Show me</button>
+    <button class="btn btn-orange" onclick="traceClear()">🧽 Clear</button>
+    <button class="btn btn-green" onclick="traceNextLetter()">✅ Done!</button>
+  </div>
+  <div class="trace-letter-row" id="trace-letters"></div>
+  <div class="feedback" id="tr-fb"></div>
+</div>
+
+<!-- ========== GAME 16b: हिंदी अक्षर TRACING ========== -->
+<div class="screen scrollable" id="screen-hindi-trace">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="ht-label">हिंदी में लिखो!</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="ht-prompt">अक्षर पर उंगली से लिखो! ☝️</div>
+  <div class="trace-wrap">
+    <canvas id="ht-canvas"></canvas>
+  </div>
+  <div class="trace-controls">
+    <button class="btn btn-blue" onclick="htHint()">💡 दिखाओ</button>
+    <button class="btn btn-orange" onclick="htClear()">🧽 मिटाओ</button>
+    <button class="btn btn-green" onclick="htNextLetter()">✅ आगे!</button>
+  </div>
+  <div class="trace-letter-row" id="ht-letters"></div>
+  <div class="feedback" id="ht-fb"></div>
+</div>
+
+<!-- ========== GAME 17: HINDI AKSHAR ========== -->
+<div class="screen scrollable" id="screen-hindi">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="hi-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="hi-prompt">Tap the letter अ! 👆</div>
+  <div id="hi-hero-slot"></div>
+  <div class="options" id="hi-options"></div>
+  <div class="feedback" id="hi-fb"></div>
+</div>
+
+<!-- ========== GAME 17b: RHYME TIME (which word rhymes?) ========== -->
+<div class="screen scrollable" id="screen-rhymes">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="rt-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="rt-prompt">Which word sounds the same at the end? 👇</div>
+  <div class="word-row" id="rt-word">
+    <span class="w-emoji">🐱</span>
+    <span class="w-text">Cat</span>
+  </div>
+  <div class="rhyme-row" id="rt-options"></div>
+  <div class="feedback" id="rt-fb"></div>
+</div>
+
+<!-- ========== GAME 17c: MISSING LETTER (finish the word!) ========== -->
+<div class="screen scrollable" id="screen-fillin">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="fl-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="fl-prompt">One letter is hiding. Which one? 👇</div>
+  <div class="word-row" id="fl-word">
+    <span class="w-emoji">🍎</span>
+    <span class="w-text">Apple</span>
+  </div>
+  <div class="fill-row" id="fl-row"></div>
+  <div class="options" id="fl-options"></div>
+  <div class="feedback" id="fl-fb"></div>
+</div>
+
+<!-- ========== GAME 17d: ABC TRAIN (tap A → Z in order) ========== -->
+<div class="screen scrollable" id="screen-abcorder">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span>Tap A → Z in order!</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="ao-prompt">Find letter A 👆</div>
+  <div class="tile-grid" id="ao-grid"></div>
+  <div class="feedback" id="ao-fb"></div>
+</div>
+
+<!-- ========== GAME 17e: VOWEL POP (pop the hidden vowels) ========== -->
+<div class="screen scrollable" id="screen-vowels">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="vp-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="vp-prompt">Pop all the vowels hiding in the garden! 🎈</div>
+  <div class="vowel-grid" id="vp-grid"></div>
+  <div class="feedback" id="vp-fb"></div>
+</div>
+
+<!-- ========== GAME 17f: LETTER HUNT (find all the hidden copies) ========== -->
+<div class="screen scrollable" id="screen-hunt">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="lh-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="lh-prompt">Find all the hidden B's! Tap them! 👆</div>
+  <div class="tile-grid" id="lh-grid"></div>
+  <div class="feedback" id="lh-fb"></div>
+</div>
+
+<!-- ========== GAME 17g: BIG & SMALL (match upper & lowercase) ========== -->
+<div class="screen scrollable" id="screen-case">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="case-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="case-prompt">Find the small letter that matches! 👇</div>
+  <div class="case-hero-slot" id="case-hero"></div>
+  <div class="options" id="case-options"></div>
+  <div class="feedback" id="case-fb"></div>
+</div>
+
+<!-- ========== GAME 18: TEEN NUMBERS (11–20 ten-frame) ========== -->
+<div class="screen scrollable" id="screen-teen">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="tn-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="tn-prompt">One full box means 10! How many in all? 👇</div>
+  <div class="teen-area">
+    <div class="ten-box" id="tn-box"></div>
+    <div class="teen-plus">+</div>
+    <div class="teen-extra" id="tn-extra"></div>
+  </div>
+  <div class="options" id="tn-options"></div>
+  <div class="feedback" id="tn-fb"></div>
+</div>
+
+<!-- ========== GAME 19: DAYS & MONTHS ========== -->
+<div class="screen scrollable" id="screen-daysmonths">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="dm-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="dm-prompt">Which one is missing? 👇</div>
+  <div class="strip-grid" id="dm-strip"></div>
+  <div class="options" id="dm-options"></div>
+  <div class="feedback" id="dm-fb"></div>
+</div>
+
+<!-- ========== GAME 20: MATH SPRINT (Class 1–3) ========== -->
+<div class="screen scrollable" id="screen-sprint">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="sprt-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="sprt-prompt">Solve it fast! Tap the right answer! 👇</div>
+  <div id="sprt-hero-slot"></div>
+  <div class="options" id="sprt-options"></div>
+  <div class="feedback" id="sprt-fb"></div>
+</div>
+
+<!-- ========== GAME 21: TABLE TIME (Class 1–3 multiplication) ========== -->
+<div class="screen scrollable" id="screen-tables">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="tbl-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="tbl-prompt">Count the groups! What is 3 × 4? 👇</div>
+  <div id="tbl-array-slot"></div>
+  <div class="options" id="tbl-options"></div>
+  <div class="feedback" id="tbl-fb"></div>
+</div>
+
+<!-- ========== GAME 22: BIG OR SMALL (Class 1–3 comparing numbers) ========== -->
+<div class="screen scrollable" id="screen-compare">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="cmp-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="cmp-prompt">Which number is BIGGER? Tap it! 👆</div>
+  <div class="cmp-row">
+    <button class="cmp-num cmp-a" id="cmp-a"></button>
+    <span class="cmp-vs">vs</span>
+    <button class="cmp-num cmp-b" id="cmp-b"></button>
+  </div>
+  <div class="feedback" id="cmp-fb"></div>
+</div>
+
+<!-- ========== GAME 23: CLOCK SMART (Class 1–3 reading time) ========== -->
+<div class="screen scrollable" id="screen-clock">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="clk-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="clk-prompt">What time does the clock show? 👇</div>
+  <div class="clock-face" id="clock-face">
+    <div class="clock-hand hour-hand" id="clock-hour"></div>
+    <div class="clock-hand minute-hand" id="clock-minute"></div>
+    <div class="clock-center"></div>
+  </div>
+  <div class="options" id="clk-options"></div>
+  <div class="feedback" id="clk-fb"></div>
+</div>
+
+<!-- ========== GAME 24: MONEY MONEY (Class 1–3 counting coins) ========== -->
+<div class="screen scrollable" id="screen-money">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="mny-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="mny-prompt">How much money is this? Count the coins! 👇</div>
+  <div class="money-row" id="mny-coins"></div>
+  <div class="money-total" id="mny-total"></div>
+  <div class="options" id="mny-options"></div>
+  <div class="feedback" id="mny-fb"></div>
+</div>
+
+<!-- ========== GAME 25: WORD BUILDER (Class 1–3 spelling) ========== -->
+<div class="screen scrollable" id="screen-spell">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="spl-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="spl-prompt">Build the word! Tap the letters in order. 👇</div>
+  <div class="word-row" id="spl-word">
+    <span class="w-emoji">🍎</span>
+    <span class="w-text">Apple</span>
+  </div>
+  <div class="wb-slots" id="spl-slots"></div>
+  <div class="wb-tiles" id="spl-tiles"></div>
+  <div class="trace-controls">
+    <button class="btn btn-orange" onclick="splReset()">🧽 Clear</button>
+  </div>
+  <div class="feedback" id="spl-fb"></div>
+</div>
+
+<!-- ========== GAME 26: NUMBER NEIGHBORS (before / after / between) ========== -->
+<div class="screen scrollable" id="screen-neighbors">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="nb-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="nb-prompt">Which number comes next? 👇</div>
+  <div id="nb-hero-slot"></div>
+  <div class="options" id="nb-options"></div>
+  <div class="feedback" id="nb-fb"></div>
+</div>
+
+<!-- ========== GAME 27: EVEN OR ODD ========== -->
+<div class="screen scrollable" id="screen-evenodd">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="eo-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="eo-prompt">Is this number EVEN or ODD? 👇</div>
+  <div id="eo-hero-slot"></div>
+  <div class="eo-row">
+    <button class="eo-btn eo-even" id="eo-even-btn">EVEN<span class="eo-sub">2, 4, 6, 8…</span></button>
+    <button class="eo-btn eo-odd" id="eo-odd-btn">ODD<span class="eo-sub">1, 3, 5, 7…</span></button>
+  </div>
+  <div class="feedback" id="eo-fb"></div>
+</div>
+
+<!-- ========== GAME 28: SKIP COUNTING ========== -->
+<div class="screen scrollable" id="screen-skip">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="sk-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="sk-prompt">Jump along the numbers! What comes next? 👇</div>
+  <div class="seq-row" id="sk-row"></div>
+  <div class="options" id="sk-options"></div>
+  <div class="feedback" id="sk-fb"></div>
+</div>
+
+<!-- ========== GAME 29: NUMBER BONDS (part + part = whole) ========== -->
+<div class="screen scrollable" id="screen-bonds">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="bd-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="bd-prompt">Two parts make the whole. Which part is missing? 👇</div>
+  <div class="add-area">
+    <div class="add-group" id="bd-left"></div>
+    <div class="add-sign">+</div>
+    <div class="add-group" id="bd-right"></div>
+  </div>
+  <div class="eq-row">
+    <span class="eq-box" id="bd-box">?</span>
+  </div>
+  <div class="options" id="bd-options"></div>
+  <div class="feedback" id="bd-fb"></div>
+</div>
+
+<!-- ========== GAME 30: PLACE VALUE (tens & ones) ========== -->
+<div class="screen scrollable" id="screen-place">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="pv-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="pv-prompt">Count the tens and ones. Which number is it? 👇</div>
+  <div class="pv-row" id="pv-row"></div>
+  <div class="options" id="pv-options"></div>
+  <div class="feedback" id="pv-fb"></div>
+</div>
+
+<!-- ========== GAME 31: FRACTION FUN (Big Kids) ========== -->
+<div class="screen scrollable" id="screen-fraction">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="fr-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="fr-prompt">Which part is shaded? Tap the fraction! 🍰</div>
+  <div class="fraction-stage" id="fr-stage"></div>
+  <div class="options" id="fr-options"></div>
+  <div class="feedback" id="fr-fb"></div>
+</div>
+
+<!-- ========== GAME 32: SHAPE PUZZLES (Big Kids) ========== -->
+<div class="screen scrollable" id="screen-shapepuz">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="sp-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="sp-prompt">Which shape fits the gap? 🔷</div>
+  <div class="puzzle-stage" id="sp-stage"></div>
+  <div class="options" id="sp-options"></div>
+  <div class="feedback" id="sp-fb"></div>
+</div>
+
+<!-- ========== GAME 33: LOGIC GRID (Big Kids) ========== -->
+<div class="screen scrollable" id="screen-logicgrid">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="lg2-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="lg2-prompt">Follow the clues! Find the right one! 🔍</div>
+  <div class="logic-grid" id="lg2-grid"></div>
+  <div class="options" id="lg2-options"></div>
+  <div class="feedback" id="lg2-fb"></div>
+</div>
+
+<!-- ========== GAME 34: NUMBER GRID (Big Kids) ========== -->
+<div class="screen scrollable" id="screen-numgrid">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="ng-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="ng-prompt">Find the numbers! Tap them in order! 🔢</div>
+  <div class="num-grid" id="ng-grid"></div>
+  <div class="options" id="ng-options"></div>
+  <div class="feedback" id="ng-fb"></div>
+</div>
+
+<!-- ========== GAME 5: DIVISION DASH ========== -->
+<div class="screen scrollable" id="screen-division">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="dv-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="dv-prompt">Solve the division! Tap the answer! ➗</div>
+  <div id="dv-hero-slot"></div>
+  <div class="options" id="dv-options"></div>
+  <div class="feedback" id="dv-fb"></div>
+</div>
+
+<!-- ========== GAME 6: MEASUREMENT MAGIC ========== -->
+<div class="screen scrollable" id="screen-measure">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="mmg-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="mmg-prompt">Which one is longer? Measure and compare! 📏</div>
+  <div class="compare-row" id="mmg-row"></div>
+  <div class="feedback" id="mmg-fb"></div>
+</div>
+
+<!-- ========== GAME 7: PATTERN FINDER ========== -->
+<div class="screen scrollable" id="screen-patfinder">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="pf-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="pf-prompt">What comes next? Find the pattern! 🔍</div>
+  <div class="pattern-row" id="pf-row"></div>
+  <div class="options" id="pf-options"></div>
+  <div class="feedback" id="pf-fb"></div>
+</div>
+
+<!-- ========== GAME 8: WORD SCRAMBLE ========== -->
+<div class="screen scrollable" id="screen-wscramble">
+  <div class="topbar">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span id="ws-round">Round 1 / 10</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+  <div class="prompt" id="ws-prompt">Unscramble the word! Tap letters in order! 🔤</div>
+  <div class="word-row" id="ws-word">
+    <span class="w-emoji">🍎</span>
+    <span class="w-text">Apple</span>
+  </div>
+  <div class="wb-slots" id="ws-slots"></div>
+  <div class="wb-tiles" id="ws-tiles"></div>
+  <div class="trace-controls">
+    <button class="btn btn-orange" onclick="wsReset()">🧽 Clear</button>
+  </div>
+  <div class="feedback" id="ws-fb"></div>
+</div>
+
+<!-- ========== CERTIFICATE ========== -->
+<div class="screen scrollable" id="screen-cert">
+  <div class="topbar no-print">
+    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span>My Certificate</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </span>
+  </div>
+
+  <div class="no-print" id="cert-lock-msg" style="display:none;">
+    <div class="cert-lock" id="cert-lock-text"></div>
+  </div>
+
+  <div class="cert-name-row no-print" id="cert-name-row">
+    <input class="cert-name-input" id="cert-name" type="text" maxlength="24"
+           placeholder="Write your name here!" oninput="updateCertName()">
+  </div>
+
+  <div class="certificate" id="certificate">
+    <div class="cert-head">⭐ Certificate of Achievement ⭐</div>
+    <div class="cert-sub">Little Mind Games • Nursery to Class 1</div>
+    <div class="cert-to">This certificate is proudly presented to</div>
+    <div><span class="cert-name" id="cert-name-display">Superstar</span></div>
+    <div class="cert-body" id="cert-body-text">
+      for playing games, having lots of fun,<br>and becoming a <b>counting, letters &amp; logic champion!</b>
+    </div>
+    <div class="cert-stars" id="cert-stars-row">⭐⭐⭐⭐⭐</div>
+    <div class="cert-foot">
+      <div class="cert-sign"><div class="line" id="cert-date"></div>Date</div>
+      <div class="cert-seal">🏅</div>
+      <div class="cert-sign"><div class="line">Little Mind Games</div>With love! 💖</div>
+    </div>
+  </div>
+
+  <div class="no-print" style="margin-top:16px;">
+    <button class="btn btn-green" onclick="printCertificate()">🖨️ Print Certificate</button>
+    <button class="btn btn-blue" onclick="goHome()">🏠 Home</button>
+  </div>
+</div>
+
+<!-- ========== WIN ========== -->
+<div class="screen" id="screen-win">
+  <div class="trophy">🏆</div>
+  <h1 id="win-title">Hooray! You did it!</h1>
+  <p class="subtitle" id="win-sub">You are a superstar! 🌟</p>
+  <div>
+    <button class="btn btn-green" onclick="replay()">🔁 Play Again</button>
+    <button class="btn btn-blue"  onclick="goHome()">🏠 Home</button>
+  </div>
+</div>
+
+<script src="base.js"></script>
+</body>
+</html>
+

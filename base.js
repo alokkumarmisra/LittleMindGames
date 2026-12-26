@@ -4238,11 +4238,10 @@ function startHunt() {
   ensureAudio(); sndPop();
   mode = "hunt";
   lhRound = 1;
-  nextHunt();
-  show("screen-hunt");
+  nextLetterHunt(); show("screen-hunt");
 }
 
-function nextHunt() {
+function nextLetterHunt() {
   locked = false;
   clearFb("lh-fb");
   $("lh-round").textContent = `Round ${lhRound} / ${LH_ROUNDS}`;
@@ -4290,8 +4289,7 @@ function tapHuntTile(letter, tile, e) {
           winGame("Letter detective! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Hidden letter hunter! 🔍`);
         } else {
           locked = false;
-          nextHunt();
-        }
+          nextLetterHunt();       }
       }, 1400);
     } else {
       ohFb("lh-fb", `${lhLeft} more ${lhTarget}${lhLeft === 1 ? "" : "'s"} to find! Keep looking! 👀`);
@@ -4769,11 +4767,11 @@ function nextColorMemory() {
   cmemCards = deck;
   $("cmem-grid").innerHTML = deck.map((c, i) => `<div class="card" data-idx="${i}"><div class="card-inner"><div class="card-face card-front">❓</div><div class="card-face card-back" style="background:${c.hex};color:#fff;font-weight:bold;font-size:clamp(14px,3.5vw,22px);">${c.name}</div></div></div>`).join("");
   $("cmem-grid").querySelectorAll(".card").forEach((card, i) => {
-    card.addEventListener("click", () => flipCard(i, card));
+    card.addEventListener("click", () => flipColorCard(i, card));
   });
   speak("Find the matching pairs!");
 }
-function flipCard(idx, card) {
+function flipColorCard(idx, card) {
   if (locked || card.classList.contains("flipped") || card.classList.contains("matched") || idx === cmemFirst?.idx) return;
   sndFlip();
   card.classList.add("flipped");

@@ -1,7 +1,7 @@
 ﻿
 "use strict";
 /* ============================================================
-   KIDS GAME HUB — 17 games for Nursery, Pre-School & Class 1.
+   LITTLE MIND GAMES — 17 games for Nursery, Pre-School & Class 1.
    Single file, no internet needed. Mouse + touch friendly.
    Responsive for phones and tablets.
    ============================================================ */

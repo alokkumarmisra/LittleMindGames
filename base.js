@@ -1,7 +1,7 @@
 
 "use strict";
 /* ============================================================
-   LITTLE MIND GAMES — 17 games for Nursery, Pre-School & Class 1.
+   LITTLE MIND GAMES — 67 games for Nursery, Pre-School & Class 1–3.
    Single file, no internet needed. Mouse + touch friendly.
    Responsive for phones and tablets.
    ============================================================ */
@@ -85,6 +85,8 @@ let stars = 0;        // total stars across the hub
 let locked = false;   // block taps during animations
 let soundOn = true;   // voice (speech synthesis) toggle
 let certName = "";    // remembered name on the certificate
+let musicOn = true;   // music preference (independent of voice toggle)
+let gamesWon = new Set(); // which games the child has completed
 
 /* ---------------- local progress persistence ---------------- */
 const STORAGE_KEY = "littlemindgames-progress-v1";
@@ -181,7 +183,6 @@ function sndFanfare() {
 /* ---------------- background music (generated, no files) ----------------
    Slow, gentle looping music per game type. Kept at low volume so the
    game sound effects (sndPop/sndYay/sndStep...) always stay on top. */
-let musicOn = true;        // music preference (independent of voice toggle)
 let musicTimer = null;     // lookahead scheduler interval
 let musicGain = null;      // dedicated bus so music never ducks the effects
 let musicTrack = null;     // currently playing track
@@ -320,14 +321,43 @@ window.addEventListener("pointerdown", function firstTap() {
 });
 
 
-/* ---------------- voice (speech synthesis) ---------------- */
+/* ---------------- voice (speech synthesis) ----------------
+   Kids' voice: pick a young-sounding (female) voice when the device
+   offers one, and pitch it up so it sounds childlike, not adult. */
+const FEMALE_VOICE_HINTS = ["female", "samantha", "zira", "aria", "jenny", "karen", "moira", "tessa", "veena", "fiona", "susan", "allison", "ava", "serena", "lekha", "swara"];
+const MALE_VOICE_HINTS = ["male", "david", "daniel", "george", "alex", "fred", "james", "mark", "matthew", "paul", "ryan"];
+
+function scoreVoice(v, lang) {
+  let score = 0;
+  const name = (v.name || "").toLowerCase();
+  const vLang = (v.lang || "").toLowerCase();
+  if (vLang === lang.toLowerCase()) score += 10;
+  else if (vLang.startsWith(lang.slice(0, 2))) score += 4;
+  if (FEMALE_VOICE_HINTS.some(h => name.includes(h))) score += 6;
+  if (MALE_VOICE_HINTS.some(h => name.includes(h))) score -= 10;
+  if (name.includes("google")) score += 2;
+  if (v.localService) score += 1;
+  if (v.default) score += 1;
+  return score;
+}
+function kidVoiceFor(lang) {
+  if (!("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices.length) return null;
+  return voices
+    .filter(v => (v.lang || "").toLowerCase().startsWith(lang.slice(0, 2)))
+    .sort((a, b) => scoreVoice(b, lang) - scoreVoice(a, lang))[0] || null;
+}
+
 function speak(text, rate = 0.95, lang = "en-US") {
   if (!soundOn || !("speechSynthesis" in window)) return;
   try {
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
+    const voice = kidVoiceFor(lang);
+    if (voice) u.voice = voice;
     u.rate = rate;
-    u.pitch = 1.15;
+    u.pitch = 1.7; /* child-like */
     u.lang = lang;
     window.speechSynthesis.speak(u);
   } catch (e) { /* voice not available — game still works */ }
@@ -353,7 +383,7 @@ function show(id) {
   target.classList.add("active");
   // clear transient reward particles so nothing floats over the next screen
   qsa(".fly-star, .sparkle").forEach(el => el.remove());
-  if (id !== "screen-win") stopConfetti();
+  if (id !== "screen-win") { stopConfetti(); stopStarPop(); }
   if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
   window.scrollTo(0, 0);
   updateMusicForScreen(); /* swap background music per game type */
@@ -375,18 +405,76 @@ function updateStars() {
   });
 }
 
-function goHome() { mode = null; show("screen-home"); }
+function goHome() { mode = null; lastCategory = null; show("screen-home"); }
 
 /* ---------------- category navigation ---------------- */
+const CATEGORY_SCREENS = {
+  numbers: "screen-numbers",
+  letters: "screen-letters",
+  color:   "screen-color-cat",
+  shapes:  "screen-shapes-cat",
+  bigkids: "screen-bigkids"
+};
+let lastCategory = null;    /* category most recently opened from Home */
+let lastGameCategory = null; /* category of the game that just finished (for screen-win) */
+
+/* Every game screen belongs to exactly one category (its hub card). Back from a
+   game returns to that category — one level up — instead of jumping to Home. */
+const GAME_CATEGORY = {
+  "screen-count": "numbers", "screen-order": "numbers",
+  "screen-moreless": "numbers", "screen-missing": "numbers",
+  "screen-add": "numbers", "screen-sub": "numbers",
+  "screen-hundred": "numbers", "screen-logic": "numbers",
+  "screen-teen": "numbers", "screen-neighbors": "numbers",
+  "screen-evenodd": "numbers", "screen-skip": "numbers",
+  "screen-bonds": "numbers", "screen-place": "numbers",
+  "screen-alphabet": "letters", "screen-words": "letters",
+  "screen-tracing": "letters", "screen-hindi": "letters",
+  "screen-hindi-trace": "letters", "screen-rhymes": "letters",
+  "screen-fillin": "letters", "screen-abcorder": "letters",
+  "screen-vowels": "letters", "screen-hunt": "letters",
+  "screen-case": "letters",
+  "screen-colors": "color", "screen-colorsplash": "color",
+  "screen-mixedmatch": "color", "screen-shadow": "color",
+  "screen-rainbow": "color", "screen-csort": "color",
+  "screen-cmaze": "color", "screen-cbingo": "color",
+  "screen-cwheel": "color", "screen-cpattern": "color",
+  "screen-cguess": "color", "screen-cmix": "color",
+  "screen-cmemory": "color", "screen-cspeed": "color",
+  "screen-shapes": "shapes", "screen-patterns": "shapes",
+  "screen-odd": "shapes", "screen-memory": "shapes",
+  "screen-daysmonths": "shapes", "screen-shapebuild": "shapes",
+  "screen-symmetry": "shapes", "screen-shapemem": "shapes",
+  "screen-buildpat": "shapes", "screen-shapesort": "shapes",
+  "screen-shtracing": "shapes", "screen-shcount": "shapes",
+  "screen-shmaze": "shapes", "screen-halveshape": "shapes",
+  "screen-sprint": "bigkids", "screen-tables": "bigkids",
+  "screen-compare": "bigkids", "screen-clock": "bigkids",
+  "screen-money": "bigkids", "screen-spell": "bigkids",
+  "screen-fraction": "bigkids", "screen-shapepuz": "bigkids",
+  "screen-logicgrid": "bigkids", "screen-numgrid": "bigkids",
+  "screen-division": "bigkids", "screen-measure": "bigkids",
+  "screen-patfinder": "bigkids", "screen-wscramble": "bigkids"
+};
+
 function showCategory(cat) {
-  const map = {
-    numbers: "screen-numbers",
-    letters: "screen-letters",
-    color:   "screen-color-cat",
-    shapes:  "screen-shapes-cat",
-    bigkids: "screen-bigkids"
-  };
-  show(map[cat] || "screen-home");
+  if (CATEGORY_SCREENS[cat]) lastCategory = cat;
+  show(CATEGORY_SCREENS[cat] || "screen-home");
+}
+
+/* Back = one level up (game -> its category, category/certificate -> Home).
+   Home (goHome) is the only button that jumps straight to the root. */
+function goBack() {
+  const active = document.querySelector(".screen.active");
+  const id = active ? active.id : null;
+  if (!id || id === "screen-home") return;
+  mode = null; /* leaving a game discards its in-progress round, like goHome */
+  if (id === "screen-win") {
+    if (lastGameCategory) { showCategory(lastGameCategory); return; }
+    goHome(); return;
+  }
+  if (GAME_CATEGORY[id]) { showCategory(GAME_CATEGORY[id]); return; }
+  goHome(); /* category screens and the certificate are one level below Home */
 }
 
 /* ---------------- reward effects ---------------- */
@@ -640,13 +728,23 @@ function renderObjects(areaId, n, kind) {
   }
 }
 
+/* SHAPES entries store the clip as a full CSS declaration
+   ("clip-path:polygon(...)") — strip the prefix before using it as a value. */
+function shapeClip(entry) {
+  return entry[3] ? entry[3].replace(/^clip-path:\s*/, "") : "";
+}
+function shapeEntry(name) {
+  return SHAPES.find(x => x[0].toLowerCase() === String(name).toLowerCase());
+}
 function shapeDiv(name, color) {
   const d = document.createElement("div");
   d.className = "shape";
-  const s = SHAPES.find(x => x[0] === name);
+  const s = shapeEntry(name);
+  if (!s) return d;
   d.style.background = color || s[2];
   d.style.borderRadius = s[1];
-  if (s[3]) d.style.clipPath = s[3];
+  const clip = shapeClip(s);
+  if (clip) d.style.clipPath = clip;
   return d;
 }
 
@@ -682,9 +780,9 @@ function replay() {
   else goHome();
 }
 
-let gamesWon = new Set(); // which games the child has completed
-
 function winGame(title, sub) {
+  const active = document.querySelector(".screen.active");
+  lastGameCategory = (active && GAME_CATEGORY[active.id]) || lastCategory || null;
   if (mode) { gamesWon.add(mode); saveProgress(); }
   sndFanfare();
   burstConfetti(160);
@@ -692,7 +790,48 @@ function winGame(title, sub) {
   $("win-title").textContent = title;
   $("win-sub").textContent = sub;
   const gen = navGeneration;
-  later(() => { if (gen === navGeneration) show("screen-win"); }, 500);
+  later(() => { if (gen === navGeneration) { show("screen-win"); startStarPop(); } }, 500);
+}
+
+/* ---------- win-screen mini game: Pop the Stars! ---------- */
+let starPopTimer = null, starPopScore = 0, starPopActive = false;
+function stopStarPop() {
+  starPopActive = false;
+  if (starPopTimer) { clearInterval(starPopTimer); starPopTimer = null; }
+}
+function startStarPop() {
+  stopStarPop();
+  starPopScore = 0; starPopActive = true;
+  const area = $("star-pop-area");
+  if (!area) return;
+  area.innerHTML = "";
+  $("star-pop-score").textContent = "⭐ Pop the stars! ⭐";
+  starPopTimer = setInterval(spawnStarPop, 850);
+}
+function spawnStarPop() {
+  if (!starPopActive || document.hidden) return;
+  const area = $("star-pop-area");
+  if (!area || !document.querySelector(".screen.active") || document.querySelector(".screen.active").id !== "screen-win") return;
+  const star = document.createElement("button");
+  star.type = "button";
+  star.className = "pop-star";
+  star.textContent = pick(["⭐", "🌟", "✨", "💛", "🫧"]);
+  star.style.left = (5 + Math.random() * 85) + "%";
+  star.style.animationDuration = (2.4 + Math.random() * 1.6).toFixed(1) + "s";
+  star.onclick = (e) => {
+    sndYay(); addStar(e);
+    burstSparkles(e.clientX, e.clientY, 8);
+    starPopScore++;
+    $("star-pop-score").textContent = `⭐ You popped ${starPopScore} star${starPopScore === 1 ? "" : "s"}! ⭐`;
+    star.remove();
+    if (starPopScore >= 10) {
+      stopStarPop();
+      $("star-pop-score").textContent = "🎉 Superstar! You popped 10 stars! 🎉";
+      speak("Superstar! You popped ten stars!");
+    }
+  };
+  area.appendChild(star);
+  setTimeout(() => star.remove(), 4000);
 }
 
 /* ============================================================
@@ -1503,6 +1642,7 @@ function nextShadow() {
     const btn = document.createElement("div");
     btn.className = "shadow-opt";
     btn.style.background = COLORS.find(x => x[0] === c)[1];
+    btn.textContent = emoji; /* darkened by CSS filter — each shadow keeps its own colour */
     btn.dataset.color = c;
     btn.addEventListener("click", () => onShadow(btn));
     opts.appendChild(btn);
@@ -1670,7 +1810,7 @@ function nextColorSort() {
   area.appendChild(itemsDiv);
   const binsDiv = document.createElement("div");
   binsDiv.className = "sort-bins";
-  sortColors.forEach(c => {
+  shuffle(sortColors.slice()).forEach(c => {
     const bin = document.createElement("div");
     bin.className = "sort-bin";
     bin.style.background = c.hex;
@@ -1687,6 +1827,10 @@ function onSortBin(bin) {
   if (!scSelected || locked) return;
   if (scSelected.dataset.color === bin.dataset.color) {
     sndYay();
+    const mini = document.createElement("span");
+    mini.className = "sorted-mini";
+    mini.textContent = scSelected.textContent;
+    bin.appendChild(mini);
     bin.classList.add("pop");
     setTimeout(() => bin.classList.remove("pop"), 400);
     scSelected.classList.add("done");
@@ -1732,6 +1876,8 @@ function nextColorMaze() {
   const allNames = COLORS.map(c => c[0]);
   cmTargetColor = pick(allNames);
   cmFound = 0;
+  const cmPrompt = $("cm-prompt");
+  if (cmPrompt) cmPrompt.textContent = `Follow the ${cmTargetColor.toLowerCase()} path! Tap only ${cmTargetColor.toLowerCase()}! 🔴`;
   const gridSize = 25;
   const cellColors = [];
   for (let i = 0; i < gridSize; i++) cellColors.push(pick(allNames));
@@ -1754,7 +1900,7 @@ function nextColorMaze() {
 }
 
 function onMazeCell(cell) {
-  if (locked) return;
+  if (locked || cell.classList.contains("correct-maze")) return;
   if (cell.dataset.color === cmTargetColor) {
     cell.classList.add("correct-maze");
     sndPop();
@@ -2027,7 +2173,12 @@ function nextShape() {
   shShape = pick(SHAPES);
   const stage = $("sh-stage");
   stage.innerHTML = "";
-  stage.appendChild(shapeDiv(shShape[0]));
+  const stageShape = shapeDiv(shShape[0]);
+  /* .shape's blob-wobble animation drives border-radius to ~50%, which
+     turns a Square into a blob indistinguishable from a Circle. The
+     stage shape must keep its true geometry (as the options do). */
+  stageShape.style.animation = "none";
+  stage.appendChild(stageShape);
   const nameEl = document.createElement("div");
   nameEl.className = "shape-name";
   nameEl.id = "sh-name";
@@ -2103,7 +2254,8 @@ function nextPattern() {
     if (isAAB) { seq.push(two[0], two[0], two[1]); }
     else { seq.push(two[0], two[1]); }
   }
-  ppAnswer = isAAB ? two[1] : two[0];
+  /* both ABAB and AAB end on two[1], so the next item is always two[0] */
+  ppAnswer = two[0];
 
   const row = $("pp-row");
   row.innerHTML = "";
@@ -2376,16 +2528,14 @@ function tapBoardCell(n, cell, e) {
       // hint: pulse one of the still-hidden "?" cells so the child
       // knows the target is still out there (the old code pointed at
       // hdCurrent-1, which is usually a plain visible number)
-      const hiddenCells = [...document.querySelectorAll(".board-cell.hidden-cell:not(.revealed)")];
-      let hintCell = hiddenCells.find(c => +c.dataset.num > hdCurrent);
-      if (!hintCell) hintCell = hiddenCells[0];
+      const hintCell = document.querySelector(`.board-cell.hidden-cell:not(.revealed)[data-num="${hdCurrent}"]`);
       if (hintCell) {
         hintCell.classList.add("target-hint");
         later(() => hintCell.classList.remove("target-hint"), 2500);
       }
       ohFb("hd-fb", `Keep looking! ${hdCurrent} is hiding somewhere on the board! 🔍`);
     } else {
-      ohFb("hd-fb", `That's ${n}. Keep looking! 👀`);
+      ohFb("hd-fb", "Not that one! Keep looking! 👀");
     }
   }
 }
@@ -2496,16 +2646,19 @@ function startTracing() {
   clearFb("tr-fb");
   show("screen-tracing");
   sizeTraceCanvas(); // size after the screen is visible (rect is 0 while hidden)
+  requestAnimationFrame(sizeTraceCanvas); // re-size once layout/fonts have settled
 }
 
 /* Resize a tracing canvas for the current devicePixelRatio while keeping any
    child-drawn strokes (guide lines/letters are redrawn fresh at the new size). */
 function resizeTraceCanvas(canvas, ctx, redraw, isStrokePixel) {
-  const rect = canvas.getBoundingClientRect();
-  if (rect.width < 2 || rect.height < 2) return;
+  // Use clientWidth/Height, not getBoundingClientRect(): the .screen.active
+  // entrance animation (screen-pop) applies a transform that distorts the
+  // rect, while clientWidth reports the true layout size.
+  if (canvas.clientWidth < 2 || canvas.clientHeight < 2) return;
   const dpr = window.devicePixelRatio || 1;
-  const newW = Math.max(1, Math.round(rect.width * dpr));
-  const newH = Math.max(1, Math.round(rect.height * dpr));
+  const newW = Math.max(1, Math.round(canvas.clientWidth * dpr));
+  const newH = Math.max(1, Math.round(canvas.clientHeight * dpr));
   if (canvas.width === newW && canvas.height === newH) return;
 
   let strokes = null;
@@ -2667,9 +2820,13 @@ function checkTraceCoverage() {
     yayFb("tr-fb", `Wow! You traced ${tLetter}! ${pick(PRAISE)}`);
     speak(`${tLetter}! Beautiful!`);
     updateTraceLetterRow();
-    // auto-advance to the next unfinished letter
+    // auto-advance to the next unfinished letter after the current one
     later(() => {
-      const nextL = TRACE_LETTERS.find(L => !traceDone.has(L));
+      let nextL = null;
+      for (let k = 1; k <= TRACE_LETTERS.length; k++) {
+        const cand = TRACE_LETTERS[(traceIdx + k) % TRACE_LETTERS.length];
+        if (!traceDone.has(cand)) { nextL = cand; break; }
+      }
       if (nextL) {
         traceIdx = TRACE_LETTERS.indexOf(nextL);
         loadTraceLetter(nextL);
@@ -2710,7 +2867,11 @@ function traceHint() {
 }
 
 function traceNextLetter() {
-  const nextL = TRACE_LETTERS.find(L => !traceDone.has(L));
+  let nextL = null;
+  for (let k = 1; k <= TRACE_LETTERS.length; k++) {
+    const cand = TRACE_LETTERS[(traceIdx + k) % TRACE_LETTERS.length];
+    if (!traceDone.has(cand)) { nextL = cand; break; }
+  }
   if (nextL) {
     sndPop();
     traceIdx = TRACE_LETTERS.indexOf(nextL);
@@ -2755,6 +2916,7 @@ function startHindiTrace() {
   clearFb("ht-fb");
   show("screen-hindi-trace");
   sizeHtCanvas(); // size after the screen is visible (rect is 0 while hidden)
+  requestAnimationFrame(sizeHtCanvas); // re-size once layout/fonts have settled
 }
 
 function sizeHtCanvas() {
@@ -2762,6 +2924,21 @@ function sizeHtCanvas() {
 }
 window.addEventListener("resize", () => { if (mode === "hinditrace") sizeHtCanvas(); });
 window.addEventListener("orientationchange", () => { if (mode === "hinditrace") setTimeout(sizeHtCanvas, 220); });
+
+/* Re-size tracing canvases whenever their own CSS box changes (font load,
+   safe-area insets, rotation) — resizeTraceCanvas is a no-op if unchanged. */
+if (typeof ResizeObserver !== "undefined") {
+  const traceResizeObserver = new ResizeObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.target.id === "trace-canvas" && mode === "tracing") sizeTraceCanvas();
+      else if (entry.target.id === "ht-canvas" && mode === "hinditrace") sizeHtCanvas();
+    }
+  });
+  const englishTraceCanvas = $("trace-canvas");
+  const hindiTraceCanvas = $("ht-canvas");
+  if (englishTraceCanvas) traceResizeObserver.observe(englishTraceCanvas);
+  if (hindiTraceCanvas) traceResizeObserver.observe(hindiTraceCanvas);
+}
 
 function buildHtLetterRow() {
   const row = $("ht-letters");
@@ -2933,7 +3110,11 @@ function htHint() {
 }
 
 function htNextLetter() {
-  const next = HINDI_TRACE_SET.find(x => !htDone.has(x.L));
+  let next = null;
+  for (let k = 1; k <= HINDI_TRACE_SET.length; k++) {
+    const cand = HINDI_TRACE_SET[(htIdx + k) % HINDI_TRACE_SET.length];
+    if (!htDone.has(cand.L)) { next = cand; break; }
+  }
   if (next) {
     sndPop();
     htIdx = HINDI_TRACE_SET.indexOf(next);
@@ -3004,16 +3185,16 @@ function nextHindi() {
 }
 
 function speakHindi(text) {
-  // try a Hindi voice, fall back to default voice
+  // prefer a young-sounding Hindi voice, fall back to default
   if (!soundOn || !("speechSynthesis" in window)) return;
   try {
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.rate = 0.85;
-    u.pitch = 1.1;
-    u.lang = "hi-IN";
-    const hiVoice = window.speechSynthesis.getVoices().find(v => v.lang.startsWith("hi"));
+    const hiVoice = kidVoiceFor("hi-IN");
     if (hiVoice) u.voice = hiVoice;
+    u.rate = 0.85;
+    u.pitch = 1.6; /* child-like */
+    u.lang = "hi-IN";
     window.speechSynthesis.speak(u);
   } catch (e) { /* ignore */ }
 }
@@ -3068,7 +3249,7 @@ function nextTeen() {
   $("tn-prompt").textContent = "One full box means 10! How many in all? 👇";
 
   // extra = 1..9  →  total = 11..20
-  const extra = 1 + ((Math.random() * 9) | 0);
+  const extra = 1 + ((Math.random() * 10) | 0); /* 1..10 → totals 11..20 */
   tnTotal = 10 + extra;
   const kind = pick(OBJECTS);
 
@@ -3973,8 +4154,13 @@ function nextBonds() {
   box.textContent = bdWhole;
   box.classList.add("filled");
 
-  $("bd-prompt").textContent = `${known} + ❓ = ${bdWhole}. Which part is missing? 👇`;
-  speak(`${known} plus what makes ${bdWhole}?`);
+  if (bdMissingSide === "bd-left") {
+    $("bd-prompt").textContent = `❓ + ${known} = ${bdWhole}. Which part is missing? 👇`;
+    speak(`What plus ${known} makes ${bdWhole}?`);
+  } else {
+    $("bd-prompt").textContent = `${known} + ❓ = ${bdWhole}. Which part is missing? 👇`;
+    speak(`${known} plus what makes ${bdWhole}?`);
+  }
 
   renderOptions("bd-options", nearOptions(bdMissing, Math.max(10, bdWhole)), answerBonds);
 }
@@ -4069,7 +4255,7 @@ function nextPlace() {
   // options: correct + digit-swapped + near numbers
   const set = new Set([pvAnswer]);
   const swapped = ones * 10 + tens;
-  if (swapped !== pvAnswer) set.add(swapped);
+  if (swapped >= 10 && swapped !== pvAnswer) set.add(swapped);
   let guard = 0;
   while (set.size < 3 && guard++ < 100) {
     const d = pvAnswer + (Math.random() < 0.5 ? -1 : 1) * (1 + ((Math.random() * 9) | 0));
@@ -4142,7 +4328,9 @@ function nextRhyme() {
   // 2 distractors: words whose ending does NOT rhyme with the question word
   const end = rhymeEnding(qWord);
   const pool = WORDS.map(w => w[1]).filter(w =>
-    w.toLowerCase() !== qWord.toLowerCase() && rhymeEnding(w) !== end);
+    w.toLowerCase() !== qWord.toLowerCase() &&
+    w.toLowerCase() !== rtAnswer[1].toLowerCase() && /* never duplicate the answer */
+    rhymeEnding(w) !== end);
   const distractors = shuffle(pool).slice(0, 2);
   const opts = shuffle([[rtAnswer[0], rtAnswer[1]], ...distractors.map(w => [null, w])]);
 
@@ -4204,8 +4392,10 @@ function nextFillIn() {
 
   flWord = pick(WORDS);
   const word = flWord[1];
-  // hide one letter (never the last one, so the word still looks like a word)
-  flHidden = (Math.random() * (word.length - 1)) | 0;
+  // hide one letter — never a space, never the last character
+  const letterIdx = [...word].map((ch, i) => i)
+    .filter(i => i < word.length - 1 && /[A-Za-z]/.test(word[i]));
+  flHidden = pick(letterIdx);
   flAnswer = word[flHidden].toUpperCase();
 
   $("fl-word").innerHTML =
@@ -4629,7 +4819,7 @@ if ("speechSynthesis" in window) {
    SHAPES & FUN GAMES (5 games)
    ============================================================ */
 const SHAPE_NAMES = ["square","rectangle","triangle","circle"];
-const SHAPE_EMOJIS = {"square":"⬜","rectangle":"▬","triangle":"🔺","circle":"⭕"};
+const SHAPE_EMOJIS = {"square":"⬜","rectangle":"▭","triangle":"🔺","circle":"⭕"};
 
 /* ---- SHAPE GAME 1: Shape Builder ---- */
 let sbRound = 0, sbAnswer = null;
@@ -4639,33 +4829,90 @@ function nextShapeBuilder() {
   $("sb-round").textContent = `Round ${sbRound} / 10`;
   const shapes = SHAPE_NAMES;
   sbAnswer = pick(shapes);
-  $("sb-stage").innerHTML = `<div style="text-align:center;"><div style="font-size:40px;margin-bottom:10px;">🔧</div><div style="font-size:18px;font-weight:bold;">Build a ${sbAnswer}!</div></div>`;
-  renderOptions("sb-options", shuffle([sbAnswer, ...shuffle(shapes.filter(s=>s!==sbAnswer)).slice(0,2)]), answerShapeBuilder, shapeBuilderOpt);
+  /* Show the target as a pale outline to build: the right piece fills it in.
+     shapeDiv keeps the shape's true border-radius / clip-path; animation
+     must be off, because .shape's infinite blob-wobble animation overrides
+     the inline border-radius and turns a Square into a wobbly blob. */
+  const entry = shapeEntry(sbAnswer);
+  const stage = $("sb-stage");
+  stage.innerHTML = "";
+  const frame = document.createElement("div");
+  frame.style.cssText = "border:3px dashed #999;border-radius:12px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px;";
+  const outline = shapeDiv(sbAnswer, entry[2] + "55");
+  outline.id = "sb-outline";
+  outline.style.animation = "none";
+  const cap = document.createElement("div");
+  cap.style.cssText = "font-size:18px;font-weight:bold;";
+  cap.textContent = `🔧 Build a ${sbAnswer}!`;
+  frame.append(outline, cap);
+  stage.appendChild(frame);
+  renderOptions("sb-options", shuffle([sbAnswer, ...shuffle(shapes.filter(s=>s!==sbAnswer)).slice(0,2)]), answerShapeBuilder, sbOpt);
   speak(`Build a ${sbAnswer}`);
+}
+/* Shape Builder options are real shape pieces (like the outline), not
+   text glyphs — the caption already names the target, so text options
+   only tested reading, not shape recognition. */
+function sbOpt(v, i) {
+  const b = document.createElement("button");
+  b.className = "shape-btn";
+  b.appendChild(shapeDiv(v));
+  return b;
 }
 function shapeBuilderOpt(v, i) { const b = document.createElement("button"); b.className = "opt letter"; b.textContent = SHAPE_EMOJIS[v] + " " + v; return b; }
 function answerShapeBuilder(name, btn, e) {
   if (locked) return;
   if (name === sbAnswer) { locked = true; sndYay(); addStar(e); yayFb("sb-fb", "Built it! 🔧"); speak(name + " built!");
+    const outline = $("sb-outline");
+    if (outline) outline.style.background = shapeEntry(name)[2];
     later(() => { sbRound++; sbRound > 10 ? winGame("Builder Pro! 🔧", `You earned ${stars} star${stars===1?'s':''}!`) : nextShapeBuilder(); }, 1400); }
   else { sndBoop(); ohFb("sb-fb", "Wrong shape!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
 }
 
 /* ---- SHAPE GAME 2: Symmetry Match ---- */
 let symRound = 0, symAnswer = null;
+const SYM_SHAPES = ["Circle", "Square", "Rectangle"];
+/* A shape shown as just its left or right half, so the child sees a real
+   half and must pick the matching half to complete it. The full shape is
+   rendered by shapeDiv (keeping its own border-radius / clip-path, e.g. a
+   triangle or a wide rectangle) and a wrapper clips it to one half.
+   Setting clip-path directly on the shape used to REPLACE its geometry,
+   so every clipped shape (Square vs Rectangle, Triangle, Star, ...) came
+   out as a plain rectangle and only its colour told them apart. */
+function halfShapeDiv(name, half) {
+  const wrap = document.createElement("div");
+  wrap.className = "shape-half";
+  wrap.style.clipPath = half === "left"
+    ? "polygon(0 0, 50% 0, 50% 100%, 0 100%)"
+    : "polygon(50% 0, 100% 0, 100% 100%, 50% 100%)";
+  wrap.appendChild(shapeDiv(name));
+  return wrap;
+}
 function startSymmetry() { ensureAudio(); sndPop(); mode = "symmetry"; symRound = 1; nextSymmetry(); show("screen-symmetry"); }
 function nextSymmetry() {
   locked = false; clearFb("sym-fb");
   $("sym-round").textContent = `Round ${symRound} / 10`;
-  const shapes = SHAPE_NAMES;
-  symAnswer = pick(shapes);
-  $("sym-stage").innerHTML = `<div style="text-align:center;display:flex;gap:30px;align-items:center;">
-    <div style="font-size:50px;">${SHAPE_EMOJIS[symAnswer]}</div>
-    <div style="font-size:30px;">🪞</div>
-    <div style="width:50px;height:50px;border:3px dashed #999;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;">?</div>
-  </div>`;
-  renderOptions("sym-options", shuffle([symAnswer, ...shuffle(shapes.filter(s=>s!==symAnswer)).slice(0,2)]), answerSymmetry, shapeBuilderOpt);
+  symAnswer = pick(SYM_SHAPES);
+  const stage = $("sym-stage");
+  stage.innerHTML = "";
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "display:flex;gap:24px;align-items:center;justify-content:center;";
+  const left = halfShapeDiv(symAnswer, "left");
+  left.style.width = left.style.height = "clamp(70px,16vw,110px)";
+  const mirror = document.createElement("div");
+  mirror.textContent = "🪞"; mirror.style.fontSize = "30px";
+  const q = document.createElement("div");
+  q.style.cssText = "width:clamp(70px,16vw,110px);height:clamp(70px,16vw,110px);border:3px dashed #999;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:30px;";
+  q.textContent = "?";
+  wrap.append(left, mirror, q);
+  stage.appendChild(wrap);
+  renderOptions("sym-options", shuffle([symAnswer, ...shuffle(SYM_SHAPES.filter(s => s !== symAnswer))]), answerSymmetry, symOpt);
   speak("Which half completes the shape?");
+}
+function symOpt(v, i) {
+  const b = document.createElement("button");
+  b.className = "shape-btn";
+  b.appendChild(halfShapeDiv(v, "right"));
+  return b;
 }
 function answerSymmetry(name, btn, e) {
   if (locked) return;
@@ -4682,11 +4929,15 @@ function nextShapeMemory() {
   locked = false; shmBusy = false; shmFirst = null; shmPairs = 0;
   clearFb("shm-fb");
   $("shm-round").textContent = `Round ${shmRound} / 10`;
-  const shapes = SHAPE_NAMES;
-  const pairs = [...shapes, ...shapes].slice(0, SHM_PAIRS * 2);
-  const shuffled = shuffle(pairs);
-  $("shm-grid").innerHTML = `<div style="display:grid;grid-template-columns:repeat(3,60px);gap:8px;justify-content:center;">
-    ${shuffled.map(s => `<button type="button" class="opt letter shm-card" data-shape="${s}" style="font-size:28px;" onclick="shmTap(this)">❓</button>`).join("")}
+  /* Pick SHM_PAIRS distinct shapes and duplicate each one, so every card
+     has exactly one match. (Slicing a doubled list left singletons.) */
+  const picked = shuffle(SHAPE_NAMES.slice()).slice(0, SHM_PAIRS);
+  const shuffled = shuffle([...picked, ...picked]);
+  /* 1fr tracks sized by the card, not a fixed 60px: .opt cards are
+     clamp(72px, 17vw, 128px) wide, so fixed 60px columns made each card
+     overflow and paint over the next one. */
+  $("shm-grid").innerHTML = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;justify-content:center;max-width:360px;width:100%;margin:0 auto;">
+    ${shuffled.map(s => `<button type="button" class="opt letter shm-card" data-shape="${s}" onclick="shmTap(this)">❓</button>`).join("")}
   </div>`;
   speak("Find matching shape pairs!");
 }
@@ -4726,11 +4977,15 @@ function nextBuildPattern() {
   locked = false; clearFb("bld-fb");
   $("bld-round").textContent = `Round ${bldRound} / 10`;
   const s1 = pick(SHAPE_NAMES), s2 = pick(SHAPE_NAMES.filter(s => s !== s1));
-  bldAnswer = s1;
-  $("bld-row").innerHTML = `<div style="display:flex;gap:8px;">
-    ${SHAPE_EMOJIS[s1]}${SHAPE_EMOJIS[s2]}${SHAPE_EMOJIS[s1]}${SHAPE_EMOJIS[s2]}${SHAPE_EMOJIS[s1]}<span style="font-size:30px;">❓</span>
-  </div>`;
-  renderOptions("bld-options", shuffle([bldAnswer, s2]), answerBuildPattern, shapeBuilderOpt);
+  /* Row is s1, s2, s1, s2, s1, ? — the next shape in an ABAB pattern is s2. */
+  bldAnswer = s2;
+  const seq = [s1, s2, s1, s2, s1];
+  $("bld-row").innerHTML = `<div style="display:flex;gap:8px;justify-content:center;">${seq.map(s => `<span style="font-size:30px;">${SHAPE_EMOJIS[s]}</span>`).join("")}<span style="font-size:30px;">❓</span></div>`;
+  /* 3 distinct options: the answer plus 2 other shapes. (Passing
+     [bldAnswer, s2] offered the same correct shape twice, so every
+     tap won and there was never a wrong choice.) */
+  const distractors = shuffle(SHAPE_NAMES.filter(s => s !== bldAnswer)).slice(0, 2);
+  renderOptions("bld-options", shuffle([bldAnswer, ...distractors]), answerBuildPattern, shapeBuilderOpt);
   speak("What comes next in the pattern?");
 }
 function answerBuildPattern(name, btn, e) {
@@ -4741,22 +4996,56 @@ function answerBuildPattern(name, btn, e) {
 }
 
 /* ---- SHAPE GAME 5: Shape Sort ---- */
-let ssRound = 0, ssAnswer = null;
+let ssRound = 0, ssTarget = null, ssFound = 0, ssTotal = 0;
 function startShapeSort() { ensureAudio(); sndPop(); mode = "shapesort"; ssRound = 1; nextShapeSort(); show("screen-shapesort"); }
 function nextShapeSort() {
   locked = false; clearFb("ss-fb");
   $("ss-round").textContent = `Round ${ssRound} / 10`;
-  const shapes = SHAPE_NAMES;
-  ssAnswer = pick(shapes);
-  $("ss-area").innerHTML = `<div style="text-align:center;"><div style="font-size:30px;">📦</div><div style="font-size:16px;">Sort all the ${ssAnswer}s!</div></div>`;
-  renderOptions("ss-options", shuffle(shapes), answerShapeSort, shapeBuilderOpt);
-  speak(`Find all the ${ssAnswer} shapes!`);
+  /* Three tiles of the target shape mixed with three other shapes.
+     Tapping a target tile sorts it into the box; the round ends once
+     every target tile has been sorted. */
+  ssTarget = pick(SHAPES);
+  $("ss-prompt").textContent = `Tap all the ${ssTarget[0]} shapes to sort them! 📦`;
+  const others = shuffle(SHAPES.filter(s => s[0] !== ssTarget[0])).slice(0, 3);
+  const tiles = shuffle([ssTarget, ssTarget, ssTarget, ...others]);
+  ssTotal = 3; ssFound = 0;
+  const area = $("ss-area");
+  area.innerHTML = "";
+  tiles.forEach(entry => {
+    const btn = document.createElement("button");
+    btn.className = "shape-btn";
+    btn.type = "button";
+    btn.setAttribute("aria-label", entry[0]);
+    btn.appendChild(shapeDiv(entry[0]));
+    btn.onclick = (e) => onSortTile(btn, entry, e);
+    area.appendChild(btn);
+  });
+  const opts = $("ss-options");
+  opts.innerHTML = "";
+  const bin = document.createElement("div");
+  bin.className = "sort-bin";
+  bin.id = "ss-bin";
+  bin.style.background = ssTarget[2];
+  bin.textContent = `📦 ${ssTarget[0]} box`;
+  opts.appendChild(bin);
+  speak(`Sort all the ${ssTarget[0]} shapes into the box!`);
 }
-function answerShapeSort(name, btn, e) {
-  if (locked) return;
-  if (name === ssAnswer) { locked = true; sndYay(); addStar(e); yayFb("ss-fb", "Sorted! 📦"); speak(name);
-    later(() => { ssRound++; ssRound > 10 ? winGame("Shape Sorter! 📦", `You earned ${stars} star${stars===1?'s':''}!`) : nextShapeSort(); }, 1400); }
-  else { sndBoop(); ohFb("ss-fb", "Not a " + ssAnswer + "!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
+function onSortTile(btn, entry, e) {
+  if (locked || btn.disabled) return;
+  if (entry[0] === ssTarget[0]) {
+    sndYay(); addStar(e);
+    btn.disabled = true; btn.style.opacity = "0.4";
+    ssFound++;
+    const bin = $("ss-bin");
+    if (bin) bin.textContent = `📦 ${ssTarget[0]} box ` + "✓".repeat(ssFound);
+    yayFb("ss-fb", `Sorted ${ssFound} of ${ssTotal}! 📦`);
+    if (ssFound >= ssTotal) {
+      locked = true;
+      later(() => { ssRound++; ssRound > 10 ? winGame("Shape Sorter! 📦", `You earned ${stars} star${stars===1?'s':''}!`) : nextShapeSort(); }, 1400); }
+  } else {
+    sndBoop(); ohFb("ss-fb", "Not a " + ssTarget[0] + "!"); btn.classList.add("shake");
+    later(() => btn.classList.remove("shake"), 450);
+  }
 }
 
 /* ============================================================
@@ -4764,11 +5053,10 @@ function answerShapeSort(name, btn, e) {
    ============================================================ */
 
 /* ---- BIG KIDS GAME 1: Fraction Fun ---- */
-let frRound = 0, frAnswer = null;
+let frRound = 0, frAnswer = null, frOrder = [];
 const FRAC_QUIZ = [
   {shaded:1,total:2,fraction:"1/2",display:"½"},
   {shaded:1,total:4,fraction:"1/4",display:"¼"},
-  {shaded:2,total:4,fraction:"2/4",display:"2/4"},
   {shaded:3,total:4,fraction:"3/4",display:"¾"},
   {shaded:1,total:3,fraction:"1/3",display:"⅓"},
   {shaded:2,total:3,fraction:"2/3",display:"⅔"},
@@ -4777,19 +5065,22 @@ const FRAC_QUIZ = [
   {shaded:5,total:8,fraction:"5/8",display:"5/8"},
   {shaded:1,total:6,fraction:"1/6",display:"⅙"}
 ];
-function startFractionFun() { ensureAudio(); sndPop(); mode = "fraction"; frRound = 1; nextFractionFun(); show("screen-fraction"); }
+function startFractionFun() { ensureAudio(); sndPop(); mode = "fraction"; frRound = 1; frOrder = shuffle(FRAC_QUIZ.slice()); nextFractionFun(); show("screen-fraction"); }
 function nextFractionFun() {
   locked = false; clearFb("fr-fb");
   $("fr-round").textContent = `Round ${frRound} / 10`;
-  const q = FRAC_QUIZ[frRound - 1];
+  if (!frOrder.length) frOrder = shuffle(FRAC_QUIZ.slice());
+  const q = frOrder[frRound - 1];
   frAnswer = q.fraction;
+  /* equal pie slices via conic-gradient, first `shaded` slices green */
+  const seg = 360 / q.total;
+  const stops = Array.from({ length: q.total }, (_, i) =>
+    `${i < q.shaded ? "#4CAF50" : "#ffffff"} ${seg * i}deg ${seg * (i + 1)}deg`).join(", ");
   $("fr-stage").innerHTML = `<div style="text-align:center;"><div style="font-size:14px;margin-bottom:8px;">Which fraction is shaded?</div>
-    <div style="width:120px;height:120px;border-radius:50%;overflow:hidden;margin:0 auto;position:relative;background:white;border:3px solid #333;">
-      ${Array(q.total).fill(0).map((_, i) => `<div style="position:absolute;top:0;left:50%;width:50%;height:100%;transform-origin:top left;transform:rotate(${360/q.total*i}deg);${i<q.shaded?'background:#4CAF50;':'background:white;'}"></div>`).join("")}
-    </div>
+    <div style="width:120px;height:120px;border-radius:50%;margin:0 auto;background:conic-gradient(${stops});border:3px solid #333;"></div>
   </div>`;
   const allFracs = FRAC_QUIZ.map(q => q.fraction);
-  const wrongs = allFracs.filter(f => f !== frAnswer).sort(() => Math.random()-0.5).slice(0, 2);
+  const wrongs = [...new Set(allFracs.filter(f => f !== frAnswer))].sort(() => Math.random()-0.5).slice(0, 2);
   renderOptions("fr-options", shuffle([frAnswer, ...wrongs]), answerFractionFun, fracOpt);
   speak(`What fraction is shaded?`);
 }
@@ -4808,7 +5099,22 @@ function nextShapePuzzle() {
   locked = false; clearFb("sp-fb");
   $("sp-round").textContent = `Round ${spRound} / 10`;
   spAnswer = pick(SHAPE_NAMES);
-  $("sp-stage").innerHTML = `<div style="text-align:center;"><div style="font-size:40px;">🧩</div><div style="font-size:16px;">Which piece fits the gap?</div><div style="width:80px;height:80px;border:3px dashed #999;margin:10px auto;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;color:#999;">${SHAPE_EMOJIS[spAnswer]}</div></div>`;
+  /* dashed outline of the target shape in the gap — a clue, not the answer itself */
+  const entry = shapeEntry(spAnswer);
+  const clip = shapeClip(entry);
+  const outline = document.createElement("div");
+  outline.className = "shape";
+  outline.style.width = outline.style.height = "56px";
+  if (clip) {
+    outline.style.clipPath = clip;
+    outline.style.background = entry[2] + "55";
+  } else {
+    outline.style.border = "4px dashed " + entry[2];
+    outline.style.borderRadius = entry[1];
+  }
+  const stage = $("sp-stage");
+  stage.innerHTML = `<div style="text-align:center;"><div style="font-size:40px;">🧩</div><div style="font-size:16px;">Which piece fits the gap?</div><div class="sp-gap" style="width:80px;height:80px;border:3px dashed #999;margin:10px auto;border-radius:8px;display:flex;align-items:center;justify-content:center;"></div></div>`;
+  stage.querySelector(".sp-gap").appendChild(outline);
   renderOptions("sp-options", shuffle([spAnswer, ...SHAPE_NAMES.filter(s=>s!==spAnswer)].slice(0,3)), answerShapePuzzle, shapeBuilderOpt);
   speak(`Which shape fits the gap?`);
 }
@@ -5014,14 +5320,47 @@ function startShapeTracing() { ensureAudio(); sndPop(); mode = "shapetracing"; s
 function nextShapeTracing() {
   locked = false; clearFb("st-fb");
   $("st-round").textContent = `Round ${stRound} / 10`;
-  const shapes = SHAPES;
-  stAnswer = shapes[(Math.random()*shapes.length)|0];
-  $("st-stage").innerHTML = `<div style="text-align:center;font-size:clamp(80px,20vw,140px);margin:10px;">${stAnswer[2]?'<div style="width:clamp(100px,24vw,170px);height:clamp(100px,24vw,170px);clip-path:'+stAnswer[3].replace('clip-path:','')+';background:'+stAnswer[2]+';"></div>':'<div style="width:clamp(100px,24vw,170px);height:clamp(100px,24vw,170px);border:4px dashed '+stAnswer[2]+';border-radius:'+stAnswer[1]+';background:transparent;"></div>'}</div><div style="font-size:18px;">Tap the matching shape!</div>`;
-  const shapeNames = ["Circle","Square","Triangle","Star","Heart","Rectangle","Diamond","Oval"];
-  renderOptions("st-options", shuffle([stAnswer[0], ...shapeNames.filter(s=>s!==stAnswer[0])].slice(0,4)), answerShapeTracing, shapeTracingOpt);
+  stAnswer = pick(SHAPES);
+  /* Show the target as a dashed outline with its true geometry: a dashed
+     border for round/square shapes, a pale clip-path silhouette for the
+     rest (a dashed border cannot follow a clip-path). */
+  const stage = $("st-stage");
+  stage.innerHTML = "";
+  const frame = document.createElement("div");
+  frame.style.cssText = "border:3px dashed #999;border-radius:12px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px;";
+  const d = document.createElement("div");
+  d.className = "shape";
+  /* Keep the true outline: the blob-wobble animation would round a
+     Square into a blob like a Circle. */
+  d.style.animation = "none";
+  const clip = shapeClip(stAnswer);
+  if (clip) {
+    d.style.clipPath = clip;
+    d.style.background = stAnswer[2] + "55";
+  } else {
+    d.style.border = "4px dashed " + stAnswer[2];
+    d.style.borderRadius = stAnswer[1];
+    d.style.background = "transparent";
+  }
+  const cap = document.createElement("div");
+  cap.style.fontSize = "18px";
+  cap.textContent = "Tap the matching shape!";
+  frame.append(d, cap);
+  stage.appendChild(frame);
+  const distractors = shuffle(SHAPES.filter(s => s[0] !== stAnswer[0])).slice(0, 3);
+  renderOptions("st-options", shuffle([stAnswer[0], ...distractors.map(s => s[0])]), answerShapeTracing, shapeTracingOpt);
   speak(`Find the ${stAnswer[0]}`);
 }
-function shapeTracingOpt(v, i) { const b = document.createElement("button"); b.className = "opt"; b.textContent = v; return b; }
+function shapeTracingOpt(v, i) {
+  const b = document.createElement("button");
+  b.className = "shape-btn";
+  const sh = shapeDiv(v);
+  sh.style.width = sh.style.height = "clamp(40px,10vw,64px)";
+  const lab = document.createElement("span");
+  lab.textContent = v;
+  b.append(sh, lab);
+  return b;
+}
 function answerShapeTracing(name, btn, e) {
   if (locked) return;
   if (name === stAnswer[0]) { locked = true; sndYay(); addStar(e); yayFb("st-fb", `${name}! ✏️`); speak(name);
@@ -5036,13 +5375,13 @@ function nextShapeCount() {
   locked = false; clearFb("sch-fb");
   $("sch-round").textContent = `Round ${schRound} / 10`;
   schAnswer = 1 + ((Math.random()*8)|0);
-  const shapeEmojis = ["🔺","🔵","⭐","⬛","💜","🟧"];
+  const shapeEmojis = ["🔺","🔵","⭐","⬛","🟢","🟧"];
   const emoji = shapeEmojis[(Math.random()*shapeEmojis.length)|0];
   renderObjects("sch-area", schAnswer, emoji);
   const opts = [schAnswer];
   let g = 0;
   while (opts.length < 4 && g < 50) {
-    const d = schAnswer + (Math.random()<0.5?-1:1)*((Math.random()*3)|0);
+    const d = schAnswer + (Math.random()<0.5?-1:1)*(1 + ((Math.random()*4)|0));
     if (d >= 1 && d <= 10 && !opts.includes(d)) opts.push(d);
     g++;
   }
@@ -5050,20 +5389,25 @@ function nextShapeCount() {
     if (locked) return;
     if (v === schAnswer) { locked = true; sndYay(); addStar(e); yayFb("sch-fb", `${v} shapes! 🔢`); speak(String(v));
       later(() => { schRound++; schRound > 10 ? winGame("Counter Pro! 🔢", `You earned ${stars} star${stars===1?'s':''}!`) : nextShapeCount(); }, 1400); }
-    else { sndBoop(); ohFb("sch-fb", "Count again!"); }
+    else { sndBoop(); ohFb("sch-fb", "Count again!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
   }, (v, i) => { const b = document.createElement("button"); b.className = "opt c" + i; b.textContent = v; return b; });
   speak(`How many shapes? Count them!`);
 }
 
 /* ---- SHAPE GAME 7: Shape Maze ---- */
-let smzRound = 0, smzTarget = "", smzPath = [], smzFound = 0, smzTotal = 0;
+let smzRound = 0, smzTarget = "", smzPath = [], smzFound = 0, smzTotal = 0, smzNext = 0;
 function startShapeMaze() { ensureAudio(); sndPop(); mode = "shapemaze"; smzRound = 1; nextShapeMaze(); show("screen-shmaze"); }
 function nextShapeMaze() {
   locked = false; clearFb("smz-fb");
   $("smz-round").textContent = `Round ${smzRound} / 10`;
   const shapes3 = ["🔵","🔺","⭐"];
+  const shapeNames = {"🔵":"circle", "🔺":"triangle", "⭐":"star"};
   const idx = (Math.random()*shapes3.length)|0;
   smzTarget = shapes3[idx];
+  /* Name the actual target shape (the old hard-coded prompt always said
+     "circles" even when the path was triangles or stars) and tell the
+     child to start at the glowing first tile. */
+  $("smz-prompt").textContent = `Start at the glowing ${shapeNames[smzTarget]} tile, then follow the path in order! 🔀`;
   const size = 6;
   const total = size * size;
   const pathLen = 5 + ((Math.random()*3)|0);
@@ -5085,29 +5429,32 @@ function nextShapeMaze() {
     }
   }
   smzFound = 0;
+  smzNext = 0;
   smzTotal = smzPath.length;
   const wrongShapes = shapes3.filter(s => s !== smzTarget);
   let gridHTML = "";
   for (let r = 0; r < size; r++) {
     for (let c = 0; c < size; c++) {
-      const isPath = smzPath.some(p => p.r === r && p.c === c);
+      const pathIdx = smzPath.findIndex(p => p.r === r && p.c === c);
+      const isPath = pathIdx !== -1;
       const isWrong = !isPath && Math.random() < 0.4 && wrongShapes.length > 0;
       const shape = isPath ? smzTarget : (isWrong ? wrongShapes[(Math.random()*wrongShapes.length)|0] : "⬜");
-      const cls = isPath ? "correct-maze" : (isWrong ? "wrong-maze" : "");
-      const onclick = isPath ? `onclick="smzTap(this,true)"` : `onclick="smzTap(this,false)"`;
-      gridHTML += `<div class="shape-maze-cell ${cls}" ${onclick} style="background:${isPath?'rgba(76,175,80,0.3)':(isWrong?'rgba(232,69,69,0.2)':'rgba(255,255,255,0.5)')};font-size:clamp(18px,4.5vw,30px);">${shape}</div>`;
+      /* The first path tile glows orange: taps must go in path order,
+         but without a start marker both end tiles look identical, so
+         the child would have to guess which end to start from. */
+      const startStyle = pathIdx === 0 ? "box-shadow:0 0 0 3px #ff9532, 0 0 14px rgba(255,149,50,0.9);" : "";
+      gridHTML += `<div class="shape-maze-cell" onclick="smzTap(this,${pathIdx})" style="background:rgba(255,255,255,0.5);font-size:clamp(18px,4.5vw,30px);${startStyle}">${shape}</div>`;
     }
   }
   $("smz-grid").innerHTML = gridHTML;
-  speak(`Follow the ${smzTarget} path!`);
+  speak(`Start at the glowing ${shapeNames[smzTarget]} tile, then follow the path in order!`);
 }
-function smzTap(el, isCorrect) {
+function smzTap(el, pathIdx) {
   if (locked) return;
-  if (isCorrect) {
-    if (el.dataset.found) return;
-    el.dataset.found = "1";
+  if (pathIdx === smzNext) {
     sndPop();
     smzFound++;
+    smzNext++;
     el.classList.add("correct-maze");
     el.style.background = "#4CAF50"; el.style.color = "#fff";
     if (smzFound >= smzTotal) {
@@ -5121,7 +5468,7 @@ function smzTap(el, isCorrect) {
     }
   } else {
     sndBoop(); el.classList.add("wrong-maze");
-    ohFb("smz-fb", "That's not the path!");
+    ohFb("smz-fb", pathIdx === -1 ? "That's not the path!" : "Follow the path in order! 🔀");
     later(() => el.classList.remove("wrong-maze"), 600);
   }
 }
@@ -5132,14 +5479,30 @@ function startShapeSymmetry() { ensureAudio(); sndPop(); mode = "halveshape"; hs
 function nextHalfShape() {
   locked = false; clearFb("hs-fb");
   $("hs-round").textContent = `Round ${hsRound} / 10`;
-  const shapes = SHAPES;
-  hsAnswer = shapes[(Math.random()*shapes.length)|0];
-  const halfEmojis = {Circle:"⭕",Square:"⬜",Triangle:"🔺",Star:"⭐",Heart:"❤️",Rectangle:"▬",Diamond:"💎",Oval:"🥚"};
-  const emoji = halfEmojis[hsAnswer[0]] || "🔷";
-  $("hs-stage").innerHTML = `<div style="text-align:center;"><div style="font-size:clamp(80px,20vw,140px);margin:10px;">${emoji}</div><div style="font-size:18px;">Which half fits? Tap it!</div></div>`;
-  const shapeNames = ["Circle","Square","Triangle","Star","Heart","Rectangle","Diamond","Oval"];
-  renderOptions("hs-options", shuffle([hsAnswer[0], ...shapeNames.filter(s=>s!==hsAnswer[0])].slice(0,4)), answerHalfShape, shapeTracingOpt);
+  hsAnswer = pick(SHAPES);
+  /* show the LEFT half only, then ask for the matching RIGHT half */
+  const stage = $("hs-stage");
+  stage.innerHTML = "";
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "display:flex;gap:24px;align-items:center;justify-content:center;";
+  const left = halfShapeDiv(hsAnswer[0], "left");
+  left.style.width = left.style.height = "clamp(70px,16vw,110px)";
+  const mirror = document.createElement("div");
+  mirror.textContent = "🪞"; mirror.style.fontSize = "30px";
+  const q = document.createElement("div");
+  q.style.cssText = "width:clamp(70px,16vw,110px);height:clamp(70px,16vw,110px);border:3px dashed #999;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:30px;";
+  q.textContent = "?";
+  wrap.append(left, mirror, q);
+  stage.appendChild(wrap);
+  const distractors = shuffle(SHAPES.filter(s => s[0] !== hsAnswer[0])).slice(0, 3).map(s => s[0]);
+  renderOptions("hs-options", shuffle([hsAnswer[0], ...distractors]), answerHalfShape, hsOpt);
   speak(`Which half completes the shape?`);
+}
+function hsOpt(v, i) {
+  const b = document.createElement("button");
+  b.className = "shape-btn";
+  b.appendChild(halfShapeDiv(v, "right"));
+  return b;
 }
 function answerHalfShape(name, btn, e) {
   if (locked) return;
@@ -5166,7 +5529,7 @@ function nextDivisionDash() {
   const opts = [dvAnswer];
   let g = 0;
   while (opts.length < 4 && g < 50) {
-    const d = dvAnswer + (Math.random()<0.5?-1:1)*((Math.random()*2)|0);
+    const d = dvAnswer + (Math.random()<0.5?-1:1)*(1 + ((Math.random()*3)|0));
     if (d >= 1 && d <= 10 && !opts.includes(d)) opts.push(d);
     g++;
   }
@@ -5235,7 +5598,7 @@ function nextPatternFinder() {
   rowHTML += `<div class="pf-item q">?</div>`;
   $("pf-row").innerHTML = rowHTML;
   const allPatterns = PF_PATTERNS.map(p => p.ans);
-  const wrongs = allPatterns.filter(a => a !== pfAnswer).sort(() => Math.random()-0.5).slice(0, 3);
+  const wrongs = [...new Set(allPatterns.filter(a => a !== pfAnswer))].sort(() => Math.random()-0.5).slice(0, 3);
   renderOptions("pf-options", shuffle([pfAnswer, ...wrongs]), answerPatternFinder, (v, i) => {
     const b = document.createElement("button"); b.className = "opt"; b.textContent = v; return b;
   });
@@ -5249,10 +5612,10 @@ function answerPatternFinder(name, btn, e) {
 }
 
 /* ---- BIG KIDS GAME 8: Word Scramble ---- */
-let wsRound = 0, wsWord = "", wsLetters = [], wsPlaced = 0;
+let wsRound = 0, wsWord = "", wsLetters = [], wsPlaced = 0, wsPlacedTiles = [];
 function startWordScramble() { ensureAudio(); sndPop(); mode = "wordscramble"; wsRound = 1; nextWordScramble(); show("screen-wscramble"); }
 function nextWordScramble() {
-  locked = false; clearFb("ws-fb"); wsPlaced = 0;
+  locked = false; clearFb("ws-fb"); wsPlaced = 0; wsPlacedTiles = [];
   $("ws-round").textContent = `Round ${wsRound} / 10`;
   const singleWords = WORDS.filter(w => !/\s/.test(w[1]));
   const w = pick(singleWords);
@@ -5260,10 +5623,22 @@ function nextWordScramble() {
   wsLetters = shuffle(wsWord.split(""));
   let wg = 0;
   while (wsLetters.join("") === wsWord && wg++ < 40) wsLetters = shuffle(wsWord.split(""));
-  $("ws-word").innerHTML = `<span class="w-emoji">${w[0]}</span><span class="w-text">${w[1]}</span>`;
-  $("ws-slots").innerHTML = wsWord.split("").map(() => `<div class="wb-slot">_</div>`).join("");
+  /* show the picture + "?", never the word itself */
+  $("ws-word").innerHTML = `<span class="w-emoji">${w[0]}</span><span class="w-text">?</span>`;
+  $("ws-slots").innerHTML = wsWord.split("").map(() => `<div class="wb-slot" onclick="wsUndo()">_</div>`).join("");
   $("ws-tiles").innerHTML = wsLetters.map((l, i) => `<button class="wb-tile" onclick="wsTap(this,'${l}')" style="background:linear-gradient(180deg,#7ee081,#4cc85a 60%,#38ab48);">${l}</button>`).join("");
   speak(`Unscramble the word`);
+}
+/* tap a filled slot to take the last letter back */
+function wsUndo() {
+  if (locked || !wsPlaced) return;
+  sndPop();
+  const tile = wsPlacedTiles.pop();
+  if (tile) tile.classList.remove("used");
+  wsPlaced--;
+  const slots = $("ws-slots").querySelectorAll(".wb-slot");
+  slots[wsPlaced].textContent = "_";
+  slots[wsPlaced].classList.remove("filled");
 }
 function wsTap(btn, letter) {
   if (locked) return;
@@ -5275,6 +5650,7 @@ function wsTap(btn, letter) {
     slots[slotIdx].textContent = letter;
     slots[slotIdx].classList.add("filled");
     btn.classList.add("used");
+    wsPlacedTiles.push(btn);
     wsPlaced++;
     if (wsPlaced === wsWord.length) {
       const built = [...slots].map(s => s.textContent).join("");
@@ -5290,8 +5666,8 @@ function wsTap(btn, letter) {
   }
 }
 function wsReset() {
-  wsPlaced = 0; locked = false;
-  $("ws-slots").innerHTML = wsWord.split("").map(() => `<div class="wb-slot">_</div>`).join("");
+  wsPlaced = 0; wsPlacedTiles = []; locked = false;
+  $("ws-slots").innerHTML = wsWord.split("").map(() => `<div class="wb-slot" onclick="wsUndo()">_</div>`).join("");
   $("ws-tiles").querySelectorAll(".wb-tile").forEach(t => t.classList.remove("used"));
   clearFb("ws-fb");
 }
@@ -5347,18 +5723,29 @@ async function installForAndroid() {
     return;
   }
   if (deferredInstallPrompt) {
-    deferredInstallPrompt.prompt();
+    const promptEvent = deferredInstallPrompt;
     try {
-      const choice = await deferredInstallPrompt.userChoice;
+      // prompt() returns a promise that rejects (NotAllowedError) when called
+      // without a user gesture or if the prompt was already used — fall back
+      // to manual instructions. userChoice never settles if prompt() was
+      // rejected, so race it against a timeout: this function must not hang.
+      await promptEvent.prompt();
+      const choice = await Promise.race([
+        promptEvent.userChoice,
+        new Promise((resolve) => setTimeout(() => resolve({ outcome: "timeout" }), 10000)),
+      ]);
       if (choice && choice.outcome === "accepted") {
         showInstallNote("✅ Installing... Find Little Mind Games on your home screen.");
+      } else if (choice && choice.outcome === "dismissed") {
+        showInstallNote("No worries! You can install anytime from the browser menu (⋮) → \"Install app\".");
       } else {
-        showInstallNote("To install later: open browser menu (⋮) and tap \"Install app\" or \"Add to Home screen\".");
+        showInstallNote("To install: open browser menu (⋮) and tap \"Install app\" or \"Add to Home screen\".");
       }
     } catch (e) {
       showInstallNote("To install: open browser menu (⋮) and tap \"Install app\" or \"Add to Home screen\".");
+    } finally {
+      deferredInstallPrompt = null;
     }
-    deferredInstallPrompt = null;
     return;
   }
   showInstallNote("To download/install on Android:\n1. Open this page in Chrome.\n2. Tap the menu (⋮) at top-right.\n3. Tap \"Install app\" or \"Add to Home screen\".\n4. Confirm to install.");

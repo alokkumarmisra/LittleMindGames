@@ -1,5 +1,10 @@
 {
-  "dependencies": {
-    "codex": "^0.2.3"
+  "name": "little-mind-games",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline-first PWA of 67 educational games for Nursery to Class 3 (vanilla HTML/CSS/JS, no build step).",
+  "scripts": {
+    "serve": "python -m http.server 8000",
+    "test": "node tests/smoke.test.js"
   }
 }

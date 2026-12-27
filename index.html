@@ -1,14 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Google Tag Manager -->
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W3QBHLXG"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
-<!-- End Google Tag Manager -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="description" content="Fun educational games for Nursery, Preschool, Kindergarten and Class 1–3: numbers, letters, Hindi, colors, shapes, tracing and more.">
@@ -19,8 +11,8 @@
 <meta name="theme-color" content="#7ed6ff">
 <title>Little Mind Games 🎈 Nursery to Class 3</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/svg+xml" href="icon-192.svg">
-<link rel="apple-touch-icon" href="icon-192.svg">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -28,13 +20,14 @@
 
 <button id="music-btn" title="Music on/off" aria-label="Toggle background music" onclick="toggleMusicBtn()">🎵</button>
 
-<canvas id="confetti"></canvas>
+<canvas id="confetti" aria-hidden="true"></canvas>
 
-<div class="bg-float" style="top:8%;  left:5%;  animation-delay:0s;">🎈</div>
-<div class="bg-float" style="top:12%; right:6%; animation-delay:1.2s;">☁️</div>
-<div class="bg-float" style="bottom:9%; left:8%; animation-delay:0.6s;">🌈</div>
-<div class="bg-float" style="bottom:13%; right:6%; animation-delay:1.8s;">⭐</div>
+<div class="bg-float" aria-hidden="true" style="top:8%;  left:5%;  animation-delay:0s;">🎈</div>
+<div class="bg-float" aria-hidden="true" style="top:12%; right:6%; animation-delay:1.2s;">☁️</div>
+<div class="bg-float" aria-hidden="true" style="bottom:9%; left:8%; animation-delay:0.6s;">🌈</div>
+<div class="bg-float" aria-hidden="true" style="bottom:13%; right:6%; animation-delay:1.8s;">⭐</div>
 
+<main>
 <!-- ========== HOME / HUB ========== -->
 <div class="screen active scrollable" id="screen-home">
   <div class="big-emoji">🎪</div>
@@ -93,11 +86,11 @@
 <!-- ========== CATEGORY: NUMBER & MATH ========== -->
 <div class="screen scrollable" id="screen-numbers">
   <div class="topbar">
-    <button class="home-btn cat-back-btn" onclick="goHome()">🏠</button>
+    <button class="back-btn" onclick="goBack()" aria-label="Back to home">←</button>
     <span>Number & Math</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="cat-header">
@@ -128,11 +121,11 @@
 <!-- ========== CATEGORY: LETTERS & WORDS ========== -->
 <div class="screen scrollable" id="screen-letters">
   <div class="topbar">
-    <button class="home-btn cat-back-btn" onclick="goHome()">🏠</button>
+    <button class="back-btn" onclick="goBack()" aria-label="Back to home">←</button>
     <span>Letters & Words</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="cat-header">
@@ -160,11 +153,11 @@
 <!-- ========== CATEGORY: COLOR ========== -->
 <div class="screen scrollable" id="screen-color-cat">
   <div class="topbar">
-    <button class="home-btn cat-back-btn" onclick="goHome()">🏠</button>
+    <button class="back-btn" onclick="goBack()" aria-label="Back to home">←</button>
     <span>Color</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="cat-header">
@@ -195,11 +188,11 @@
 <!-- ========== CATEGORY: SHAPES & FUN ========== -->
 <div class="screen scrollable" id="screen-shapes-cat">
   <div class="topbar">
-    <button class="home-btn cat-back-btn" onclick="goHome()">🏠</button>
+    <button class="back-btn" onclick="goBack()" aria-label="Back to home">←</button>
     <span>Shapes & Fun</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="cat-header">
@@ -230,11 +223,11 @@
 <!-- ========== CATEGORY: CLASS 1 TO 3 — BIG KIDS ========== -->
 <div class="screen scrollable" id="screen-bigkids">
   <div class="topbar">
-    <button class="home-btn cat-back-btn" onclick="goHome()">🏠</button>
+    <button class="back-btn" onclick="goBack()" aria-label="Back to home">←</button>
     <span>Big Kids Zone</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="cat-header">
@@ -265,11 +258,14 @@
 <!-- ========== GAME 1: COUNT THE OBJECTS ========== -->
 <div class="screen scrollable" id="screen-count">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="count-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt">How many? Tap the right number! 👇</div>
@@ -281,11 +277,14 @@
 <!-- ========== GAME 2: NUMBERS IN ORDER ========== -->
 <div class="screen scrollable" id="screen-order">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span>Tap 1 → 10 in order!</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="order-prompt">Find number 1 👆</div>
@@ -296,11 +295,14 @@
 <!-- ========== GAME 3: MORE OR LESS ========== -->
 <div class="screen scrollable" id="screen-moreless">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="ml-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt">Which group has MORE? Tap it! 👆</div>
@@ -314,11 +316,14 @@
 <!-- ========== GAME 4: MISSING NUMBER ========== -->
 <div class="screen scrollable" id="screen-missing">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="ms-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt">Oh no! One number is hiding. Which one? 👇</div>
@@ -330,11 +335,14 @@
 <!-- ========== GAME 5: HAPPY ADDING ========== -->
 <div class="screen scrollable" id="screen-add">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="add-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt">Put the groups together. How many now? 👇</div>
@@ -353,11 +361,14 @@
 <!-- ========== GAME 6: TAKE AWAY (subtraction) ========== -->
 <div class="screen scrollable" id="screen-sub">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="sub-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="sub-prompt">Oh no! Some are gone. How many are LEFT? 👇</div>
@@ -369,11 +380,14 @@
 <!-- ========== GAME 7: ALPHABET ABC ========== -->
 <div class="screen scrollable" id="screen-alphabet">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Letters & Words">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="ab-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="ab-prompt">Tap the letter A! 👆</div>
@@ -385,11 +399,14 @@
 <!-- ========== GAME 8: WORD BUG ========== -->
 <div class="screen scrollable" id="screen-words">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Letters & Words">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="wb-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="wb-prompt">Which letter does it start with? 👇</div>
@@ -404,11 +421,14 @@
 <!-- ========== GAME 9: COLOR FUN ========== -->
 <div class="screen scrollable" id="screen-colors">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="cf-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="cf-prompt">What color is this? 👇</div>
@@ -420,11 +440,14 @@
 <!-- ========== GAME 9b: COLOR SPLASH ========== -->
 <div class="screen scrollable" id="screen-colorsplash">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="cs-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="cs-prompt">Paint the picture! Choose the right color! 🎨</div>
@@ -436,11 +459,14 @@
 <!-- ========== GAME 9c: MIXED MATCH ========== -->
 <div class="screen scrollable" id="screen-mixedmatch">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="mm-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="mm-prompt">Match the colors! Which two match? 👇</div>
@@ -452,11 +478,14 @@
 <!-- ========== GAME 9d: SHADOW COLORS ========== -->
 <div class="screen scrollable" id="screen-shadow">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="shd-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="shd-prompt">Which shadow matches? 👀</div>
@@ -468,11 +497,14 @@
 <!-- ========== GAME 9e: RAINBOW ORDER ========== -->
 <div class="screen scrollable" id="screen-rainbow">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="rm-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="rm-prompt">Put the colors in rainbow order! 👇</div>
@@ -484,11 +516,14 @@
 <!-- ========== GAME 9f: COLOR SORT ========== -->
 <div class="screen scrollable" id="screen-csort">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="sc-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="sc-prompt">Sort the items into their color bins! 👇</div>
@@ -499,11 +534,14 @@
 <!-- ========== GAME 9g: COLOR MAZE ========== -->
 <div class="screen scrollable" id="screen-cmaze">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="cm-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="cm-prompt">Follow the red path! Tap only red! 🔴</div>
@@ -514,11 +552,14 @@
 <!-- ========== GAME 9h: COLOR BINGO ========== -->
 <div class="screen scrollable" id="screen-cbingo">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="cb-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="cb-prompt">Find the color on your Bingo card! 👇</div>
@@ -529,11 +570,14 @@
 <!-- ========== GAME 9i: COLOR WHEEL ========== -->
 <div class="screen scrollable" id="screen-cwheel">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="cw-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="cw-prompt">Mix colors! What do you get? 🎨</div>
@@ -545,11 +589,14 @@
 <!-- ========== GAME 9j: COLOR PATTERN ========== -->
 <div class="screen scrollable" id="screen-cpattern">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="cp-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="cp-prompt">What color comes next in the pattern? 👇</div>
@@ -561,11 +608,14 @@
 <!-- ========== GAME 11: COLOR GUESS ========== -->
 <div class="screen scrollable" id="screen-cguess">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="cg-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="cg-prompt">What color is hiding? Guess! 🤔</div>
@@ -577,11 +627,14 @@
 <!-- ========== GAME 12: COLOR MIX ========== -->
 <div class="screen scrollable" id="screen-cmix">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="cmx-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="cmx-prompt">What color do you get when you mix these? 🎨</div>
@@ -593,11 +646,14 @@
 <!-- ========== GAME 13: COLOR MEMORY ========== -->
 <div class="screen scrollable" id="screen-cmemory">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="cmem-label">Find the pairs!</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt">Tap two cards. Find the matching color pairs! 🧠</div>
@@ -608,11 +664,14 @@
 <!-- ========== GAME 14: COLOR SPEED ========== -->
 <div class="screen scrollable" id="screen-cspeed">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="csd-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="csd-prompt">Tap the color that's named! Go fast! ⚡</div>
@@ -624,11 +683,14 @@
 <!-- ========== GAME 10: SHAPE SAFARI ========== -->
 <div class="screen scrollable" id="screen-shapes">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="sh-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="sh-prompt">Which shape is this? 👇</div>
@@ -640,11 +702,14 @@
 <!-- ========== GAME 11: PATTERN PARTY ========== -->
 <div class="screen scrollable" id="screen-patterns">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="pp-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt">What comes next in the pattern? 👇</div>
@@ -656,11 +721,14 @@
 <!-- ========== GAME 12: ODD ONE OUT ========== -->
 <div class="screen scrollable" id="screen-odd">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="oo-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt">One of these is different! Tap it! 👆</div>
@@ -671,11 +739,14 @@
 <!-- ========== GAME 13: MEMORY MATCH ========== -->
 <div class="screen scrollable" id="screen-memory">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="mem-label">Find the pairs!</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt">Tap two cards. Find the matching pairs! 🐾</div>
@@ -686,11 +757,14 @@
 <!-- ========== GAME 14: COUNT TO 100 (hundred board) ========== -->
 <div class="screen scrollable" id="screen-hundred">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="hd-round">Find 1 of 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="hd-prompt">Tap number 7 on the board! 👆</div>
@@ -701,11 +775,14 @@
 <!-- ========== GAME 15: LOGIC TRAINS (number sequences) ========== -->
 <div class="screen scrollable" id="screen-logic">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="lg-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="lg-prompt">What comes next? 👇</div>
@@ -717,11 +794,14 @@
 <!-- ========== GAME 16a: SHAPE BUILDER ========== -->
 <div class="screen scrollable" id="screen-shapebuild">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="sb-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="sb-prompt">Build the shape! Choose the right pieces! 🔧</div>
@@ -733,11 +813,14 @@
 <!-- ========== GAME 16b: SYMMETRY MATCH ========== -->
 <div class="screen scrollable" id="screen-symmetry">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="sym-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="sym-prompt">Which half completes the shape? 🪞</div>
@@ -749,11 +832,14 @@
 <!-- ========== GAME 16c: SHAPE MEMORY ========== -->
 <div class="screen scrollable" id="screen-shapemem">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="shm-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="shm-prompt">Match the shape pairs! Find matching shapes! 🔷</div>
@@ -764,11 +850,14 @@
 <!-- ========== GAME 16d: BUILD PATTERN ========== -->
 <div class="screen scrollable" id="screen-buildpat">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="bld-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="bld-prompt">Continue the shape pattern! What's next? 🔺</div>
@@ -780,11 +869,14 @@
 <!-- ========== GAME 16e: SHAPE SORT ========== -->
 <div class="screen scrollable" id="screen-shapesort">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="ss-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="ss-prompt">Sort shapes into groups! 📦</div>
@@ -796,14 +888,17 @@
 <!-- ========== GAME 11: SHAPE TRACING ========== -->
 <div class="screen scrollable" id="screen-shtracing">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="st-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
-  <div class="prompt" id="st-prompt">Tap the shape outline! Trace it with your tap! ✏️</div>
+  <div class="prompt" id="st-prompt">Find the matching shape! ✏️</div>
   <div class="shape-stage" id="st-stage"></div>
   <div class="options" id="st-options"></div>
   <div class="feedback" id="st-fb"></div>
@@ -812,11 +907,14 @@
 <!-- ========== GAME 12: SHAPE COUNT ========== -->
 <div class="screen scrollable" id="screen-shcount">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="sch-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="sch-prompt">How many shapes? Count and tap the number! 🔢</div>
@@ -828,26 +926,32 @@
 <!-- ========== GAME 13: SHAPE MAZE ========== -->
 <div class="screen scrollable" id="screen-shmaze">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="smz-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
-  <div class="prompt" id="smz-prompt">Follow the path! Tap only circles! 🔀</div>
-  <div class="maze-grid" id="smz-grid"></div>
+  <div class="prompt" id="smz-prompt">Start at the glowing tile, then follow the path in order! 🔀</div>
+  <div class="shape-maze-grid" id="smz-grid"></div>
   <div class="feedback" id="smz-fb"></div>
 </div>
 
 <!-- ========== GAME 14: HALF SHAPE (symmetry) ========== -->
 <div class="screen scrollable" id="screen-halveshape">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="hs-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="hs-prompt">Which half completes the picture? 🪞</div>
@@ -859,11 +963,14 @@
 <!-- ========== GAME 16: LETTER TRACING ========== -->
 <div class="screen scrollable" id="screen-tracing">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Letters & Words">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="tr-label">Trace the letters!</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="tr-prompt">Trace over the dotted letter with your finger! ☝️</div>
@@ -882,11 +989,14 @@
 <!-- ========== GAME 16b: हिंदी अक्षर TRACING ========== -->
 <div class="screen scrollable" id="screen-hindi-trace">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Letters & Words">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="ht-label">हिंदी में लिखो!</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="ht-prompt">अक्षर पर उंगली से लिखो! ☝️</div>
@@ -905,11 +1015,14 @@
 <!-- ========== GAME 17: HINDI AKSHAR ========== -->
 <div class="screen scrollable" id="screen-hindi">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Letters & Words">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="hi-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="hi-prompt">Tap the letter अ! 👆</div>
@@ -921,11 +1034,14 @@
 <!-- ========== GAME 17b: RHYME TIME (which word rhymes?) ========== -->
 <div class="screen scrollable" id="screen-rhymes">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Letters & Words">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="rt-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="rt-prompt">Which word sounds the same at the end? 👇</div>
@@ -940,11 +1056,14 @@
 <!-- ========== GAME 17c: MISSING LETTER (finish the word!) ========== -->
 <div class="screen scrollable" id="screen-fillin">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Letters & Words">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="fl-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="fl-prompt">One letter is hiding. Which one? 👇</div>
@@ -960,11 +1079,14 @@
 <!-- ========== GAME 17d: ABC TRAIN (tap A → Z in order) ========== -->
 <div class="screen scrollable" id="screen-abcorder">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Letters & Words">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span>Tap A → Z in order!</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="ao-prompt">Find letter A 👆</div>
@@ -975,11 +1097,14 @@
 <!-- ========== GAME 17e: VOWEL POP (pop the hidden vowels) ========== -->
 <div class="screen scrollable" id="screen-vowels">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Letters & Words">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="vp-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="vp-prompt">Pop all the vowels hiding in the garden! 🎈</div>
@@ -990,11 +1115,14 @@
 <!-- ========== GAME 17f: LETTER HUNT (find all the hidden copies) ========== -->
 <div class="screen scrollable" id="screen-hunt">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Letters & Words">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="lh-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="lh-prompt">Find all the hidden B's! Tap them! 👆</div>
@@ -1005,11 +1133,14 @@
 <!-- ========== GAME 17g: BIG & SMALL (match upper & lowercase) ========== -->
 <div class="screen scrollable" id="screen-case">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Letters & Words">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="case-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="case-prompt">Find the small letter that matches! 👇</div>
@@ -1021,11 +1152,14 @@
 <!-- ========== GAME 18: TEEN NUMBERS (11–20 ten-frame) ========== -->
 <div class="screen scrollable" id="screen-teen">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="tn-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="tn-prompt">One full box means 10! How many in all? 👇</div>
@@ -1041,11 +1175,14 @@
 <!-- ========== GAME 19: DAYS & MONTHS ========== -->
 <div class="screen scrollable" id="screen-daysmonths">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="dm-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="dm-prompt">Which one is missing? 👇</div>
@@ -1057,11 +1194,14 @@
 <!-- ========== GAME 20: MATH SPRINT (Class 1–3) ========== -->
 <div class="screen scrollable" id="screen-sprint">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="sprt-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="sprt-prompt">Solve it fast! Tap the right answer! 👇</div>
@@ -1073,11 +1213,14 @@
 <!-- ========== GAME 21: TABLE TIME (Class 1–3 multiplication) ========== -->
 <div class="screen scrollable" id="screen-tables">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="tbl-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="tbl-prompt">Count the groups! What is 3 × 4? 👇</div>
@@ -1089,11 +1232,14 @@
 <!-- ========== GAME 22: BIG OR SMALL (Class 1–3 comparing numbers) ========== -->
 <div class="screen scrollable" id="screen-compare">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="cmp-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="cmp-prompt">Which number is BIGGER? Tap it! 👆</div>
@@ -1108,11 +1254,14 @@
 <!-- ========== GAME 23: CLOCK SMART (Class 1–3 reading time) ========== -->
 <div class="screen scrollable" id="screen-clock">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="clk-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="clk-prompt">What time does the clock show? 👇</div>
@@ -1128,11 +1277,14 @@
 <!-- ========== GAME 24: MONEY MONEY (Class 1–3 counting coins) ========== -->
 <div class="screen scrollable" id="screen-money">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="mny-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="mny-prompt">How much money is this? Count the coins! 👇</div>
@@ -1145,11 +1297,14 @@
 <!-- ========== GAME 25: WORD BUILDER (Class 1–3 spelling) ========== -->
 <div class="screen scrollable" id="screen-spell">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="spl-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="spl-prompt">Build the word! Tap the letters in order. 👇</div>
@@ -1168,11 +1323,14 @@
 <!-- ========== GAME 26: NUMBER NEIGHBORS (before / after / between) ========== -->
 <div class="screen scrollable" id="screen-neighbors">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="nb-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="nb-prompt">Which number comes next? 👇</div>
@@ -1184,11 +1342,14 @@
 <!-- ========== GAME 27: EVEN OR ODD ========== -->
 <div class="screen scrollable" id="screen-evenodd">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="eo-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="eo-prompt">Is this number EVEN or ODD? 👇</div>
@@ -1203,11 +1364,14 @@
 <!-- ========== GAME 28: SKIP COUNTING ========== -->
 <div class="screen scrollable" id="screen-skip">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="sk-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="sk-prompt">Jump along the numbers! What comes next? 👇</div>
@@ -1219,11 +1383,14 @@
 <!-- ========== GAME 29: NUMBER BONDS (part + part = whole) ========== -->
 <div class="screen scrollable" id="screen-bonds">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="bd-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="bd-prompt">Two parts make the whole. Which part is missing? 👇</div>
@@ -1242,11 +1409,14 @@
 <!-- ========== GAME 30: PLACE VALUE (tens & ones) ========== -->
 <div class="screen scrollable" id="screen-place">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="pv-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="pv-prompt">Count the tens and ones. Which number is it? 👇</div>
@@ -1258,11 +1428,14 @@
 <!-- ========== GAME 31: FRACTION FUN (Big Kids) ========== -->
 <div class="screen scrollable" id="screen-fraction">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="fr-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="fr-prompt">Which part is shaded? Tap the fraction! 🍰</div>
@@ -1274,11 +1447,14 @@
 <!-- ========== GAME 32: SHAPE PUZZLES (Big Kids) ========== -->
 <div class="screen scrollable" id="screen-shapepuz">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="sp-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="sp-prompt">Which shape fits the gap? 🔷</div>
@@ -1290,11 +1466,14 @@
 <!-- ========== GAME 33: LOGIC GRID (Big Kids) ========== -->
 <div class="screen scrollable" id="screen-logicgrid">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="lg2-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="lg2-prompt">Follow the clues! Find the right one! 🔍</div>
@@ -1306,11 +1485,14 @@
 <!-- ========== GAME 34: NUMBER GRID (Big Kids) ========== -->
 <div class="screen scrollable" id="screen-numgrid">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="ng-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="ng-prompt">Find the numbers! Tap them in order! 🔢</div>
@@ -1322,11 +1504,14 @@
 <!-- ========== GAME 5: DIVISION DASH ========== -->
 <div class="screen scrollable" id="screen-division">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="dv-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="dv-prompt">Solve the division! Tap the answer! ➗</div>
@@ -1338,11 +1523,14 @@
 <!-- ========== GAME 6: MEASUREMENT MAGIC ========== -->
 <div class="screen scrollable" id="screen-measure">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="mmg-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="mmg-prompt">Which one is longer? Measure and compare! 📏</div>
@@ -1353,11 +1541,14 @@
 <!-- ========== GAME 7: PATTERN FINDER ========== -->
 <div class="screen scrollable" id="screen-patfinder">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="pf-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="pf-prompt">What comes next? Find the pattern! 🔍</div>
@@ -1369,11 +1560,14 @@
 <!-- ========== GAME 8: WORD SCRAMBLE ========== -->
 <div class="screen scrollable" id="screen-wscramble">
   <div class="topbar">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <span class="topbar-left">
+      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
+      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+    </span>
     <span id="ws-round">Round 1 / 10</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
   <div class="prompt" id="ws-prompt">Unscramble the word! Tap letters in order! 🔤</div>
@@ -1392,11 +1586,11 @@
 <!-- ========== CERTIFICATE ========== -->
 <div class="screen scrollable" id="screen-cert">
   <div class="topbar no-print">
-    <button class="home-btn" onclick="goHome()">🏠</button>
+    <button class="back-btn" onclick="goBack()" aria-label="Back to home">←</button>
     <span>My Certificate</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
     </span>
   </div>
 
@@ -1439,9 +1633,15 @@
   <p class="subtitle" id="win-sub">You are a superstar! 🌟</p>
   <div>
     <button class="btn btn-green" onclick="replay()">🔁 Play Again</button>
+    <button class="btn btn-orange" onclick="goBack()">↩ More Games</button>
     <button class="btn btn-blue"  onclick="goHome()">🏠 Home</button>
   </div>
+  <!-- mini celebration game: pop the floating stars -->
+  <p class="subtitle" id="star-pop-score">⭐ Pop the stars! ⭐</p>
+  <div id="star-pop-area" aria-label="Pop the floating stars"></div>
 </div>
+
+</main>
 
 <script src="base.js"></script>
 </body>

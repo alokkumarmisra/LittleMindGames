@@ -1,14 +1,18 @@
 /* Little Mind Games — offline service worker.
-   Only same-origin static assets are cached; external analytics requests are
-   ignored so they can never break offline loading. */
-const CACHE_NAME = "littlemindgames-v2";
+   Only same-origin static assets are cached; external requests are ignored
+   so they can never break offline loading. Bump CACHE_NAME on any
+   asset change so stale caches are purged on activate. */
+const CACHE_NAME = "littlemindgames-v5";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./base.js",
-  "./kids-game-hub.html",
   "./manifest.json",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./icon-maskable-192.png",
+  "./icon-maskable-512.png",
   "./icon-192.svg",
   "./icon-512.svg",
 ];
@@ -35,45 +39,38 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
-  const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
 
-  // Navigation requests: prefer the network when online, fall back to cache.
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return; // external: let the network handle it
+
+  // Navigation: network-first so a fresh deploy shows immediately,
+  // falling back to the cached app shell when offline.
   if (req.mode === "navigate") {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          return res;
+        })
+        .catch(() => caches.match("./index.html", { ignoreSearch: true }))
+    );
+    return;
+  }
+
+  // Static assets: stale-while-revalidate.
+  event.respondWith(
+    caches.match(req, { ignoreSearch: true }).then((cached) => {
+      const network = fetch(req)
+        .then((res) => {
+          if (res && res.status === 200) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
           }
           return res;
         })
-        .catch(async () => {
-          const cached = await caches.match(req, { ignoreSearch: true });
-          if (cached) return cached;
-          const index = await caches.match("./index.html");
-          if (index) return index;
-          return new Response("Offline — please reopen Little Mind Games once you are connected.", {
-            status: 503,
-            headers: { "Content-Type": "text/plain; charset=utf-8" }
-          });
-        })
-    );
-    return;
-  }
-
-  // Static same-origin assets: cache first, then network (and cache the hit).
-  event.respondWith(
-    caches.match(req).then((hit) => {
-      if (hit) return hit;
-      return fetch(req).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-        }
-        return res;
-      }).catch(() => new Response("", { status: 504, statusText: "Offline" }));
+        .catch(() => cached);
+      return cached || network;
     })
   );
 });

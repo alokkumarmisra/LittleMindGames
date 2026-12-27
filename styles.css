@@ -73,6 +73,13 @@
     -webkit-overflow-scrolling: touch;
   }
 
+  /* JS-rendered stage containers (children carry their own layout/inline styles) */
+  .shape-build-stage, .symmetry-stage, .shape-mem-grid, .build-pat-row,
+  .shape-sort-area, .puzzle-stage, .fraction-stage, .logic-grid, .num-grid {
+    width: 100%;
+    text-align: center;
+  }
+
   h1 {
     font-size: clamp(28px, 7vw, 56px);
     color: #ff5d8f;
@@ -96,19 +103,9 @@
     max-width: 900px;
     margin-bottom: clamp(6px, 2vw, 14px);
   }
-  .cat-back-btn {
-    background: rgba(255,255,255,0.8);
-    border: none;
-    border-radius: 50%;
-    width: clamp(44px, 10vw, 56px);
-    height: clamp(44px, 10vw, 56px);
-    font-size: clamp(22px, 5vw, 30px);
-    cursor: pointer;
-    box-shadow: 0 5px 12px rgba(0,0,0,0.15);
-    flex-shrink: 0;
-    transition: transform 0.1s;
-  }
-  .cat-back-btn:active { transform: scale(0.9); }
+  /* Back (one level up) and Home (root) sit together on the left of game
+     topbars; category/certificate topbars show only Back. */
+  .topbar-left { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
   .cat-title {
     font-size: clamp(22px, 5.5vw, 40px);
     font-weight: bold;
@@ -119,43 +116,6 @@
     font-size: clamp(14px, 3vw, 20px);
     color: #8a8a8a;
     margin-top: 2px;
-  }
-
-  /* ---------- CATEGORY NAV SCREENS ---------- */
-  .cat-nav-header {
-    display: flex;
-    align-items: center;
-    gap: clamp(10px, 3vw, 20px);
-    width: 100%;
-    max-width: 900px;
-    margin-bottom: clamp(6px, 2vw, 14px);
-  }
-  .cat-home-btn {
-    background: rgba(255,255,255,0.8);
-    border: none;
-    border-radius: 50%;
-    width: clamp(44px, 10vw, 56px);
-    height: clamp(44px, 10vw, 56px);
-    font-size: clamp(22px, 5vw, 30px);
-    cursor: pointer;
-    box-shadow: 0 5px 12px rgba(0,0,0,0.15);
-    flex-shrink: 0;
-    transition: transform 0.1s;
-  }
-  .cat-home-btn:active { transform: scale(0.9); }
-  .cat-nav-title {
-    font-size: clamp(22px, 5.5vw, 40px);
-    font-weight: bold;
-    color: #4a6fa5;
-    text-shadow: 1px 1px 0 #fff;
-  }
-  .cat-nav-subtitle {
-    font-size: clamp(13px, 2.8vw, 18px);
-    color: #6a8ab5;
-    margin-bottom: clamp(10px, 2.5vw, 18px);
-    font-weight: bold;
-    text-align: center;
-    width: 100%;
   }
 
   .cat-subtitle {
@@ -303,11 +263,9 @@
     transform: translateY(6px);
     box-shadow: 0 2px 0 rgba(0,0,0,0.18), 0 5px 12px rgba(0,0,0,0.18), inset 0 2px 5px rgba(255,255,255,0.4);
   }
-  .btn-pink   { background: linear-gradient(180deg, #ff7ba9, #ff5d8f); }
   .btn-orange { background: linear-gradient(180deg, #ffb45d, #ff9532); }
   .btn-green  { background: linear-gradient(180deg, #7ee081, #4cc85a); }
   .btn-blue   { background: linear-gradient(180deg, #6ec6ff, #3aa0e8); }
-  .btn-purple { background: linear-gradient(180deg, #b98bff, #9457e8); }
 
   .hub-section {
     width: 100%;
@@ -580,7 +538,7 @@
   }
   .topbar .stars { color: #ff9500; white-space: nowrap; }
 
-  .home-btn, .sound-btn {
+  .home-btn, .back-btn, .sound-btn {
     background: rgba(255,255,255,0.75);
     border: none;
     border-radius: 50%;
@@ -591,7 +549,7 @@
     box-shadow: 0 4px 10px rgba(0,0,0,0.15);
     flex-shrink: 0;
   }
-  .home-btn:active, .sound-btn:active { transform: scale(0.92); }
+  .home-btn:active, .back-btn:active, .sound-btn:active { transform: scale(0.92); }
   .topbar-right { display: flex; align-items: center; gap: 8px; }
 
   .prompt {
@@ -1049,9 +1007,14 @@
     width: clamp(60px, 14vw, 90px);
     height: clamp(60px, 14vw, 90px);
     border-radius: 50%;
-    filter: brightness(0) opacity(0.25);
+    /* darkened "shadow" of the colour — still distinguishable by hue */
+    filter: brightness(0.35) saturate(1.3) opacity(0.9);
     border: 3px dashed #999;
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(30px, 8vw, 48px);
   }
   .shadow-opt.correct-shadow {
     filter: none;
@@ -1159,6 +1122,35 @@
   }
   .sort-bin:hover { transform: scale(1.05); }
   .sort-bin.pop { animation: pop-in 0.35s ease; }
+  .sort-bin .sorted-mini { font-size: clamp(16px, 4vw, 26px); }
+
+  /* win-screen mini game: floating stars to pop */
+  #star-pop-area {
+    position: relative;
+    width: min(92vw, 520px);
+    height: 190px;
+    margin: 12px auto 0;
+    border: 3px dashed rgba(255, 255, 255, 0.7);
+    border-radius: 18px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .pop-star {
+    position: absolute;
+    bottom: 8px;
+    font-size: 38px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    animation: pop-star-rise linear forwards;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));
+  }
+  @keyframes pop-star-rise {
+    from { transform: translateY(0) scale(0.7); opacity: 0.6; }
+    20% { opacity: 1; transform: translateY(-30px) scale(1.05); }
+    to { transform: translateY(-150px) scale(0.9); opacity: 0.9; }
+  }
 
   /* === Color Maze === */
   .maze-grid {
@@ -1337,6 +1329,14 @@
   }
   .shape-btn:active { transform: translateY(6px); box-shadow: 0 2px 0 rgba(0,0,0,0.18); }
   .shape-btn .shape { width: 100%; height: 100%; animation: none; filter: none; }
+  /* half-shape wrapper (Symmetry Match / Half Shape): fills its stage slot
+     or option button, and the inner full shape fills the wrapper so the
+     half-clip shows the shape's true geometry */
+  .shape-half { width: 100%; height: 100%; }
+  .shape-half .shape { width: 100%; height: 100%; animation: none; filter: none; }
+  /* Shape Memory cards: fill their 1fr grid track instead of the fixed
+     .opt width, so cards never overflow into neighbouring tracks */
+  .shm-card { width: 100%; height: auto; aspect-ratio: 1 / 1; min-width: 0; }
 
   .pattern-row {
     display: flex;
@@ -2405,31 +2405,6 @@
     text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
   }
 
-  /* ---------- NEW: Shape Tracing ---------- */
-  .tracing-options {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: clamp(8px, 2.4vw, 18px);
-    margin: clamp(8px, 2vw, 16px) auto;
-    max-width: 600px;
-  }
-  .tracing-opt {
-    width: clamp(60px, 15vw, 100px);
-    height: clamp(60px, 15vw, 100px);
-    border-radius: 20px;
-    border: 3px solid rgba(255,255,255,0.7);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: 0 5px 0 rgba(0,0,0,0.15);
-    transition: transform 0.15s;
-  }
-  .tracing-opt:hover { transform: scale(1.1); }
-  .tracing-opt:active { transform: scale(0.95); }
-  .tracing-opt .shape { width: 100%; height: 100%; filter: none; animation: none; }
-
   /* ---------- NEW: Shape Maze ---------- */
   .shape-maze-grid {
     display: grid;
@@ -2621,7 +2596,7 @@
     .options { gap: 8px; }
     .opt { width: clamp(64px, 18vw, 80px); height: clamp(64px, 18vw, 80px); font-size: clamp(24px, 7vw, 34px); }
     .topbar { gap: 6px; }
-    .sound-btn, .home-btn { min-width: 40px; min-height: 40px; }
+    .sound-btn, .home-btn, .back-btn { min-width: 40px; min-height: 40px; }
   }
 
   /* Respect the OS "reduce motion" setting: keep games fully playable,

@@ -8,11 +8,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Little Mind Games">
-<meta name="theme-color" content="#7ed6ff">
-<title>Little Mind Games 🎈 Nursery to Class 3</title>
+<meta name="theme-color" content="#F2F8FF">
+<title>Little Mind Games — Little Minds, Big Discoveries!</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<!-- Rounded display fonts (progressive enhancement only: every screen uses a
+     local rounded/system fallback stack, so the app stays fully playable offline) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -28,321 +33,450 @@
 <div class="bg-float" aria-hidden="true" style="bottom:13%; right:6%; animation-delay:1.8s;">⭐</div>
 
 <main>
-<!-- ========== HOME / HUB ========== -->
-<div class="screen active scrollable" id="screen-home">
-  <div class="big-emoji">🎪</div>
-  <h1>Little Mind Games</h1>
-  <p class="subtitle">Pick a category and have fun! 🎉</p>
+<!-- ========== WELCOME / HOME SCREEN 1 ========== -->
+<div class="screen welcome-screen active" id="screen-welcome">
+  <div class="welcome-inner">
+    <div class="welcome-hero" aria-hidden="true">
+      <svg class="welcome-scene" viewBox="0 0 360 180" role="img" aria-label="A happy castle under a rainbow">
+        <defs>
+          <linearGradient id="wSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8FD6FF"/><stop offset="1" stop-color="#D8F3FF"/>
+          </linearGradient>
+          <linearGradient id="wHill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#9BE36B"/><stop offset="1" stop-color="#5FC24D"/>
+          </linearGradient>
+        </defs>
+        <circle cx="312" cy="30" r="19" fill="#FFD75E" opacity="0.95"/>
+        <g fill="#fff" opacity="0.92">
+          <ellipse cx="52" cy="38" rx="26" ry="11"/><ellipse cx="72" cy="33" rx="17" ry="9"/>
+          <ellipse cx="300" cy="78" rx="22" ry="9"/><ellipse cx="316" cy="73" rx="14" ry="7"/>
+        </g>
+        <g fill="none" stroke-linecap="round">
+          <path d="M84 142 A96 96 0 0 1 276 142" stroke="#FF6B8B" stroke-width="9"/>
+          <path d="M95 142 A85 85 0 0 1 265 142" stroke="#FFA53D" stroke-width="9"/>
+          <path d="M106 142 A74 74 0 0 1 254 142" stroke="#FFD84D" stroke-width="9"/>
+          <path d="M117 142 A63 63 0 0 1 243 142" stroke="#63D66E" stroke-width="9"/>
+          <path d="M128 142 A52 52 0 0 1 232 142" stroke="#4FB0F5" stroke-width="9"/>
+          <path d="M139 142 A41 41 0 0 1 221 142" stroke="#A77BF3" stroke-width="9"/>
+        </g>
+        <g>
+          <rect x="132" y="108" width="20" height="42" rx="4" fill="#F6E7D8"/>
+          <path d="M130 110 L142 90 L154 110 Z" fill="#F0569B"/>
+          <rect x="208" y="108" width="20" height="42" rx="4" fill="#F6E7D8"/>
+          <path d="M206 110 L218 90 L230 110 Z" fill="#F0569B"/>
+          <rect x="154" y="96" width="52" height="54" rx="5" fill="#FFF1E2"/>
+          <path d="M150 98 L180 68 L210 98 Z" fill="#F0569B"/>
+          <path d="M180 50v18" stroke="#B98BFF" stroke-width="3" stroke-linecap="round"/>
+          <path d="M180 50l16 5-16 6z" fill="#FFD23F"/>
+          <path d="M142 90v-12" stroke="#B98BFF" stroke-width="2" stroke-linecap="round"/>
+          <path d="M142 78l10 3-10 4z" fill="#FFD23F"/>
+          <path d="M218 90v-12" stroke="#B98BFF" stroke-width="2" stroke-linecap="round"/>
+          <path d="M218 78l10 3-10 4z" fill="#FFD23F"/>
+          <path d="M170 150v-22a10 10 0 0 1 20 0v22z" fill="#9C6BE0"/>
+          <circle cx="180" cy="114" r="5" fill="#FFD23F"/>
+          <circle cx="142" cy="124" r="4" fill="#FFD23F"/><circle cx="218" cy="124" r="4" fill="#FFD23F"/>
+        </g>
+        <path d="M0 178 Q 60 140 130 158 T 360 150 V180 H0 Z" fill="url(#wHill)"/>
+        <path d="M0 180 Q 110 162 200 174 T 360 168 V180 Z" fill="#7FD55C" opacity="0.85"/>
+      </svg>
+      <span class="hero-cloud">☁️</span>
+      <span class="hero-star" aria-hidden="true">⭐</span>
+      <span class="hero-kid hero-kid-girl" aria-hidden="true">👧</span>
+      <span class="hero-kid hero-kid-boy" aria-hidden="true">👦</span>
+      <span class="hero-bunny" aria-hidden="true">🐰</span>
+    </div>
 
-  <!-- ========== CATEGORY CARDS ========== -->
-  <div class="hub-section">
-    <div class="hub-grid">
-      <button class="cat-card cat-numbers" onclick="showCategory('numbers')">
-        <span class="cat-emoji">🔢</span>
-        <span class="cat-name">Number & Math</span>
+    <div class="brand-logo welcome-logo" role="heading" aria-level="1">
+      <span class="bl-1">Little</span> <span class="bl-2">Mind</span> <span class="bl-3">Games</span>
+    </div>
+    <h2 class="welcome-title">Welcome, Little Learner!</h2>
+    <p class="welcome-tagline">Learn <span class="dot">•</span> Play <span class="dot">•</span> Discover</p>
+    <div class="welcome-levels"><span aria-hidden="true">🌈</span> Nursery • Preschool • Class 1–3 <span aria-hidden="true">🌈</span></div>
+
+    <div class="welcome-games-pill">
+      <span class="games-num">67</span> Fun Games
+    </div>
+
+    <div class="welcome-stars-card">
+      <span class="welcome-star-ic" aria-hidden="true">⭐</span>
+      <div class="welcome-stars-info">
+        <span class="welcome-stars-label">Total Stars: <b id="welcome-stars">0</b></span>
+        <div class="welcome-stars-track" role="progressbar" aria-label="Star progress"><div class="welcome-stars-fill" id="welcome-star-fill"></div></div>
+      </div>
+    </div>
+
+    <button type="button" class="cta-start" onclick="startAdventure()">LET&apos;S START <span class="cta-arrow" aria-hidden="true">→</span></button>
+  </div>
+</div>
+
+<!-- ========== CATEGORY SELECTION / HOME SCREEN 2 ========== -->
+<div class="screen scrollable" id="screen-home">
+  <div class="hub-inner">
+    <div class="hub-topbar">
+      <button type="button" class="back-chip" onclick="goBack()" aria-label="Back to welcome"><span aria-hidden="true">←</span> Back</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="more-chip" onclick="openMore()" aria-label="More and settings"><span aria-hidden="true">⚙️</span> More</button>
+    </div>
+
+    <header class="hero-header">
+      <div class="hub-brand">
+        <span class="hub-kid" aria-hidden="true">👧</span>
+        <div class="hub-brand-text">
+          <div class="brand-logo hub-logo"><span class="bl-1">Little</span> <span class="bl-2">Mind</span> <span class="bl-3">Games</span></div>
+          <span class="hub-levels">Nursery • Preschool • Class 1–3</span>
+        </div>
+        <span class="hub-kid" aria-hidden="true">👦</span>
+      </div>
+      <h1 class="hub-heading"><span class="ray" aria-hidden="true">✨</span> Choose Your Learning Category <span class="ray" aria-hidden="true">✨</span></h1>
+    </header>
+
+    <div class="hub-grid cat-grid">
+      <button type="button" class="cat-card cat-numbers" onclick="showCategory('numbers')" aria-label="Number and Math, 14 games">
+        <span class="cat-art cat-art-numbers" aria-hidden="true"><i class="nt nt1">1</i><i class="nt nt2">2</i><i class="nt nt3">3</i><i class="nt nt-plus">+</i><i class="nt nt-minus">−</i></span>
+        <span class="cat-name">Number &amp; Math</span>
         <span class="cat-count-label">14 Games</span>
       </button>
-      <button class="cat-card cat-letters" onclick="showCategory('letters')">
-        <span class="cat-emoji">🔤</span>
-        <span class="cat-name">Letters & Words</span>
+      <button type="button" class="cat-card cat-letters" onclick="showCategory('letters')" aria-label="Letters and Words, 11 games">
+        <span class="cat-art cat-art-letters" aria-hidden="true"><i class="abc abc1">A</i><i class="abc abc2">B</i><i class="abc abc3">C</i><span class="abc-book"></span></span>
+        <span class="cat-name">Letters &amp; Words</span>
         <span class="cat-count-label">11 Games</span>
       </button>
-      <button class="cat-card cat-color" onclick="showCategory('color')">
-        <span class="cat-emoji">🎨</span>
+      <button type="button" class="cat-card cat-color" onclick="showCategory('color')" aria-label="Color, 14 games">
+        <span class="cat-art cat-art-color" aria-hidden="true"><span class="palette">🎨</span><i class="pdot pd1"></i><i class="pdot pd2"></i><i class="pdot pd3"></i></span>
         <span class="cat-name">Color</span>
         <span class="cat-count-label">14 Games</span>
       </button>
-      <button class="cat-card cat-shapes" onclick="showCategory('shapes')">
-        <span class="cat-emoji">🔷</span>
-        <span class="cat-name">Shapes & Fun</span>
+      <button type="button" class="cat-card cat-shapes" onclick="showCategory('shapes')" aria-label="Shapes and Fun, 14 games">
+        <span class="cat-art cat-art-shapes" aria-hidden="true"><i class="shp shp-circle"></i><i class="shp shp-triangle"></i><i class="shp shp-square"></i><i class="shp shp-star">★</i></span>
+        <span class="cat-name">Shapes &amp; Fun</span>
         <span class="cat-count-label">14 Games</span>
       </button>
-      <button class="cat-card cat-bigkids" onclick="showCategory('bigkids')">
-        <span class="cat-emoji">🚀</span>
-        <span class="cat-name">Class 1 to 3 — Big Kids</span>
+      <button type="button" class="cat-card cat-bigkids" onclick="showCategory('bigkids')" aria-label="Class 1 to 3, Big Kids, 14 games">
+        <span class="cat-art cat-art-books" aria-hidden="true"><span class="books">📚</span><span class="apple">🍎</span></span>
+        <span class="cat-name">Class 1–3 Big Kids</span>
         <span class="cat-count-label">14 Games</span>
       </button>
+      <div class="cat-decor" aria-hidden="true">
+        <svg viewBox="0 0 160 160" focusable="false">
+          <ellipse cx="86" cy="140" rx="78" ry="20" fill="#8FDD69"/>
+          <rect x="52" y="76" width="24" height="58" rx="5" fill="#FFF1E2"/>
+          <path d="M50 78 L64 52 L78 78 Z" fill="#F0569B"/>
+          <rect x="98" y="76" width="24" height="58" rx="5" fill="#FFF1E2"/>
+          <path d="M96 78 L110 52 L124 78 Z" fill="#F0569B"/>
+          <rect x="74" y="66" width="36" height="68" rx="6" fill="#FFF6EC"/>
+          <path d="M70 68 L92 40 L114 68 Z" fill="#F0569B"/>
+          <path d="M92 25v17" stroke="#B98BFF" stroke-width="3" stroke-linecap="round"/>
+          <path d="M92 25l14 4-14 5z" fill="#FFD23F"/>
+          <path d="M86 134v-24a8 8 0 0 1 16 0v24z" fill="#9C6BE0"/>
+          <circle cx="64" cy="96" r="4" fill="#FFD23F"/><circle cx="110" cy="96" r="4" fill="#FFD23F"/>
+          <circle cx="24" cy="146" r="7" fill="#FF8FB8"/><circle cx="24" cy="146" r="3" fill="#FFD23F"/>
+          <circle cx="142" cy="142" r="6" fill="#FFD23F"/><circle cx="142" cy="142" r="2.5" fill="#FF8FB8"/>
+        </svg>
+      </div>
     </div>
   </div>
-
-  <div class="hub-section" style="text-align:center;">
-    <button class="btn btn-orange" onclick="openCertificate()">🏅 My Certificate</button>
-  </div>
-
-  <div class="hub-section install-section">
-    <div class="install-title">📲 Play on your phone!</div>
-    <p class="install-sub">Install this app for easy play anytime.</p>
-    <div class="install-buttons">
-      <button class="btn btn-green install-btn" id="btn-install-android" onclick="installForAndroid()">🤖 Download for Android</button>
-      <button class="btn btn-blue install-btn" id="btn-install-ios" onclick="installForIOS()">🍎 Download for iPhone / iPad</button>
-    </div>
-    <div id="install-note" class="install-note" aria-live="polite"></div>
-  </div>
-
-  <div class="total-stars">⭐ Total stars: <span class="star-count">0</span></div>
-  <button type="button" class="parent-reset" onclick="resetProgress()">Parent: reset progress</button>
 </div>
 
 <!-- ========== CATEGORY: NUMBER & MATH ========== -->
-<div class="screen scrollable" id="screen-numbers">
-  <div class="topbar">
-    <button class="back-btn" onclick="goBack()" aria-label="Back to home">←</button>
-    <span>Number & Math</span>
-    <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
-    </span>
-  </div>
-  <div class="cat-header">
-    <div>
-      <div class="cat-title">🔢 Number & Math</div>
-      <div class="cat-count">14 fun games to play!</div>
+<div class="screen cat-screen scrollable" id="screen-numbers" data-category="numbers">
+  <div class="cat-inner">
+    <div class="topbar cat-topbar">
+      <span class="topbar-left">
+        <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back to categories"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+        <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+      </span>
+      <span class="topbar-right">
+        <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+        <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+      </span>
     </div>
-  </div>
-  <p class="cat-subtitle">Tap a game to start playing! 👇</p>
-  <div class="hub-grid">
-    <button class="game-card gc-pink"   onclick="startCount()"><span class="g-emoji">🔢</span><span class="g-name">Count Stuff</span></button>
-    <button class="game-card gc-purple" onclick="startOrder()"><span class="g-emoji">🧩</span><span class="g-name">Numbers in Order</span></button>
-    <button class="game-card gc-orange" onclick="startMoreLess()"><span class="g-emoji">⚖️</span><span class="g-name">More or Less?</span></button>
-    <button class="game-card gc-blue"   onclick="startMissing()"><span class="g-emoji">🔍</span><span class="g-name">Missing Number</span></button>
-    <button class="game-card gc-green"  onclick="startAdd()"><span class="g-emoji">➕</span><span class="g-name">Happy Adding</span></button>
-    <button class="game-card gc-red"    onclick="startSub()"><span class="g-emoji">➖</span><span class="g-name">Take Away</span></button>
-    <button class="game-card gc-navy"   onclick="startHundred()"><span class="g-emoji">💯</span><span class="g-name">Count to 100</span></button>
-    <button class="game-card gc-mint"   onclick="startLogic()"><span class="g-emoji">🧠</span><span class="g-name">Logic Trains</span></button>
-    <button class="game-card gc-peach"  onclick="startTeen()"><span class="g-emoji">🔟</span><span class="g-name">Teen Numbers</span></button>
-    <button class="game-card gc-teal"   onclick="startNeighbors()"><span class="g-emoji">🏠</span><span class="g-name">Number Neighbors</span></button>
-    <button class="game-card gc-gold"   onclick="startEvenOdd()"><span class="g-emoji">⚖️</span><span class="g-name">Even or Odd</span></button>
-    <button class="game-card gc-lime"   onclick="startSkip()"><span class="g-emoji">🐸</span><span class="g-name">Skip Counting</span></button>
-    <button class="game-card gc-indigo" onclick="startBonds()"><span class="g-emoji">🧩</span><span class="g-name">Number Bonds</span></button>
-    <button class="game-card gc-navy"   onclick="startPlace()"><span class="g-emoji">🏗️</span><span class="g-name">Place Value</span></button>
+    <header class="cat-header cat-theme-numbers">
+      <span class="cat-icon" aria-hidden="true">🔢</span>
+      <div class="cat-head-text">
+        <h2 class="cat-title">Number &amp; Math</h2>
+        <span class="cat-count">🎮 14 Games</span>
+      </div>
+      <span class="cat-mascot" aria-hidden="true">🧒</span>
+    </header>
+    <div class="hub-grid game-grid">
+      <button type="button" class="game-card gc-pink" onclick="startCount()" data-game="screen-count" aria-label="Count Stuff"><span class="g-art" aria-hidden="true">🔢</span><span class="g-info"><span class="g-name">Count Stuff</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-count">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-purple" onclick="startOrder()" data-game="screen-order" aria-label="Numbers in Order"><span class="g-art" aria-hidden="true">🧩</span><span class="g-info"><span class="g-name">Numbers in Order</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-order">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-orange" onclick="startMoreLess()" data-game="screen-moreless" aria-label="More or Less?"><span class="g-art" aria-hidden="true">⚖️</span><span class="g-info"><span class="g-name">More or Less?</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-moreless">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-blue" onclick="startMissing()" data-game="screen-missing" aria-label="Missing Number"><span class="g-art" aria-hidden="true">🔍</span><span class="g-info"><span class="g-name">Missing Number</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-missing">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-green" onclick="startAdd()" data-game="screen-add" aria-label="Happy Adding"><span class="g-art" aria-hidden="true">➕</span><span class="g-info"><span class="g-name">Happy Adding</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-add">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-red" onclick="startSub()" data-game="screen-sub" aria-label="Take Away"><span class="g-art" aria-hidden="true">➖</span><span class="g-info"><span class="g-name">Take Away</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-sub">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-navy" onclick="startHundred()" data-game="screen-hundred" aria-label="Count to 100"><span class="g-art" aria-hidden="true">💯</span><span class="g-info"><span class="g-name">Count to 100</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-hundred">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-mint" onclick="startLogic()" data-game="screen-logic" aria-label="Logic Trains"><span class="g-art" aria-hidden="true">🧠</span><span class="g-info"><span class="g-name">Logic Trains</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-logic">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-peach" onclick="startTeen()" data-game="screen-teen" aria-label="Teen Numbers"><span class="g-art" aria-hidden="true">🔟</span><span class="g-info"><span class="g-name">Teen Numbers</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-teen">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-teal" onclick="startNeighbors()" data-game="screen-neighbors" aria-label="Number Neighbors"><span class="g-art" aria-hidden="true">🏠</span><span class="g-info"><span class="g-name">Number Neighbors</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-neighbors">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-gold" onclick="startEvenOdd()" data-game="screen-evenodd" aria-label="Even or Odd"><span class="g-art" aria-hidden="true">⚖️</span><span class="g-info"><span class="g-name">Even or Odd</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-evenodd">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-lime" onclick="startSkip()" data-game="screen-skip" aria-label="Skip Counting"><span class="g-art" aria-hidden="true">🐸</span><span class="g-info"><span class="g-name">Skip Counting</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-skip">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-indigo" onclick="startBonds()" data-game="screen-bonds" aria-label="Number Bonds"><span class="g-art" aria-hidden="true">🧩</span><span class="g-info"><span class="g-name">Number Bonds</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-bonds">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-navy" onclick="startPlace()" data-game="screen-place" aria-label="Place Value"><span class="g-art" aria-hidden="true">🏗️</span><span class="g-info"><span class="g-name">Place Value</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-place">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    </div>
   </div>
 </div>
 
 <!-- ========== CATEGORY: LETTERS & WORDS ========== -->
-<div class="screen scrollable" id="screen-letters">
-  <div class="topbar">
-    <button class="back-btn" onclick="goBack()" aria-label="Back to home">←</button>
-    <span>Letters & Words</span>
-    <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
-    </span>
-  </div>
-  <div class="cat-header">
-    <div>
-      <div class="cat-title">🔤 Letters & Words</div>
-      <div class="cat-count">11 fun games to play!</div>
+<div class="screen cat-screen scrollable" id="screen-letters" data-category="letters">
+  <div class="cat-inner">
+    <div class="topbar cat-topbar">
+      <span class="topbar-left">
+        <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back to categories"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+        <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+      </span>
+      <span class="topbar-right">
+        <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+        <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+      </span>
     </div>
-  </div>
-  <p class="cat-subtitle">Tap a game to start playing! 👇</p>
-  <div class="hub-grid">
-    <button class="game-card gc-gold" onclick="startAlphabet()"><span class="g-emoji">🔤</span><span class="g-name">Alphabet ABC</span></button>
-    <button class="game-card gc-rose" onclick="startWords()"><span class="g-emoji">🍎</span><span class="g-name">Word Bug</span></button>
-    <button class="game-card gc-peach" onclick="startTracing()"><span class="g-emoji">✏️</span><span class="g-name">Letter Tracing</span></button>
-    <button class="game-card gc-pink" onclick="startHindi()"><span class="g-emoji">🕉️</span><span class="g-name">हिंदी अक्षर</span></button>
-    <button class="game-card gc-mint" onclick="startHindiTrace()"><span class="g-emoji">✍️</span><span class="g-name">हिंदी लेखन</span></button>
-    <button class="game-card gc-blue"   onclick="startRhymes()"><span class="g-emoji">🎵</span><span class="g-name">Rhyme Time</span></button>
-    <button class="game-card gc-lime"   onclick="startFillIn()"><span class="g-emoji">🧩</span><span class="g-name">Missing Letter</span></button>
-    <button class="game-card gc-rose"   onclick="startAbcOrder()"><span class="g-emoji">🚂</span><span class="g-name">ABC Train</span></button>
-    <button class="game-card gc-peach"  onclick="startVowels()"><span class="g-emoji">🎈</span><span class="g-name">Vowel Pop</span></button>
-    <button class="game-card gc-indigo" onclick="startHunt()"><span class="g-emoji">🔍</span><span class="g-name">Letter Hunt</span></button>
-    <button class="game-card gc-teal"   onclick="startCaseMatch()"><span class="g-emoji">🔠</span><span class="g-name">Big & Small</span></button>
+    <header class="cat-header cat-theme-letters">
+      <span class="cat-icon" aria-hidden="true">🔤</span>
+      <div class="cat-head-text">
+        <h2 class="cat-title">Letters &amp; Words</h2>
+        <span class="cat-count">🎮 11 Games</span>
+      </div>
+      <span class="cat-mascot" aria-hidden="true">👧</span>
+    </header>
+    <div class="hub-grid game-grid">
+      <button type="button" class="game-card gc-gold" onclick="startAlphabet()" data-game="screen-alphabet" aria-label="Alphabet ABC"><span class="g-art" aria-hidden="true">🔤</span><span class="g-info"><span class="g-name">Alphabet ABC</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-alphabet">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-rose" onclick="startWords()" data-game="screen-words" aria-label="Word Bug"><span class="g-art" aria-hidden="true">🍎</span><span class="g-info"><span class="g-name">Word Bug</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-words">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-peach" onclick="startTracing()" data-game="screen-tracing" aria-label="Letter Tracing"><span class="g-art" aria-hidden="true">✏️</span><span class="g-info"><span class="g-name">Letter Tracing</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-tracing">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-pink" onclick="startHindi()" data-game="screen-hindi" aria-label="हिंदी अक्षर"><span class="g-art" aria-hidden="true">🕉️</span><span class="g-info"><span class="g-name">हिंदी अक्षर</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-hindi">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-mint" onclick="startHindiTrace()" data-game="screen-hindi-trace" aria-label="हिंदी लेखन"><span class="g-art" aria-hidden="true">✍️</span><span class="g-info"><span class="g-name">हिंदी लेखन</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-hindi-trace">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-blue" onclick="startRhymes()" data-game="screen-rhymes" aria-label="Rhyme Time"><span class="g-art" aria-hidden="true">🎵</span><span class="g-info"><span class="g-name">Rhyme Time</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-rhymes">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-lime" onclick="startFillIn()" data-game="screen-fillin" aria-label="Missing Letter"><span class="g-art" aria-hidden="true">🧩</span><span class="g-info"><span class="g-name">Missing Letter</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-fillin">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-rose" onclick="startAbcOrder()" data-game="screen-abcorder" aria-label="ABC Train"><span class="g-art" aria-hidden="true">🚂</span><span class="g-info"><span class="g-name">ABC Train</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-abcorder">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-peach" onclick="startVowels()" data-game="screen-vowels" aria-label="Vowel Pop"><span class="g-art" aria-hidden="true">🎈</span><span class="g-info"><span class="g-name">Vowel Pop</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-vowels">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-indigo" onclick="startHunt()" data-game="screen-hunt" aria-label="Letter Hunt"><span class="g-art" aria-hidden="true">🔍</span><span class="g-info"><span class="g-name">Letter Hunt</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-hunt">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-teal" onclick="startCaseMatch()" data-game="screen-case" aria-label="Big & Small"><span class="g-art" aria-hidden="true">🔠</span><span class="g-info"><span class="g-name">Big & Small</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-case">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    </div>
   </div>
 </div>
 
 <!-- ========== CATEGORY: COLOR ========== -->
-<div class="screen scrollable" id="screen-color-cat">
-  <div class="topbar">
-    <button class="back-btn" onclick="goBack()" aria-label="Back to home">←</button>
-    <span>Color</span>
-    <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
-    </span>
-  </div>
-  <div class="cat-header">
-    <div>
-      <div class="cat-title">🎨 Color</div>
-      <div class="cat-count">14 games to play!</div>
+<div class="screen cat-screen scrollable" id="screen-color-cat" data-category="color">
+  <div class="cat-inner">
+    <div class="topbar cat-topbar">
+      <span class="topbar-left">
+        <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back to categories"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+        <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+      </span>
+      <span class="topbar-right">
+        <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+        <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+      </span>
     </div>
-  </div>
-  <p class="cat-subtitle">Let's learn colors! 👇</p>
-  <div class="hub-grid">
-    <button class="game-card gc-indigo" onclick="startColors()"><span class="g-emoji">🎨</span><span class="g-name">Color Fun</span></button>
-    <button class="game-card gc-orange" onclick="startColorSplash()"><span class="g-emoji">🖌️</span><span class="g-name">Color Splash</span></button>
-    <button class="game-card gc-lime" onclick="startMixedMatch()"><span class="g-emoji">🔀</span><span class="g-name">Mixed Match</span></button>
-    <button class="game-card gc-slate" onclick="startShadowColors()"><span class="g-emoji">👤</span><span class="g-name">Shadow Colors</span></button>
-    <button class="game-card gc-red" onclick="startRainbowOrder()"><span class="g-emoji">🌈</span><span class="g-name">Rainbow Order</span></button>
-    <button class="game-card gc-rose" onclick="startColorSort()"><span class="g-emoji">🗂️</span><span class="g-name">Color Sort</span></button>
-    <button class="game-card gc-blue" onclick="startColorMaze()"><span class="g-emoji">🔴</span><span class="g-name">Color Maze</span></button>
-    <button class="game-card gc-gold" onclick="startColorBingo()"><span class="g-emoji">🎯</span><span class="g-name">Color Bingo</span></button>
-    <button class="game-card gc-navy" onclick="startColorWheel()"><span class="g-emoji">🎨</span><span class="g-name">Color Wheel</span></button>
-    <button class="game-card gc-teal" onclick="startColorPattern()"><span class="g-emoji">🔁</span><span class="g-name">Color Pattern</span></button>
-    <button class="game-card gc-purple" onclick="startColorGuess()"><span class="g-emoji">🤔</span><span class="g-name">Color Guess</span></button>
-    <button class="game-card gc-gold" onclick="startColorMix()"><span class="g-emoji">🎨</span><span class="g-name">Color Mix</span></button>
-    <button class="game-card gc-lime" onclick="startColorMemory()"><span class="g-emoji">🧠</span><span class="g-name">Color Memory</span></button>
-    <button class="game-card gc-peach" onclick="startColorSpeed()"><span class="g-emoji">⚡</span><span class="g-name">Color Speed</span></button>
+    <header class="cat-header cat-theme-color">
+      <span class="cat-icon" aria-hidden="true">🎨</span>
+      <div class="cat-head-text">
+        <h2 class="cat-title">Color</h2>
+        <span class="cat-count">🎮 14 Games</span>
+      </div>
+      <span class="cat-mascot" aria-hidden="true">🧒</span>
+    </header>
+    <div class="hub-grid game-grid">
+      <button type="button" class="game-card gc-indigo" onclick="startColors()" data-game="screen-colors" aria-label="Color Fun"><span class="g-art" aria-hidden="true">🎨</span><span class="g-info"><span class="g-name">Color Fun</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-colors">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-orange" onclick="startColorSplash()" data-game="screen-colorsplash" aria-label="Color Splash"><span class="g-art" aria-hidden="true">🖌️</span><span class="g-info"><span class="g-name">Color Splash</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-colorsplash">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-lime" onclick="startMixedMatch()" data-game="screen-mixedmatch" aria-label="Mixed Match"><span class="g-art" aria-hidden="true">🔀</span><span class="g-info"><span class="g-name">Mixed Match</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-mixedmatch">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-slate" onclick="startShadowColors()" data-game="screen-shadow" aria-label="Shadow Colors"><span class="g-art" aria-hidden="true">👤</span><span class="g-info"><span class="g-name">Shadow Colors</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-shadow">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-red" onclick="startRainbowOrder()" data-game="screen-rainbow" aria-label="Rainbow Order"><span class="g-art" aria-hidden="true">🌈</span><span class="g-info"><span class="g-name">Rainbow Order</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-rainbow">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-rose" onclick="startColorSort()" data-game="screen-csort" aria-label="Color Sort"><span class="g-art" aria-hidden="true">🗂️</span><span class="g-info"><span class="g-name">Color Sort</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-csort">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-blue" onclick="startColorMaze()" data-game="screen-cmaze" aria-label="Color Maze"><span class="g-art" aria-hidden="true">🔴</span><span class="g-info"><span class="g-name">Color Maze</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-cmaze">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-gold" onclick="startColorBingo()" data-game="screen-cbingo" aria-label="Color Bingo"><span class="g-art" aria-hidden="true">🎯</span><span class="g-info"><span class="g-name">Color Bingo</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-cbingo">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-navy" onclick="startColorWheel()" data-game="screen-cwheel" aria-label="Color Wheel"><span class="g-art" aria-hidden="true">🎨</span><span class="g-info"><span class="g-name">Color Wheel</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-cwheel">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-teal" onclick="startColorPattern()" data-game="screen-cpattern" aria-label="Color Pattern"><span class="g-art" aria-hidden="true">🔁</span><span class="g-info"><span class="g-name">Color Pattern</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-cpattern">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-purple" onclick="startColorGuess()" data-game="screen-cguess" aria-label="Color Guess"><span class="g-art" aria-hidden="true">🤔</span><span class="g-info"><span class="g-name">Color Guess</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-cguess">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-gold" onclick="startColorMix()" data-game="screen-cmix" aria-label="Color Mix"><span class="g-art" aria-hidden="true">🎨</span><span class="g-info"><span class="g-name">Color Mix</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-cmix">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-lime" onclick="startColorMemory()" data-game="screen-cmemory" aria-label="Color Memory"><span class="g-art" aria-hidden="true">🧠</span><span class="g-info"><span class="g-name">Color Memory</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-cmemory">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-peach" onclick="startColorSpeed()" data-game="screen-cspeed" aria-label="Color Speed"><span class="g-art" aria-hidden="true">⚡</span><span class="g-info"><span class="g-name">Color Speed</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-cspeed">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    </div>
   </div>
 </div>
 
 <!-- ========== CATEGORY: SHAPES & FUN ========== -->
-<div class="screen scrollable" id="screen-shapes-cat">
-  <div class="topbar">
-    <button class="back-btn" onclick="goBack()" aria-label="Back to home">←</button>
-    <span>Shapes & Fun</span>
-    <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
-    </span>
-  </div>
-  <div class="cat-header">
-    <div>
-      <div class="cat-title">🔷 Shapes & Fun</div>
-      <div class="cat-count">14 fun games to play!</div>
+<div class="screen cat-screen scrollable" id="screen-shapes-cat" data-category="shapes">
+  <div class="cat-inner">
+    <div class="topbar cat-topbar">
+      <span class="topbar-left">
+        <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back to categories"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+        <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+      </span>
+      <span class="topbar-right">
+        <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+        <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+      </span>
     </div>
-  </div>
-  <p class="cat-subtitle">Tap a game to start playing! 👇</p>
-  <div class="hub-grid">
-    <button class="game-card gc-lime"   onclick="startShapes()"><span class="g-emoji">🔺</span><span class="g-name">Shape Safari</span></button>
-    <button class="game-card gc-teal"   onclick="startPatterns()"><span class="g-emoji">🧵</span><span class="g-name">Pattern Party</span></button>
-    <button class="game-card gc-slate"  onclick="startOdd()"><span class="g-emoji">👀</span><span class="g-name">Odd One Out</span></button>
-    <button class="game-card gc-teal"   onclick="startMemory()"><span class="g-emoji">🐾</span><span class="g-name">Memory Match</span></button>
-    <button class="game-card gc-indigo" onclick="startDaysMonths()"><span class="g-emoji">📅</span><span class="g-name">Days & Months</span></button>
-    <button class="game-card gc-indigo" onclick="startShapeBuilder()"><span class="g-emoji">🔧</span><span class="g-name">Shape Builder</span></button>
-    <button class="game-card gc-rose" onclick="startSymmetry()"><span class="g-emoji">🪞</span><span class="g-name">Symmetry Match</span></button>
-    <button class="game-card gc-red" onclick="startShapeMemory()"><span class="g-emoji">🔷</span><span class="g-name">Shape Memory</span></button>
-    <button class="game-card gc-orange" onclick="startBuildPattern()"><span class="g-emoji">🔺</span><span class="g-name">Build Pattern</span></button>
-    <button class="game-card gc-lime" onclick="startShapeSort()"><span class="g-emoji">📦</span><span class="g-name">Shape Sort</span></button>
-    <button class="game-card gc-purple" onclick="startShapeTracing()"><span class="g-emoji">✏️</span><span class="g-name">Shape Tracing</span></button>
-    <button class="game-card gc-gold" onclick="startShapeCount()"><span class="g-emoji">🔢</span><span class="g-name">Shape Count</span></button>
-    <button class="game-card gc-red" onclick="startShapeMaze()"><span class="g-emoji">🔀</span><span class="g-name">Shape Maze</span></button>
-    <button class="game-card gc-teal" onclick="startShapeSymmetry()"><span class="g-emoji">🪞</span><span class="g-name">Half Shape</span></button>
+    <header class="cat-header cat-theme-shapes">
+      <span class="cat-icon" aria-hidden="true">🔷</span>
+      <div class="cat-head-text">
+        <h2 class="cat-title">Shapes &amp; Fun</h2>
+        <span class="cat-count">🎮 14 Games</span>
+      </div>
+      <span class="cat-mascot" aria-hidden="true">👧</span>
+    </header>
+    <div class="hub-grid game-grid">
+      <button type="button" class="game-card gc-lime" onclick="startShapes()" data-game="screen-shapes" aria-label="Shape Safari"><span class="g-art" aria-hidden="true">🔺</span><span class="g-info"><span class="g-name">Shape Safari</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-shapes">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-teal" onclick="startPatterns()" data-game="screen-patterns" aria-label="Pattern Party"><span class="g-art" aria-hidden="true">🧵</span><span class="g-info"><span class="g-name">Pattern Party</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-patterns">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-slate" onclick="startOdd()" data-game="screen-odd" aria-label="Odd One Out"><span class="g-art" aria-hidden="true">👀</span><span class="g-info"><span class="g-name">Odd One Out</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-odd">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-teal" onclick="startMemory()" data-game="screen-memory" aria-label="Memory Match"><span class="g-art" aria-hidden="true">🐾</span><span class="g-info"><span class="g-name">Memory Match</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-memory">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-indigo" onclick="startDaysMonths()" data-game="screen-daysmonths" aria-label="Days & Months"><span class="g-art" aria-hidden="true">📅</span><span class="g-info"><span class="g-name">Days & Months</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-daysmonths">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-indigo" onclick="startShapeBuilder()" data-game="screen-shapebuild" aria-label="Shape Builder"><span class="g-art" aria-hidden="true">🔧</span><span class="g-info"><span class="g-name">Shape Builder</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-shapebuild">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-rose" onclick="startSymmetry()" data-game="screen-symmetry" aria-label="Symmetry Match"><span class="g-art" aria-hidden="true">🪞</span><span class="g-info"><span class="g-name">Symmetry Match</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-symmetry">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-red" onclick="startShapeMemory()" data-game="screen-shapemem" aria-label="Shape Memory"><span class="g-art" aria-hidden="true">🔷</span><span class="g-info"><span class="g-name">Shape Memory</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-shapemem">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-orange" onclick="startBuildPattern()" data-game="screen-buildpat" aria-label="Build Pattern"><span class="g-art" aria-hidden="true">🔺</span><span class="g-info"><span class="g-name">Build Pattern</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-buildpat">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-lime" onclick="startShapeSort()" data-game="screen-shapesort" aria-label="Shape Sort"><span class="g-art" aria-hidden="true">📦</span><span class="g-info"><span class="g-name">Shape Sort</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-shapesort">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-purple" onclick="startShapeTracing()" data-game="screen-shtracing" aria-label="Shape Tracing"><span class="g-art" aria-hidden="true">✏️</span><span class="g-info"><span class="g-name">Shape Tracing</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-shtracing">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-gold" onclick="startShapeCount()" data-game="screen-shcount" aria-label="Shape Count"><span class="g-art" aria-hidden="true">🔢</span><span class="g-info"><span class="g-name">Shape Count</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-shcount">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-red" onclick="startShapeMaze()" data-game="screen-shmaze" aria-label="Shape Maze"><span class="g-art" aria-hidden="true">🔀</span><span class="g-info"><span class="g-name">Shape Maze</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-shmaze">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-teal" onclick="startShapeSymmetry()" data-game="screen-halveshape" aria-label="Half Shape"><span class="g-art" aria-hidden="true">🪞</span><span class="g-info"><span class="g-name">Half Shape</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-halveshape">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    </div>
   </div>
 </div>
 
 <!-- ========== CATEGORY: CLASS 1 TO 3 — BIG KIDS ========== -->
-<div class="screen scrollable" id="screen-bigkids">
-  <div class="topbar">
-    <button class="back-btn" onclick="goBack()" aria-label="Back to home">←</button>
-    <span>Big Kids Zone</span>
-    <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
-    </span>
-  </div>
-  <div class="cat-header">
-    <div>
-      <div class="cat-title">🚀 Class 1 to 3 — Big Kids!</div>
-      <div class="cat-count">14 awesome games to play!</div>
+<div class="screen cat-screen scrollable" id="screen-bigkids" data-category="bigkids">
+  <div class="cat-inner">
+    <div class="topbar cat-topbar">
+      <span class="topbar-left">
+        <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back to categories"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+        <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+      </span>
+      <span class="topbar-right">
+        <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+        <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+      </span>
     </div>
-  </div>
-  <p class="cat-subtitle">Ready for a challenge? Tap a game! 👇</p>
-  <div class="hub-grid">
-    <button class="game-card gc-red"    onclick="startSprint()"><span class="g-emoji">⚡</span><span class="g-name">Math Sprint</span></button>
-    <button class="game-card gc-navy"   onclick="startTables()"><span class="g-emoji">✖️</span><span class="g-name">Table Time</span></button>
-    <button class="game-card gc-blue"   onclick="startCompare()"><span class="g-emoji">🐘</span><span class="g-name">Big or Small</span></button>
-    <button class="game-card gc-gold"   onclick="startClock()"><span class="g-emoji">🕐</span><span class="g-name">Clock Smart</span></button>
-    <button class="game-card gc-mint"   onclick="startMoney()"><span class="g-emoji">🪙</span><span class="g-name">Money Money</span></button>
-    <button class="game-card gc-rose"   onclick="startSpell()"><span class="g-emoji">🔡</span><span class="g-name">Word Builder</span></button>
-    <button class="game-card gc-mint" onclick="startFractionFun()"><span class="g-emoji">🍰</span><span class="g-name">Fraction Fun</span></button>
-    <button class="game-card gc-navy" onclick="startShapePuzzles()"><span class="g-emoji">🧩</span><span class="g-name">Shape Puzzles</span></button>
-    <button class="game-card gc-gold" onclick="startLogicGrid()"><span class="g-emoji">🔍</span><span class="g-name">Logic Grid</span></button>
-    <button class="game-card gc-red" onclick="startNumberGrid()"><span class="g-emoji">🔢</span><span class="g-name">Number Grid</span></button>
-    <button class="game-card gc-mint" onclick="startDivisionDash()"><span class="g-emoji">➗</span><span class="g-name">Division Dash</span></button>
-    <button class="game-card gc-indigo" onclick="startMeasurementMagic()"><span class="g-emoji">📏</span><span class="g-name">Measurement</span></button>
-    <button class="game-card gc-peach" onclick="startPatternFinder()"><span class="g-emoji">🔍</span><span class="g-name">Pattern Finder</span></button>
-    <button class="game-card gc-lime" onclick="startWordScramble()"><span class="g-emoji">🔤</span><span class="g-name">Word Scramble</span></button>
+    <header class="cat-header cat-theme-bigkids">
+      <span class="cat-icon" aria-hidden="true">🚀</span>
+      <div class="cat-head-text">
+        <h2 class="cat-title">Class 1 to 3 — Big Kids</h2>
+        <span class="cat-count">🎮 14 Games</span>
+      </div>
+      <span class="cat-mascot" aria-hidden="true">🧒</span>
+    </header>
+    <div class="hub-grid game-grid">
+      <button type="button" class="game-card gc-red" onclick="startSprint()" data-game="screen-sprint" aria-label="Math Sprint"><span class="g-art" aria-hidden="true">⚡</span><span class="g-info"><span class="g-name">Math Sprint</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-sprint">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-navy" onclick="startTables()" data-game="screen-tables" aria-label="Table Time"><span class="g-art" aria-hidden="true">✖️</span><span class="g-info"><span class="g-name">Table Time</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-tables">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-blue" onclick="startCompare()" data-game="screen-compare" aria-label="Big or Small"><span class="g-art" aria-hidden="true">🐘</span><span class="g-info"><span class="g-name">Big or Small</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-compare">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-gold" onclick="startClock()" data-game="screen-clock" aria-label="Clock Smart"><span class="g-art" aria-hidden="true">🕐</span><span class="g-info"><span class="g-name">Clock Smart</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-clock">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-mint" onclick="startMoney()" data-game="screen-money" aria-label="Money Money"><span class="g-art" aria-hidden="true">🪙</span><span class="g-info"><span class="g-name">Money Money</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-money">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-rose" onclick="startSpell()" data-game="screen-spell" aria-label="Word Builder"><span class="g-art" aria-hidden="true">🔡</span><span class="g-info"><span class="g-name">Word Builder</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-spell">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-mint" onclick="startFractionFun()" data-game="screen-fraction" aria-label="Fraction Fun"><span class="g-art" aria-hidden="true">🍰</span><span class="g-info"><span class="g-name">Fraction Fun</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-fraction">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-navy" onclick="startShapePuzzles()" data-game="screen-shapepuz" aria-label="Shape Puzzles"><span class="g-art" aria-hidden="true">🧩</span><span class="g-info"><span class="g-name">Shape Puzzles</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-shapepuz">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-gold" onclick="startLogicGrid()" data-game="screen-logicgrid" aria-label="Logic Grid"><span class="g-art" aria-hidden="true">🔍</span><span class="g-info"><span class="g-name">Logic Grid</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-logicgrid">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-red" onclick="startNumberGrid()" data-game="screen-numgrid" aria-label="Number Grid"><span class="g-art" aria-hidden="true">🔢</span><span class="g-info"><span class="g-name">Number Grid</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-numgrid">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-mint" onclick="startDivisionDash()" data-game="screen-division" aria-label="Division Dash"><span class="g-art" aria-hidden="true">➗</span><span class="g-info"><span class="g-name">Division Dash</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-division">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-indigo" onclick="startMeasurementMagic()" data-game="screen-measure" aria-label="Measurement"><span class="g-art" aria-hidden="true">📏</span><span class="g-info"><span class="g-name">Measurement</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-measure">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-peach" onclick="startPatternFinder()" data-game="screen-patfinder" aria-label="Pattern Finder"><span class="g-art" aria-hidden="true">🔍</span><span class="g-info"><span class="g-name">Pattern Finder</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-patfinder">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    <button type="button" class="game-card gc-lime" onclick="startWordScramble()" data-game="screen-wscramble" aria-label="Word Scramble"><span class="g-art" aria-hidden="true">🔤</span><span class="g-info"><span class="g-name">Word Scramble</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-wscramble">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span></button>
+    </div>
   </div>
 </div>
 
 <!-- ========== GAME 1: COUNT THE OBJECTS ========== -->
-<div class="screen scrollable" id="screen-count">
-  <div class="topbar">
+<div class="screen game" id="screen-count">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="count-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Count Stuff</span>
+      <span class="game-round"><span id="count-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt">How many? Tap the right number! 👇</div>
   <div class="object-area" id="count-area"></div>
-  <div class="options" id="count-options"></div>
   <div class="feedback" id="count-fb"></div>
+  <div class="options" id="count-options"></div>
 </div>
 
 <!-- ========== GAME 2: NUMBERS IN ORDER ========== -->
-<div class="screen scrollable" id="screen-order">
-  <div class="topbar">
+<div class="screen game" id="screen-order">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span>Tap 1 → 10 in order!</span>
+    <span class="game-head">
+      <span class="game-name">Numbers in Order</span>
+      <span class="game-round"><span>Tap 1 → 10 in order!</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="order-prompt">Find number 1 👆</div>
-  <div class="tile-grid" id="tile-grid"></div>
   <div class="feedback" id="order-fb"></div>
+  <div class="tile-grid" id="tile-grid"></div>
 </div>
 
 <!-- ========== GAME 3: MORE OR LESS ========== -->
-<div class="screen scrollable" id="screen-moreless">
-  <div class="topbar">
+<div class="screen game" id="screen-moreless">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="ml-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">More or Less?</span>
+      <span class="game-round"><span id="ml-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt">Which group has MORE? Tap it! 👆</div>
+  <div class="feedback" id="ml-fb"></div>
   <div class="compare-row">
     <div class="group" id="ml-left"></div>
     <div class="group" id="ml-right"></div>
   </div>
-  <div class="feedback" id="ml-fb"></div>
 </div>
 
 <!-- ========== GAME 4: MISSING NUMBER ========== -->
-<div class="screen scrollable" id="screen-missing">
-  <div class="topbar">
+<div class="screen game" id="screen-missing">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="ms-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Missing Number</span>
+      <span class="game-round"><span id="ms-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt">Oh no! One number is hiding. Which one? 👇</div>
   <div class="seq-row" id="ms-seq"></div>
-  <div class="options" id="ms-options"></div>
   <div class="feedback" id="ms-fb"></div>
+  <div class="options" id="ms-options"></div>
 </div>
 
 <!-- ========== GAME 5: HAPPY ADDING ========== -->
-<div class="screen scrollable" id="screen-add">
-  <div class="topbar">
+<div class="screen game" id="screen-add">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="add-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Happy Adding</span>
+      <span class="game-round"><span id="add-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt">Put the groups together. How many now? 👇</div>
@@ -354,59 +488,68 @@
   <div class="eq-row">
     <span class="eq-box" id="add-box">?</span>
   </div>
-  <div class="options" id="add-options"></div>
   <div class="feedback" id="add-fb"></div>
+  <div class="options" id="add-options"></div>
 </div>
 
 <!-- ========== GAME 6: TAKE AWAY (subtraction) ========== -->
-<div class="screen scrollable" id="screen-sub">
-  <div class="topbar">
+<div class="screen game" id="screen-sub">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="sub-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Take Away</span>
+      <span class="game-round"><span id="sub-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="sub-prompt">Oh no! Some are gone. How many are LEFT? 👇</div>
   <div class="object-area" id="sub-area"></div>
-  <div class="options" id="sub-options"></div>
   <div class="feedback" id="sub-fb"></div>
+  <div class="options" id="sub-options"></div>
 </div>
 
 <!-- ========== GAME 7: ALPHABET ABC ========== -->
-<div class="screen scrollable" id="screen-alphabet">
-  <div class="topbar">
+<div class="screen game" id="screen-alphabet">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Letters & Words">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="ab-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Alphabet ABC</span>
+      <span class="game-round"><span id="ab-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="ab-prompt">Tap the letter A! 👆</div>
   <div id="ab-hero-slot"></div>
-  <div class="options" id="ab-options"></div>
   <div class="feedback" id="ab-fb"></div>
+  <div class="options" id="ab-options"></div>
 </div>
 
 <!-- ========== GAME 8: WORD BUG ========== -->
-<div class="screen scrollable" id="screen-words">
-  <div class="topbar">
+<div class="screen game" id="screen-words">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Letters & Words">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="wb-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Word Bug</span>
+      <span class="game-round"><span id="wb-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="wb-prompt">Which letter does it start with? 👇</div>
@@ -414,563 +557,653 @@
     <span class="w-emoji">🍎</span>
     <span class="w-text">Apple</span>
   </div>
-  <div class="options" id="wb-options"></div>
   <div class="feedback" id="wb-fb"></div>
+  <div class="options" id="wb-options"></div>
 </div>
 
 <!-- ========== GAME 9: COLOR FUN ========== -->
-<div class="screen scrollable" id="screen-colors">
-  <div class="topbar">
+<div class="screen game" id="screen-colors">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="cf-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Color Fun</span>
+      <span class="game-round"><span id="cf-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="cf-prompt">What color is this? 👇</div>
   <div id="cf-stage"></div>
-  <div class="options" id="cf-options"></div>
   <div class="feedback" id="cf-fb"></div>
+  <div class="options" id="cf-options"></div>
 </div>
 
 <!-- ========== GAME 9b: COLOR SPLASH ========== -->
-<div class="screen scrollable" id="screen-colorsplash">
-  <div class="topbar">
+<div class="screen game" id="screen-colorsplash">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="cs-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Color Splash</span>
+      <span class="game-round"><span id="cs-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="cs-prompt">Paint the picture! Choose the right color! 🎨</div>
   <div class="color-splash-stage" id="cs-stage"></div>
-  <div class="options" id="cs-options"></div>
   <div class="feedback" id="cs-fb"></div>
+  <div class="options" id="cs-options"></div>
 </div>
 
 <!-- ========== GAME 9c: MIXED MATCH ========== -->
-<div class="screen scrollable" id="screen-mixedmatch">
-  <div class="topbar">
+<div class="screen game" id="screen-mixedmatch">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="mm-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Mixed Match</span>
+      <span class="game-round"><span id="mm-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="mm-prompt">Match the colors! Which two match? 👇</div>
   <div class="color-splash-stage" id="mm-stage"></div>
-  <div class="options" id="mm-options"></div>
   <div class="feedback" id="mm-fb"></div>
+  <div class="options" id="mm-options"></div>
 </div>
 
 <!-- ========== GAME 9d: SHADOW COLORS ========== -->
-<div class="screen scrollable" id="screen-shadow">
-  <div class="topbar">
+<div class="screen game" id="screen-shadow">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="shd-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Shadow Colors</span>
+      <span class="game-round"><span id="shd-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="shd-prompt">Which shadow matches? 👀</div>
   <div class="shadow-stage" id="shd-stage"></div>
-  <div class="options" id="shd-options"></div>
   <div class="feedback" id="shd-fb"></div>
+  <div class="options" id="shd-options"></div>
 </div>
 
 <!-- ========== GAME 9e: RAINBOW ORDER ========== -->
-<div class="screen scrollable" id="screen-rainbow">
-  <div class="topbar">
+<div class="screen game" id="screen-rainbow">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="rm-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Rainbow Order</span>
+      <span class="game-round"><span id="rm-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="rm-prompt">Put the colors in rainbow order! 👇</div>
+  <div class="feedback" id="rm-fb"></div>
   <div class="rm-slots" id="rm-slots"></div>
   <div class="rm-picks" id="rm-picks"></div>
-  <div class="feedback" id="rm-fb"></div>
 </div>
 
 <!-- ========== GAME 9f: COLOR SORT ========== -->
-<div class="screen scrollable" id="screen-csort">
-  <div class="topbar">
+<div class="screen game" id="screen-csort">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="sc-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Color Sort</span>
+      <span class="game-round"><span id="sc-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="sc-prompt">Sort the items into their color bins! 👇</div>
-  <div class="sort-area" id="sc-area"></div>
   <div class="feedback" id="sc-fb"></div>
+  <div class="sort-area" id="sc-area"></div>
 </div>
 
 <!-- ========== GAME 9g: COLOR MAZE ========== -->
-<div class="screen scrollable" id="screen-cmaze">
-  <div class="topbar">
+<div class="screen game" id="screen-cmaze">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="cm-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Color Maze</span>
+      <span class="game-round"><span id="cm-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="cm-prompt">Follow the red path! Tap only red! 🔴</div>
-  <div class="maze-grid" id="cm-grid"></div>
   <div class="feedback" id="cm-fb"></div>
+  <div class="maze-grid" id="cm-grid"></div>
 </div>
 
 <!-- ========== GAME 9h: COLOR BINGO ========== -->
-<div class="screen scrollable" id="screen-cbingo">
-  <div class="topbar">
+<div class="screen game" id="screen-cbingo">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="cb-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Color Bingo</span>
+      <span class="game-round"><span id="cb-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="cb-prompt">Find the color on your Bingo card! 👇</div>
-  <div class="bingo-grid" id="cb-grid"></div>
   <div class="feedback" id="cb-fb"></div>
+  <div class="bingo-grid" id="cb-grid"></div>
 </div>
 
 <!-- ========== GAME 9i: COLOR WHEEL ========== -->
-<div class="screen scrollable" id="screen-cwheel">
-  <div class="topbar">
+<div class="screen game" id="screen-cwheel">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="cw-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Color Wheel</span>
+      <span class="game-round"><span id="cw-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="cw-prompt">Mix colors! What do you get? 🎨</div>
   <div class="wheel-stage" id="cw-stage"></div>
-  <div class="options" id="cw-options"></div>
   <div class="feedback" id="cw-fb"></div>
+  <div class="options" id="cw-options"></div>
 </div>
 
 <!-- ========== GAME 9j: COLOR PATTERN ========== -->
-<div class="screen scrollable" id="screen-cpattern">
-  <div class="topbar">
+<div class="screen game" id="screen-cpattern">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="cp-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Color Pattern</span>
+      <span class="game-round"><span id="cp-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="cp-prompt">What color comes next in the pattern? 👇</div>
   <div class="color-pattern-row" id="cp-row"></div>
-  <div class="options" id="cp-options"></div>
   <div class="feedback" id="cp-fb"></div>
+  <div class="options" id="cp-options"></div>
 </div>
 
 <!-- ========== GAME 11: COLOR GUESS ========== -->
-<div class="screen scrollable" id="screen-cguess">
-  <div class="topbar">
+<div class="screen game" id="screen-cguess">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="cg-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Color Guess</span>
+      <span class="game-round"><span id="cg-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="cg-prompt">What color is hiding? Guess! 🤔</div>
   <div id="cg-stage"></div>
-  <div class="options" id="cg-options"></div>
   <div class="feedback" id="cg-fb"></div>
+  <div class="options" id="cg-options"></div>
 </div>
 
 <!-- ========== GAME 12: COLOR MIX ========== -->
-<div class="screen scrollable" id="screen-cmix">
-  <div class="topbar">
+<div class="screen game" id="screen-cmix">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="cmx-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Color Mix</span>
+      <span class="game-round"><span id="cmx-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="cmx-prompt">What color do you get when you mix these? 🎨</div>
   <div id="cmx-stage"></div>
-  <div class="options" id="cmx-options"></div>
   <div class="feedback" id="cmx-fb"></div>
+  <div class="options" id="cmx-options"></div>
 </div>
 
 <!-- ========== GAME 13: COLOR MEMORY ========== -->
-<div class="screen scrollable" id="screen-cmemory">
-  <div class="topbar">
+<div class="screen game" id="screen-cmemory">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="cmem-label">Find the pairs!</span>
+    <span class="game-head">
+      <span class="game-name">Color Memory</span>
+      <span class="game-round"><span id="cmem-label">Find the pairs!</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt">Tap two cards. Find the matching color pairs! 🧠</div>
-  <div class="mem-grid" id="cmem-grid"></div>
   <div class="feedback" id="cmem-fb"></div>
+  <div class="mem-grid" id="cmem-grid"></div>
 </div>
 
 <!-- ========== GAME 14: COLOR SPEED ========== -->
-<div class="screen scrollable" id="screen-cspeed">
-  <div class="topbar">
+<div class="screen game" id="screen-cspeed">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Color">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="csd-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Color Speed</span>
+      <span class="game-round"><span id="csd-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="csd-prompt">Tap the color that's named! Go fast! ⚡</div>
   <div id="csd-stage"></div>
-  <div class="options" id="csd-options"></div>
   <div class="feedback" id="csd-fb"></div>
+  <div class="options" id="csd-options"></div>
 </div>
 
 <!-- ========== GAME 10: SHAPE SAFARI ========== -->
-<div class="screen scrollable" id="screen-shapes">
-  <div class="topbar">
+<div class="screen game" id="screen-shapes">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="sh-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Shape Safari</span>
+      <span class="game-round"><span id="sh-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="sh-prompt">Which shape is this? 👇</div>
   <div class="shape-stage" id="sh-stage"></div>
-  <div class="options" id="sh-options"></div>
   <div class="feedback" id="sh-fb"></div>
+  <div class="options" id="sh-options"></div>
 </div>
 
 <!-- ========== GAME 11: PATTERN PARTY ========== -->
-<div class="screen scrollable" id="screen-patterns">
-  <div class="topbar">
+<div class="screen game" id="screen-patterns">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="pp-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Pattern Party</span>
+      <span class="game-round"><span id="pp-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt">What comes next in the pattern? 👇</div>
   <div class="pattern-row" id="pp-row"></div>
-  <div class="options" id="pp-options"></div>
   <div class="feedback" id="pp-fb"></div>
+  <div class="options" id="pp-options"></div>
 </div>
 
 <!-- ========== GAME 12: ODD ONE OUT ========== -->
-<div class="screen scrollable" id="screen-odd">
-  <div class="topbar">
+<div class="screen game" id="screen-odd">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="oo-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Odd One Out</span>
+      <span class="game-round"><span id="oo-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt">One of these is different! Tap it! 👆</div>
-  <div class="odd-grid" id="oo-grid"></div>
   <div class="feedback" id="oo-fb"></div>
+  <div class="odd-grid" id="oo-grid"></div>
 </div>
 
 <!-- ========== GAME 13: MEMORY MATCH ========== -->
-<div class="screen scrollable" id="screen-memory">
-  <div class="topbar">
+<div class="screen game" id="screen-memory">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="mem-label">Find the pairs!</span>
+    <span class="game-head">
+      <span class="game-name">Memory Match</span>
+      <span class="game-round"><span id="mem-label">Find the pairs!</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt">Tap two cards. Find the matching pairs! 🐾</div>
-  <div class="mem-grid" id="mem-grid"></div>
   <div class="feedback" id="mem-fb"></div>
+  <div class="mem-grid" id="mem-grid"></div>
 </div>
 
 <!-- ========== GAME 14: COUNT TO 100 (hundred board) ========== -->
-<div class="screen scrollable" id="screen-hundred">
-  <div class="topbar">
+<div class="screen game" id="screen-hundred">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="hd-round">Find 1 of 10</span>
+    <span class="game-head">
+      <span class="game-name">Count to 100</span>
+      <span class="game-round"><span id="hd-round">Find 1 of 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="hd-prompt">Tap number 7 on the board! 👆</div>
-  <div class="board-grid" id="board-grid"></div>
   <div class="feedback" id="hd-fb"></div>
+  <div class="board-grid" id="board-grid"></div>
 </div>
 
 <!-- ========== GAME 15: LOGIC TRAINS (number sequences) ========== -->
-<div class="screen scrollable" id="screen-logic">
-  <div class="topbar">
+<div class="screen game" id="screen-logic">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="lg-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Logic Trains</span>
+      <span class="game-round"><span id="lg-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="lg-prompt">What comes next? 👇</div>
   <div class="logic-row" id="lg-row"></div>
-  <div class="options" id="lg-options"></div>
   <div class="feedback" id="lg-fb"></div>
+  <div class="options" id="lg-options"></div>
 </div>
 
 <!-- ========== GAME 16a: SHAPE BUILDER ========== -->
-<div class="screen scrollable" id="screen-shapebuild">
-  <div class="topbar">
+<div class="screen game" id="screen-shapebuild">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="sb-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Shape Builder</span>
+      <span class="game-round"><span id="sb-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="sb-prompt">Build the shape! Choose the right pieces! 🔧</div>
   <div class="shape-build-stage" id="sb-stage"></div>
-  <div class="options" id="sb-options"></div>
   <div class="feedback" id="sb-fb"></div>
+  <div class="options" id="sb-options"></div>
 </div>
 
 <!-- ========== GAME 16b: SYMMETRY MATCH ========== -->
-<div class="screen scrollable" id="screen-symmetry">
-  <div class="topbar">
+<div class="screen game" id="screen-symmetry">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="sym-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Symmetry Match</span>
+      <span class="game-round"><span id="sym-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="sym-prompt">Which half completes the shape? 🪞</div>
   <div class="symmetry-stage" id="sym-stage"></div>
-  <div class="options" id="sym-options"></div>
   <div class="feedback" id="sym-fb"></div>
+  <div class="options" id="sym-options"></div>
 </div>
 
 <!-- ========== GAME 16c: SHAPE MEMORY ========== -->
-<div class="screen scrollable" id="screen-shapemem">
-  <div class="topbar">
+<div class="screen game" id="screen-shapemem">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="shm-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Shape Memory</span>
+      <span class="game-round"><span id="shm-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="shm-prompt">Match the shape pairs! Find matching shapes! 🔷</div>
-  <div class="shape-mem-grid" id="shm-grid"></div>
   <div class="feedback" id="shm-fb"></div>
+  <div class="shape-mem-grid" id="shm-grid"></div>
 </div>
 
 <!-- ========== GAME 16d: BUILD PATTERN ========== -->
-<div class="screen scrollable" id="screen-buildpat">
-  <div class="topbar">
+<div class="screen game" id="screen-buildpat">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="bld-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Build Pattern</span>
+      <span class="game-round"><span id="bld-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="bld-prompt">Continue the shape pattern! What's next? 🔺</div>
   <div class="build-pat-row" id="bld-row"></div>
-  <div class="options" id="bld-options"></div>
   <div class="feedback" id="bld-fb"></div>
+  <div class="options" id="bld-options"></div>
 </div>
 
 <!-- ========== GAME 16e: SHAPE SORT ========== -->
-<div class="screen scrollable" id="screen-shapesort">
-  <div class="topbar">
+<div class="screen game" id="screen-shapesort">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="ss-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Shape Sort</span>
+      <span class="game-round"><span id="ss-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="ss-prompt">Sort shapes into groups! 📦</div>
   <div class="shape-sort-area" id="ss-area"></div>
-  <div class="options" id="ss-options"></div>
   <div class="feedback" id="ss-fb"></div>
+  <div class="options" id="ss-options"></div>
 </div>
 
 <!-- ========== GAME 11: SHAPE TRACING ========== -->
-<div class="screen scrollable" id="screen-shtracing">
-  <div class="topbar">
+<div class="screen game" id="screen-shtracing">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="st-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Shape Tracing</span>
+      <span class="game-round"><span id="st-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="st-prompt">Find the matching shape! ✏️</div>
   <div class="shape-stage" id="st-stage"></div>
-  <div class="options" id="st-options"></div>
   <div class="feedback" id="st-fb"></div>
+  <div class="options" id="st-options"></div>
 </div>
 
 <!-- ========== GAME 12: SHAPE COUNT ========== -->
-<div class="screen scrollable" id="screen-shcount">
-  <div class="topbar">
+<div class="screen game" id="screen-shcount">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="sch-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Shape Count</span>
+      <span class="game-round"><span id="sch-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="sch-prompt">How many shapes? Count and tap the number! 🔢</div>
   <div class="object-area" id="sch-area"></div>
-  <div class="options" id="sch-options"></div>
   <div class="feedback" id="sch-fb"></div>
+  <div class="options" id="sch-options"></div>
 </div>
 
 <!-- ========== GAME 13: SHAPE MAZE ========== -->
-<div class="screen scrollable" id="screen-shmaze">
-  <div class="topbar">
+<div class="screen game" id="screen-shmaze">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="smz-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Shape Maze</span>
+      <span class="game-round"><span id="smz-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="smz-prompt">Start at the glowing tile, then follow the path in order! 🔀</div>
-  <div class="shape-maze-grid" id="smz-grid"></div>
   <div class="feedback" id="smz-fb"></div>
+  <div class="shape-maze-grid" id="smz-grid"></div>
 </div>
 
 <!-- ========== GAME 14: HALF SHAPE (symmetry) ========== -->
-<div class="screen scrollable" id="screen-halveshape">
-  <div class="topbar">
+<div class="screen game" id="screen-halveshape">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="hs-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Half Shape</span>
+      <span class="game-round"><span id="hs-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="hs-prompt">Which half completes the picture? 🪞</div>
   <div id="hs-stage"></div>
-  <div class="options" id="hs-options"></div>
   <div class="feedback" id="hs-fb"></div>
+  <div class="options" id="hs-options"></div>
 </div>
 
 <!-- ========== GAME 16: LETTER TRACING ========== -->
-<div class="screen scrollable" id="screen-tracing">
-  <div class="topbar">
+<div class="screen game" id="screen-tracing">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Letters & Words">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="tr-label">Trace the letters!</span>
+    <span class="game-head">
+      <span class="game-name">Letter Tracing</span>
+      <span class="game-round"><span id="tr-label">Trace the letters!</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="tr-prompt">Trace over the dotted letter with your finger! ☝️</div>
@@ -982,21 +1215,24 @@
     <button class="btn btn-orange" onclick="traceClear()">🧽 Clear</button>
     <button class="btn btn-green" onclick="traceNextLetter()">✅ Done!</button>
   </div>
-  <div class="trace-letter-row" id="trace-letters"></div>
   <div class="feedback" id="tr-fb"></div>
+  <div class="trace-letter-row" id="trace-letters"></div>
 </div>
 
 <!-- ========== GAME 16b: हिंदी अक्षर TRACING ========== -->
-<div class="screen scrollable" id="screen-hindi-trace">
-  <div class="topbar">
+<div class="screen game" id="screen-hindi-trace">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Letters & Words">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="ht-label">हिंदी में लिखो!</span>
+    <span class="game-head">
+      <span class="game-name">हिंदी लेखन</span>
+      <span class="game-round"><span id="ht-label">हिंदी में लिखो!</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="ht-prompt">अक्षर पर उंगली से लिखो! ☝️</div>
@@ -1008,40 +1244,46 @@
     <button class="btn btn-orange" onclick="htClear()">🧽 मिटाओ</button>
     <button class="btn btn-green" onclick="htNextLetter()">✅ आगे!</button>
   </div>
-  <div class="trace-letter-row" id="ht-letters"></div>
   <div class="feedback" id="ht-fb"></div>
+  <div class="trace-letter-row" id="ht-letters"></div>
 </div>
 
 <!-- ========== GAME 17: HINDI AKSHAR ========== -->
-<div class="screen scrollable" id="screen-hindi">
-  <div class="topbar">
+<div class="screen game" id="screen-hindi">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Letters & Words">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="hi-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">हिंदी अक्षर</span>
+      <span class="game-round"><span id="hi-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="hi-prompt">Tap the letter अ! 👆</div>
   <div id="hi-hero-slot"></div>
-  <div class="options" id="hi-options"></div>
   <div class="feedback" id="hi-fb"></div>
+  <div class="options" id="hi-options"></div>
 </div>
 
 <!-- ========== GAME 17b: RHYME TIME (which word rhymes?) ========== -->
-<div class="screen scrollable" id="screen-rhymes">
-  <div class="topbar">
+<div class="screen game" id="screen-rhymes">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Letters & Words">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="rt-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Rhyme Time</span>
+      <span class="game-round"><span id="rt-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="rt-prompt">Which word sounds the same at the end? 👇</div>
@@ -1054,16 +1296,19 @@
 </div>
 
 <!-- ========== GAME 17c: MISSING LETTER (finish the word!) ========== -->
-<div class="screen scrollable" id="screen-fillin">
-  <div class="topbar">
+<div class="screen game" id="screen-fillin">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Letters & Words">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="fl-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Missing Letter</span>
+      <span class="game-round"><span id="fl-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="fl-prompt">One letter is hiding. Which one? 👇</div>
@@ -1072,94 +1317,109 @@
     <span class="w-text">Apple</span>
   </div>
   <div class="fill-row" id="fl-row"></div>
-  <div class="options" id="fl-options"></div>
   <div class="feedback" id="fl-fb"></div>
+  <div class="options" id="fl-options"></div>
 </div>
 
 <!-- ========== GAME 17d: ABC TRAIN (tap A → Z in order) ========== -->
-<div class="screen scrollable" id="screen-abcorder">
-  <div class="topbar">
+<div class="screen game" id="screen-abcorder">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Letters & Words">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span>Tap A → Z in order!</span>
+    <span class="game-head">
+      <span class="game-name">ABC Train</span>
+      <span class="game-round"><span>Tap A → Z in order!</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="ao-prompt">Find letter A 👆</div>
-  <div class="tile-grid" id="ao-grid"></div>
   <div class="feedback" id="ao-fb"></div>
+  <div class="tile-grid" id="ao-grid"></div>
 </div>
 
 <!-- ========== GAME 17e: VOWEL POP (pop the hidden vowels) ========== -->
-<div class="screen scrollable" id="screen-vowels">
-  <div class="topbar">
+<div class="screen game" id="screen-vowels">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Letters & Words">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="vp-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Vowel Pop</span>
+      <span class="game-round"><span id="vp-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="vp-prompt">Pop all the vowels hiding in the garden! 🎈</div>
-  <div class="vowel-grid" id="vp-grid"></div>
   <div class="feedback" id="vp-fb"></div>
+  <div class="vowel-grid" id="vp-grid"></div>
 </div>
 
 <!-- ========== GAME 17f: LETTER HUNT (find all the hidden copies) ========== -->
-<div class="screen scrollable" id="screen-hunt">
-  <div class="topbar">
+<div class="screen game" id="screen-hunt">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Letters & Words">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="lh-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Letter Hunt</span>
+      <span class="game-round"><span id="lh-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="lh-prompt">Find all the hidden B's! Tap them! 👆</div>
-  <div class="tile-grid" id="lh-grid"></div>
   <div class="feedback" id="lh-fb"></div>
+  <div class="tile-grid" id="lh-grid"></div>
 </div>
 
 <!-- ========== GAME 17g: BIG & SMALL (match upper & lowercase) ========== -->
-<div class="screen scrollable" id="screen-case">
-  <div class="topbar">
+<div class="screen game" id="screen-case">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Letters & Words">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="case-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Big & Small</span>
+      <span class="game-round"><span id="case-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="case-prompt">Find the small letter that matches! 👇</div>
   <div class="case-hero-slot" id="case-hero"></div>
-  <div class="options" id="case-options"></div>
   <div class="feedback" id="case-fb"></div>
+  <div class="options" id="case-options"></div>
 </div>
 
 <!-- ========== GAME 18: TEEN NUMBERS (11–20 ten-frame) ========== -->
-<div class="screen scrollable" id="screen-teen">
-  <div class="topbar">
+<div class="screen game" id="screen-teen">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="tn-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Teen Numbers</span>
+      <span class="game-round"><span id="tn-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="tn-prompt">One full box means 10! How many in all? 👇</div>
@@ -1168,78 +1428,90 @@
     <div class="teen-plus">+</div>
     <div class="teen-extra" id="tn-extra"></div>
   </div>
-  <div class="options" id="tn-options"></div>
   <div class="feedback" id="tn-fb"></div>
+  <div class="options" id="tn-options"></div>
 </div>
 
 <!-- ========== GAME 19: DAYS & MONTHS ========== -->
-<div class="screen scrollable" id="screen-daysmonths">
-  <div class="topbar">
+<div class="screen game" id="screen-daysmonths">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Shapes & Fun">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="dm-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Days & Months</span>
+      <span class="game-round"><span id="dm-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="dm-prompt">Which one is missing? 👇</div>
   <div class="strip-grid" id="dm-strip"></div>
-  <div class="options" id="dm-options"></div>
   <div class="feedback" id="dm-fb"></div>
+  <div class="options" id="dm-options"></div>
 </div>
 
 <!-- ========== GAME 20: MATH SPRINT (Class 1–3) ========== -->
-<div class="screen scrollable" id="screen-sprint">
-  <div class="topbar">
+<div class="screen game" id="screen-sprint">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="sprt-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Math Sprint</span>
+      <span class="game-round"><span id="sprt-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="sprt-prompt">Solve it fast! Tap the right answer! 👇</div>
   <div id="sprt-hero-slot"></div>
-  <div class="options" id="sprt-options"></div>
   <div class="feedback" id="sprt-fb"></div>
+  <div class="options" id="sprt-options"></div>
 </div>
 
 <!-- ========== GAME 21: TABLE TIME (Class 1–3 multiplication) ========== -->
-<div class="screen scrollable" id="screen-tables">
-  <div class="topbar">
+<div class="screen game" id="screen-tables">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="tbl-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Table Time</span>
+      <span class="game-round"><span id="tbl-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="tbl-prompt">Count the groups! What is 3 × 4? 👇</div>
   <div id="tbl-array-slot"></div>
-  <div class="options" id="tbl-options"></div>
   <div class="feedback" id="tbl-fb"></div>
+  <div class="options" id="tbl-options"></div>
 </div>
 
 <!-- ========== GAME 22: BIG OR SMALL (Class 1–3 comparing numbers) ========== -->
-<div class="screen scrollable" id="screen-compare">
-  <div class="topbar">
+<div class="screen game" id="screen-compare">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="cmp-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Big or Small</span>
+      <span class="game-round"><span id="cmp-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="cmp-prompt">Which number is BIGGER? Tap it! 👆</div>
@@ -1252,16 +1524,19 @@
 </div>
 
 <!-- ========== GAME 23: CLOCK SMART (Class 1–3 reading time) ========== -->
-<div class="screen scrollable" id="screen-clock">
-  <div class="topbar">
+<div class="screen game" id="screen-clock">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="clk-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Clock Smart</span>
+      <span class="game-round"><span id="clk-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="clk-prompt">What time does the clock show? 👇</div>
@@ -1270,41 +1545,47 @@
     <div class="clock-hand minute-hand" id="clock-minute"></div>
     <div class="clock-center"></div>
   </div>
-  <div class="options" id="clk-options"></div>
   <div class="feedback" id="clk-fb"></div>
+  <div class="options" id="clk-options"></div>
 </div>
 
 <!-- ========== GAME 24: MONEY MONEY (Class 1–3 counting coins) ========== -->
-<div class="screen scrollable" id="screen-money">
-  <div class="topbar">
+<div class="screen game" id="screen-money">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="mny-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Money Money</span>
+      <span class="game-round"><span id="mny-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="mny-prompt">How much money is this? Count the coins! 👇</div>
   <div class="money-row" id="mny-coins"></div>
   <div class="money-total" id="mny-total"></div>
-  <div class="options" id="mny-options"></div>
   <div class="feedback" id="mny-fb"></div>
+  <div class="options" id="mny-options"></div>
 </div>
 
 <!-- ========== GAME 25: WORD BUILDER (Class 1–3 spelling) ========== -->
-<div class="screen scrollable" id="screen-spell">
-  <div class="topbar">
+<div class="screen game" id="screen-spell">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="spl-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Word Builder</span>
+      <span class="game-round"><span id="spl-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="spl-prompt">Build the word! Tap the letters in order. 👇</div>
@@ -1314,83 +1595,95 @@
   </div>
   <div class="wb-slots" id="spl-slots"></div>
   <div class="wb-tiles" id="spl-tiles"></div>
+  <div class="feedback" id="spl-fb"></div>
   <div class="trace-controls">
     <button class="btn btn-orange" onclick="splReset()">🧽 Clear</button>
   </div>
-  <div class="feedback" id="spl-fb"></div>
 </div>
 
 <!-- ========== GAME 26: NUMBER NEIGHBORS (before / after / between) ========== -->
-<div class="screen scrollable" id="screen-neighbors">
-  <div class="topbar">
+<div class="screen game" id="screen-neighbors">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="nb-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Number Neighbors</span>
+      <span class="game-round"><span id="nb-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="nb-prompt">Which number comes next? 👇</div>
   <div id="nb-hero-slot"></div>
-  <div class="options" id="nb-options"></div>
   <div class="feedback" id="nb-fb"></div>
+  <div class="options" id="nb-options"></div>
 </div>
 
 <!-- ========== GAME 27: EVEN OR ODD ========== -->
-<div class="screen scrollable" id="screen-evenodd">
-  <div class="topbar">
+<div class="screen game" id="screen-evenodd">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="eo-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Even or Odd</span>
+      <span class="game-round"><span id="eo-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="eo-prompt">Is this number EVEN or ODD? 👇</div>
   <div id="eo-hero-slot"></div>
+  <div class="feedback" id="eo-fb"></div>
   <div class="eo-row">
     <button class="eo-btn eo-even" id="eo-even-btn">EVEN<span class="eo-sub">2, 4, 6, 8…</span></button>
     <button class="eo-btn eo-odd" id="eo-odd-btn">ODD<span class="eo-sub">1, 3, 5, 7…</span></button>
   </div>
-  <div class="feedback" id="eo-fb"></div>
 </div>
 
 <!-- ========== GAME 28: SKIP COUNTING ========== -->
-<div class="screen scrollable" id="screen-skip">
-  <div class="topbar">
+<div class="screen game" id="screen-skip">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="sk-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Skip Counting</span>
+      <span class="game-round"><span id="sk-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="sk-prompt">Jump along the numbers! What comes next? 👇</div>
   <div class="seq-row" id="sk-row"></div>
-  <div class="options" id="sk-options"></div>
   <div class="feedback" id="sk-fb"></div>
+  <div class="options" id="sk-options"></div>
 </div>
 
 <!-- ========== GAME 29: NUMBER BONDS (part + part = whole) ========== -->
-<div class="screen scrollable" id="screen-bonds">
-  <div class="topbar">
+<div class="screen game" id="screen-bonds">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="bd-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Number Bonds</span>
+      <span class="game-round"><span id="bd-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="bd-prompt">Two parts make the whole. Which part is missing? 👇</div>
@@ -1402,172 +1695,199 @@
   <div class="eq-row">
     <span class="eq-box" id="bd-box">?</span>
   </div>
-  <div class="options" id="bd-options"></div>
   <div class="feedback" id="bd-fb"></div>
+  <div class="options" id="bd-options"></div>
 </div>
 
 <!-- ========== GAME 30: PLACE VALUE (tens & ones) ========== -->
-<div class="screen scrollable" id="screen-place">
-  <div class="topbar">
+<div class="screen game" id="screen-place">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Number & Math">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="pv-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Place Value</span>
+      <span class="game-round"><span id="pv-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="pv-prompt">Count the tens and ones. Which number is it? 👇</div>
   <div class="pv-row" id="pv-row"></div>
-  <div class="options" id="pv-options"></div>
   <div class="feedback" id="pv-fb"></div>
+  <div class="options" id="pv-options"></div>
 </div>
 
 <!-- ========== GAME 31: FRACTION FUN (Big Kids) ========== -->
-<div class="screen scrollable" id="screen-fraction">
-  <div class="topbar">
+<div class="screen game" id="screen-fraction">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="fr-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Fraction Fun</span>
+      <span class="game-round"><span id="fr-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="fr-prompt">Which part is shaded? Tap the fraction! 🍰</div>
   <div class="fraction-stage" id="fr-stage"></div>
-  <div class="options" id="fr-options"></div>
   <div class="feedback" id="fr-fb"></div>
+  <div class="options" id="fr-options"></div>
 </div>
 
 <!-- ========== GAME 32: SHAPE PUZZLES (Big Kids) ========== -->
-<div class="screen scrollable" id="screen-shapepuz">
-  <div class="topbar">
+<div class="screen game" id="screen-shapepuz">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="sp-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Shape Puzzles</span>
+      <span class="game-round"><span id="sp-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="sp-prompt">Which shape fits the gap? 🔷</div>
   <div class="puzzle-stage" id="sp-stage"></div>
-  <div class="options" id="sp-options"></div>
   <div class="feedback" id="sp-fb"></div>
+  <div class="options" id="sp-options"></div>
 </div>
 
 <!-- ========== GAME 33: LOGIC GRID (Big Kids) ========== -->
-<div class="screen scrollable" id="screen-logicgrid">
-  <div class="topbar">
+<div class="screen game" id="screen-logicgrid">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="lg2-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Logic Grid</span>
+      <span class="game-round"><span id="lg2-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="lg2-prompt">Follow the clues! Find the right one! 🔍</div>
   <div class="logic-grid" id="lg2-grid"></div>
-  <div class="options" id="lg2-options"></div>
   <div class="feedback" id="lg2-fb"></div>
+  <div class="options" id="lg2-options"></div>
 </div>
 
 <!-- ========== GAME 34: NUMBER GRID (Big Kids) ========== -->
-<div class="screen scrollable" id="screen-numgrid">
-  <div class="topbar">
+<div class="screen game" id="screen-numgrid">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="ng-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Number Grid</span>
+      <span class="game-round"><span id="ng-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="ng-prompt">Find the numbers! Tap them in order! 🔢</div>
   <div class="num-grid" id="ng-grid"></div>
-  <div class="options" id="ng-options"></div>
   <div class="feedback" id="ng-fb"></div>
+  <div class="options" id="ng-options"></div>
 </div>
 
 <!-- ========== GAME 5: DIVISION DASH ========== -->
-<div class="screen scrollable" id="screen-division">
-  <div class="topbar">
+<div class="screen game" id="screen-division">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="dv-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Division Dash</span>
+      <span class="game-round"><span id="dv-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="dv-prompt">Solve the division! Tap the answer! ➗</div>
   <div id="dv-hero-slot"></div>
-  <div class="options" id="dv-options"></div>
   <div class="feedback" id="dv-fb"></div>
+  <div class="options" id="dv-options"></div>
 </div>
 
 <!-- ========== GAME 6: MEASUREMENT MAGIC ========== -->
-<div class="screen scrollable" id="screen-measure">
-  <div class="topbar">
+<div class="screen game" id="screen-measure">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="mmg-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Measurement</span>
+      <span class="game-round"><span id="mmg-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="mmg-prompt">Which one is longer? Measure and compare! 📏</div>
-  <div class="compare-row" id="mmg-row"></div>
   <div class="feedback" id="mmg-fb"></div>
+  <div class="compare-row" id="mmg-row"></div>
 </div>
 
 <!-- ========== GAME 7: PATTERN FINDER ========== -->
-<div class="screen scrollable" id="screen-patfinder">
-  <div class="topbar">
+<div class="screen game" id="screen-patfinder">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="pf-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Pattern Finder</span>
+      <span class="game-round"><span id="pf-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="pf-prompt">What comes next? Find the pattern! 🔍</div>
   <div class="pattern-row" id="pf-row"></div>
-  <div class="options" id="pf-options"></div>
   <div class="feedback" id="pf-fb"></div>
+  <div class="options" id="pf-options"></div>
 </div>
 
 <!-- ========== GAME 8: WORD SCRAMBLE ========== -->
-<div class="screen scrollable" id="screen-wscramble">
-  <div class="topbar">
+<div class="screen game" id="screen-wscramble">
+  <div class="topbar game-topbar">
     <span class="topbar-left">
-      <button class="back-btn" onclick="goBack()" aria-label="Back to Class 1 to 3 - Big Kids">←</button>
-      <button class="home-btn" onclick="goHome()" aria-label="Go home">🏠</button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     </span>
-    <span id="ws-round">Round 1 / 10</span>
+    <span class="game-head">
+      <span class="game-name">Word Scramble</span>
+      <span class="game-round"><span id="ws-round">Round 1 / 10</span></span>
+    </span>
     <span class="topbar-right">
-      <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
   <div class="prompt" id="ws-prompt">Unscramble the word! Tap letters in order! 🔤</div>
@@ -1577,20 +1897,72 @@
   </div>
   <div class="wb-slots" id="ws-slots"></div>
   <div class="wb-tiles" id="ws-tiles"></div>
+  <div class="feedback" id="ws-fb"></div>
   <div class="trace-controls">
     <button class="btn btn-orange" onclick="wsReset()">🧽 Clear</button>
   </div>
-  <div class="feedback" id="ws-fb"></div>
+</div>
+
+<!-- ========== MORE / SETTINGS ========== -->
+<div class="screen more-screen" id="screen-more">
+  <div class="more-inner">
+    <div class="topbar more-topbar">
+      <span class="topbar-left">
+        <button type="button" class="back-chip" onclick="goBack()" aria-label="Back"><span aria-hidden="true">←</span> Back</button>
+      </span>
+      <span class="topbar-right">
+        <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      </span>
+    </div>
+    <h2 class="more-title"><span aria-hidden="true">⚙️</span> More &amp; Settings</h2>
+
+    <section class="more-card more-stars-card" aria-labelledby="more-stars-title">
+      <h3 class="more-card-title" id="more-stars-title">⭐ My Stars &amp; Certificate</h3>
+      <div class="cert-progress">
+        <div class="cert-progress-track"><div class="cert-progress-fill" id="cert-progress-fill"></div></div>
+        <p class="cert-progress-label" id="cert-progress-label">Collect 50 stars for your certificate!</p>
+      </div>
+      <div class="button-container">
+        <button type="button" class="btn btn-gold" onclick="openCertificate()">🏅 My Certificate</button>
+      </div>
+    </section>
+
+    <section class="more-card install-section" aria-labelledby="install-title">
+      <h3 class="more-card-title install-title" id="install-title">📲 Play on your phone</h3>
+      <p class="install-sub">Install the app for easy play anytime — it works offline too!</p>
+      <div class="install-buttons button-container">
+        <button type="button" class="btn btn-green install-btn platform-btn android" id="btn-install-android" onclick="installForAndroid()"><span class="platform-ic" aria-hidden="true">🤖</span> Download for Android</button>
+        <button type="button" class="btn btn-blue install-btn platform-btn ios" id="btn-install-ios" onclick="installForIOS()"><span class="platform-ic" aria-hidden="true">🍎</span> Download for iPhone / iPad</button>
+      </div>
+      <p id="install-note" class="install-note" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="more-card more-settings" aria-labelledby="more-settings-title">
+      <h3 class="more-card-title" id="more-settings-title">🔊 Sound &amp; Music</h3>
+      <div class="button-container">
+        <button type="button" class="btn btn-soft sound-btn" onclick="toggleSound()"><span class="nav-ic" aria-hidden="true">🔊</span> <span>Sound</span></button>
+        <button type="button" class="btn btn-soft music-toggle-btn" onclick="toggleMusicBtn()"><span class="nav-ic" aria-hidden="true">🎵</span> <span>Music</span></button>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <div class="total-stars">⭐ Total Stars: <span class="star-count">0</span></div>
+      <div class="footer-chips"><span>🎮 67 Games</span><span>📴 Works Offline</span><span>🆓 No Sign-Up</span></div>
+      <button type="button" class="parent-reset" onclick="resetProgress()">🔒 Parent: Reset Progress</button>
+      <p class="footer-tagline">Made with 💖 for little learners.</p>
+    </footer>
+  </div>
 </div>
 
 <!-- ========== CERTIFICATE ========== -->
 <div class="screen scrollable" id="screen-cert">
   <div class="topbar no-print">
-    <button class="back-btn" onclick="goBack()" aria-label="Back to home">←</button>
+    <button class="nav-btn back-btn" onclick="goBack()" aria-label="Back to home"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+    <button class="nav-btn home-btn" onclick="goHome()" aria-label="Go home"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     <span>My Certificate</span>
     <span class="topbar-right">
       <span class="stars">⭐ <span class="star-count">0</span></span>
-      <button class="sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+      <button class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
     </span>
   </div>
 
@@ -1631,7 +2003,7 @@
   <div class="trophy">🏆</div>
   <h1 id="win-title">Hooray! You did it!</h1>
   <p class="subtitle" id="win-sub">You are a superstar! 🌟</p>
-  <div>
+  <div class="win-actions">
     <button class="btn btn-green" onclick="replay()">🔁 Play Again</button>
     <button class="btn btn-orange" onclick="goBack()">↩ More Games</button>
     <button class="btn btn-blue"  onclick="goHome()">🏠 Home</button>

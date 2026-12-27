@@ -87,6 +87,8 @@ let soundOn = true;   // voice (speech synthesis) toggle
 let certName = "";    // remembered name on the certificate
 let musicOn = true;   // music preference (independent of voice toggle)
 let gamesWon = new Set(); // which games the child has completed
+let gameProgress = {};     // game screen id -> stars earned in that game (max 10)
+const GAME_PROGRESS_MAX = 10;
 
 /* ---------------- local progress persistence ---------------- */
 const STORAGE_KEY = "littlemindgames-progress-v1";
@@ -102,6 +104,14 @@ function loadProgress() {
     if (data && typeof data === "object") {
       stars = Number.isFinite(data.stars) ? Math.max(0, Math.floor(data.stars)) : 0;
       gamesWon = new Set(Array.isArray(data.gamesWon) ? data.gamesWon.filter(x => typeof x === "string") : []);
+      gameProgress = {};
+      if (data.gameProgress && typeof data.gameProgress === "object") {
+        for (const [key, value] of Object.entries(data.gameProgress)) {
+          if (typeof key === "string" && Number.isFinite(value)) {
+            gameProgress[key] = Math.max(0, Math.min(GAME_PROGRESS_MAX, Math.floor(value)));
+          }
+        }
+      }
       soundOn = data.soundOn !== false;
       musicOn = data.musicOn !== false;
       certName = typeof data.certName === "string" ? data.certName.slice(0, 24) : "";
@@ -114,6 +124,7 @@ function saveProgress() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       stars,
       gamesWon: [...gamesWon],
+      gameProgress,
       soundOn,
       musicOn,
       certName,
@@ -126,14 +137,14 @@ function resetProgress() {
   if (!window.confirm("Reset all stars, completed games and certificate progress? This cannot be undone.")) return;
   stars = 0;
   gamesWon = new Set();
+  gameProgress = {};
   certName = "";
   soundOn = true;
   musicOn = true;
   locked = false;
   saveProgress();
-  document.querySelectorAll(".sound-btn").forEach(b => b.textContent = "🔊");
-  const mb = $("music-btn");
-  if (mb) mb.textContent = "🎵";
+  syncSoundBtns();
+  syncMusicBtns();
   ensureMusicBus();
   if (musicGain) musicGain.gain.value = 1;
   updateMusicForScreen();
@@ -268,9 +279,24 @@ function stopMusic() {
   musicTrack = null;
 }
 
+function syncMusicBtns() {
+  const mb = $("music-btn");
+  if (mb) {
+    mb.textContent = musicOn ? "🎵" : "🔕";
+    mb.classList.toggle("off", !musicOn);
+    mb.setAttribute("aria-pressed", musicOn ? "true" : "false");
+  }
+  document.querySelectorAll(".music-toggle-btn").forEach(b => {
+    const ic = b.querySelector(".nav-ic");
+    if (ic) ic.textContent = musicOn ? "🎵" : "🔕";
+    b.classList.toggle("off", !musicOn);
+    b.setAttribute("aria-pressed", musicOn ? "true" : "false");
+  });
+}
+
 function toggleMusicBtn() {
   musicOn = !musicOn;
-  $("music-btn").textContent = musicOn ? "🎵" : "🔕";
+  syncMusicBtns();
   ensureMusicBus();
   if (musicGain) musicGain.gain.value = musicOn ? 1 : 0;
   if (musicOn) updateMusicForScreen();  // resume current screen's track
@@ -363,30 +389,111 @@ function speak(text, rate = 0.95, lang = "en-US") {
   } catch (e) { /* voice not available — game still works */ }
 }
 
+function syncSoundBtns() {
+  /* swap only the icon span — the "Sound" label must stay visible */
+  document.querySelectorAll(".sound-btn").forEach(b => {
+    const ic = b.querySelector(".nav-ic");
+    if (ic) ic.textContent = soundOn ? "🔊" : "🔇";
+    b.classList.toggle("off", !soundOn);
+    b.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  });
+}
+
 function toggleSound() {
   soundOn = !soundOn;
   if (!soundOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
-  document.querySelectorAll(".sound-btn").forEach(b => b.textContent = soundOn ? "🔊" : "🔇");
+  syncSoundBtns();
   if (soundOn) { ensureAudio(); sndPop(); }
   saveProgress();
 }
 
-/* ---------------- screens + stars ---------------- */
+/* ---------------- screens + stars + history navigation ---------------- */
 let navGeneration = 0; // guards delayed callbacks after navigation
+let currentViewIndex = 0;
+let historyReady = false;
+let renderingFromHistory = false;
+let lastHistoryView = "screen-welcome";
+let moreReturnView = "screen-welcome";
 
-function show(id) {
+const VIEW_HASH = {
+  "screen-welcome": "#welcome",
+  "screen-home": "#categories",
+  "screen-numbers": "#category/numbers",
+  "screen-letters": "#category/letters",
+  "screen-color-cat": "#category/color",
+  "screen-shapes-cat": "#category/shapes",
+  "screen-bigkids": "#category/bigkids",
+  "screen-more": "#more",
+  "screen-cert": "#certificate",
+};
+
+function viewHash(id) {
+  if (id === "screen-win") return "#win";
+  if (typeof GAME_CATEGORY !== "undefined" && GAME_CATEGORY[id]) return "#game/" + (mode || "");
+  return VIEW_HASH[id] || "#welcome";
+}
+
+/* keep browser history in sync with app navigation: every view change pushes
+   an entry (the win screen replaces its game entry instead) so the browser's
+   Back/Forward buttons walk the app exactly like the in-app Back button. */
+function syncHistory(id) {
+  if (!historyReady || renderingFromHistory) { lastHistoryView = id; return; }
+  const prev = lastHistoryView;
+  let replace = false;
+  if (id === "screen-win") replace = true;              // game entry becomes the win screen
+  else if (prev === "screen-win") replace = true;       // leaving the win screen never goes "forward" to it
+  else if (id === prev) replace = true;
+  const nextIdx = replace ? currentViewIndex : currentViewIndex + 1;
+  const state = { view: id, mode: mode || null, cat: lastCategory || null, idx: nextIdx };
+  if (replace) history.replaceState(state, "", viewHash(id));
+  else history.pushState(state, "", viewHash(id));
+  currentViewIndex = nextIdx;
+  lastHistoryView = id;
+}
+
+/* Park the small music button inside the active screen's topbar so it can
+   never cover game controls; it floats only on screens without a topbar. */
+function mountMusicBtn(id) {
+  const mb = $("music-btn");
+  if (!mb) return;
+  const screenEl = $(id);
+  let slot = null;
+  if (screenEl) {
+    if (id === "screen-home") slot = screenEl.querySelector(".hub-topbar");
+    else slot = screenEl.querySelector(".topbar-right");
+  }
+  if (slot) {
+    if (mb.parentElement !== slot) {
+      const before = slot.classList.contains("hub-topbar")
+        ? slot.querySelector(".more-chip")
+        : slot.querySelector(".sound-btn");
+      slot.insertBefore(mb, before && before.parentElement === slot ? before : null);
+    }
+    mb.classList.add("in-bar");
+  } else {
+    if (mb.parentElement !== document.body) document.body.appendChild(mb);
+    mb.classList.remove("in-bar");
+  }
+}
+
+function show(id, opts) {
   const target = $(id);
   if (!target) return;
+  const fromHistory = !!(opts && opts.fromHistory);
   navGeneration++;
   locked = false;
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
   target.classList.add("active");
+  mountMusicBtn(id);
+  document.body.classList.toggle("playing", target.classList.contains("game") || id === "screen-win");
   // clear transient reward particles so nothing floats over the next screen
   qsa(".fly-star, .sparkle").forEach(el => el.remove());
   if (id !== "screen-win") { stopConfetti(); stopStarPop(); }
   if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
   window.scrollTo(0, 0);
   updateMusicForScreen(); /* swap background music per game type */
+  if (fromHistory) lastHistoryView = id;
+  else syncHistory(id);
 }
 
 /* Delayed game callbacks are cancelled automatically if the child navigates
@@ -403,9 +510,54 @@ function updateStars() {
     void el.offsetWidth; /* restart the animation */
     el.classList.add("bump");
   });
+  /* Welcome screen: small star total + progress bar (200-star track) */
+  const ws = $("welcome-stars");
+  if (ws) ws.textContent = stars;
+  const wf = $("welcome-star-fill");
+  if (wf) wf.style.width = Math.min(100, (stars / 200) * 100) + "%";
+  /* Per-game star progress shown on the category game cards (x/10) */
+  document.querySelectorAll(".g-progress").forEach(el => {
+    const gid = el.getAttribute("data-progress-for");
+    const n = Math.min(GAME_PROGRESS_MAX, gameProgress[gid] || 0);
+    el.textContent = n + "/" + GAME_PROGRESS_MAX;
+  });
+  /* More screen: certificate progress (goal is CERT_STAR_GOAL, 50 stars) */
+  const fill = $("cert-progress-fill");
+  if (fill) fill.style.width = Math.min(100, (stars / CERT_STAR_GOAL) * 100) + "%";
+  const label = $("cert-progress-label");
+  if (label) label.textContent = stars >= CERT_STAR_GOAL
+    ? "🎉 Your certificate is ready — tap My Certificate!"
+    : `${stars} / ${CERT_STAR_GOAL} stars — ${CERT_STAR_GOAL - stars} more for your certificate!`;
 }
 
-function goHome() { mode = null; lastCategory = null; show("screen-home"); }
+/* Home = the Welcome screen (top of the app). LET'S START goes to Categories.
+   Jumping home rewinds the app history back to the base entry so the browser
+   Back button never walks forward into an old game. */
+function goHome() {
+  mode = null;
+  lastCategory = null;
+  if (historyReady && currentViewIndex > 0) {
+    history.go(-currentViewIndex);
+    return;
+  }
+  show("screen-welcome");
+}
+
+function startAdventure() {
+  ensureAudio(); sndPop();
+  mode = null;
+  lastCategory = null;
+  show("screen-home");
+}
+
+function openMore() {
+  const active = document.querySelector(".screen.active");
+  const id = active ? active.id : null;
+  moreReturnView = (id === "screen-home" || id === "screen-welcome") ? id : "screen-home";
+  ensureAudio(); sndPop();
+  mode = null;
+  show("screen-more");
+}
 
 /* ---------------- category navigation ---------------- */
 const CATEGORY_SCREENS = {
@@ -458,23 +610,84 @@ const GAME_CATEGORY = {
 };
 
 function showCategory(cat) {
-  if (CATEGORY_SCREENS[cat]) lastCategory = cat;
-  show(CATEGORY_SCREENS[cat] || "screen-home");
+  if (!CATEGORY_SCREENS[cat]) { show("screen-home"); return; }
+  lastCategory = cat;
+  mode = null;
+  show(CATEGORY_SCREENS[cat]);
 }
 
-/* Back = one level up (game -> its category, category/certificate -> Home).
-   Home (goHome) is the only button that jumps straight to the root. */
+/* Parent view used only when there is no history entry to go back to
+   (e.g. the app was opened directly on a view). */
+function parentView(id) {
+  if (id === "screen-win") {
+    return lastGameCategory ? CATEGORY_SCREENS[lastGameCategory] : "screen-home";
+  }
+  if (GAME_CATEGORY[id]) return CATEGORY_SCREENS[GAME_CATEGORY[id]] || "screen-home";
+  if (id === "screen-home") return "screen-welcome";
+  if (id === "screen-cert") return "screen-more";
+  if (id === "screen-more") return moreReturnView || "screen-welcome";
+  if (Object.values(CATEGORY_SCREENS).includes(id)) return "screen-home";
+  return null;
+}
+
+/* Back = one level up: game -> its category, category -> categories,
+   categories -> welcome, certificate -> more. Uses browser history so the
+   browser Back button and the in-app Back button always agree. */
 function goBack() {
   const active = document.querySelector(".screen.active");
   const id = active ? active.id : null;
-  if (!id || id === "screen-home") return;
-  mode = null; /* leaving a game discards its in-progress round, like goHome */
-  if (id === "screen-win") {
-    if (lastGameCategory) { showCategory(lastGameCategory); return; }
-    goHome(); return;
+  if (!id || id === "screen-welcome") return;
+  if (historyReady && currentViewIndex > 0) {
+    history.back();
+    return;
   }
-  if (GAME_CATEGORY[id]) { showCategory(GAME_CATEGORY[id]); return; }
-  goHome(); /* category screens and the certificate are one level below Home */
+  const parent = parentView(id);
+  mode = null;
+  if (parent) show(parent);
+  else goHome();
+}
+
+/* Re-render a view when the browser Back/Forward button (or our goBack via
+   history.back()) navigates to a history entry. */
+function restoreViewFromState(state) {
+  const id = state && state.view;
+  if (!id || !$(id)) { show("screen-welcome", { fromHistory: true }); return; }
+  lastCategory = state.cat || null;
+  currentViewIndex = Number.isFinite(state.idx) ? state.idx : 0;
+  renderingFromHistory = true;
+  try {
+    if (id === "screen-win") {
+      mode = state.mode || null;
+      show("screen-win", { fromHistory: true });
+    } else if (GAME_CATEGORY[id]) {
+      const m = state.mode;
+      if (m && GAME_STARTERS[m]) {
+        GAME_STARTERS[m](); // re-opens the game (mode set inside the starter); history push is suppressed
+      } else {
+        mode = null;
+        show(id, { fromHistory: true });
+      }
+    } else if (id === "screen-cert") {
+      openCertificate(); // sets mode = "cert" and shows the certificate
+    } else {
+      mode = state.mode || null;
+      show(id, { fromHistory: true });
+    }
+  } finally {
+    renderingFromHistory = false;
+    lastHistoryView = id;
+  }
+}
+
+function initHistory() {
+  if (historyReady) return;
+  historyReady = true;
+  const state = { view: "screen-welcome", mode: null, cat: null, idx: 0 };
+  history.replaceState(state, "", "#welcome");
+  currentViewIndex = 0;
+  lastHistoryView = "screen-welcome";
+  window.addEventListener("popstate", (e) => restoreViewFromState(e.state));
+  show("screen-welcome", { fromHistory: true });
 }
 
 /* ---------------- reward effects ---------------- */
@@ -513,6 +726,11 @@ function burstSparkles(x, y, n = 12) {
 
 function addStar(e) {
   stars++;
+  const activeScreen = document.querySelector(".screen.active");
+  if (activeScreen && activeScreen.classList.contains("game")) {
+    const gid = activeScreen.id;
+    gameProgress[gid] = Math.min(GAME_PROGRESS_MAX, (gameProgress[gid] || 0) + 1);
+  }
   updateStars();
   saveProgress();
   if (e && typeof e.clientX === "number" && e.clientX > 0) {
@@ -563,6 +781,28 @@ function spawnBubble() {
 }
 setInterval(() => { if (Math.random() < 0.75) spawnBubble(); }, 1400);
 
+function placeFbAboveControls(fb) {
+  if (!fb || !fb.parentElement) return;
+  const screen = fb.closest(".screen") || fb.parentElement;
+  const selectors = [
+    ".options", ".cmp-row", ".eo-row", ".compare-row", ".tile-grid", ".board-grid",
+    ".mem-grid", ".odd-grid", ".maze-grid", ".bingo-grid", ".vowel-grid",
+    ".shape-maze-grid", ".shape-mem-grid", ".sort-area", ".rm-picks", ".rm-slots",
+    ".trace-controls", ".trace-letter-row"
+  ];
+  for (const sel of selectors) {
+    const target = screen.querySelector(sel);
+    if (target && target.parentElement === fb.parentElement && target !== fb) {
+      const pos = fb.compareDocumentPosition(target);
+      if (pos & Node.DOCUMENT_POSITION_FOLLOWING) {
+        // already above target
+      } else {
+        fb.parentElement.insertBefore(fb, target);
+      }
+      return;
+    }
+  }
+}
 function clearFb(id) {
   const fb = $(id);
   fb.textContent = "";
@@ -570,11 +810,13 @@ function clearFb(id) {
 }
 function yayFb(id, msg) {
   const fb = $(id);
+  placeFbAboveControls(fb);
   fb.textContent = msg;
   fb.className = "feedback yay";
 }
 function ohFb(id, msg) {
   const fb = $(id);
+  placeFbAboveControls(fb);
   fb.textContent = msg;
   fb.className = "feedback oh";
 }
@@ -696,12 +938,25 @@ function makeMissingOptions(correct, exclude, count = 3) {
   return shuffle(opts);
 }
 
+/* Long word / shape-name answers get a smaller wrappable label class so
+   they stay readable inside the round option tiles on narrow phones.
+   Auto-width pill options (days/months, clock) already size to their text. */
+function fitOptLabel(b) {
+  if (!b || b.classList.contains("dm-opt") || b.classList.contains("clock-opt")) return;
+  const label = (b.textContent || "").replace(/\s+/g, " ").trim();
+  const letters = (label.match(/\p{L}/gu) || []).length;
+  if (letters >= 4) {
+    b.classList.add("opt-word", letters <= 5 ? "opt-w2" : letters <= 8 ? "opt-w3" : "opt-w4");
+  }
+}
+
 function renderOptions(boxId, values, handler, builder) {
   const box = $(boxId);
   box.innerHTML = "";
   values.forEach((v, i) => {
     const b = builder ? builder(v, i) : defaultOpt(v, i);
     const label = typeof v === "object" && v !== null ? (v.name || v[0] || String(v)) : String(v);
+    fitOptLabel(b);
     if (!b.getAttribute("aria-label")) b.setAttribute("aria-label", label);
     b.setAttribute("type", "button");
     b.onclick = (e) => handler(v, b, e);
@@ -2633,6 +2888,7 @@ function answerLogic(num, btn, e) {
 const TRACE_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 let traceIdx = 0, tracing = false, traceDone = new Set();
 let tCanvas, tCtx, tLetter = "A";
+let tracePathLen = 0, traceLast = null; // total CSS-px drawn for the current letter
 
 function startTracing() {
   ensureAudio(); sndPop();
@@ -2705,7 +2961,6 @@ function buildTraceLetterRow() {
     b.textContent = L;
     b.dataset.letter = L;
     b.onclick = () => {
-      if (traceDone.has(L)) return;
       sndPop();
       traceIdx = TRACE_LETTERS.indexOf(L);
       loadTraceLetter(L);
@@ -2717,14 +2972,15 @@ function buildTraceLetterRow() {
 
 function updateTraceLetterRow() {
   document.querySelectorAll(".trace-letter-btn").forEach(b => {
-    b.classList.toggle("active-letter", b.dataset.letter === tLetter && !traceDone.has(b.dataset.letter));
+    b.classList.toggle("active-letter", b.dataset.letter === tLetter);
     b.classList.toggle("done-letter", traceDone.has(b.dataset.letter));
   });
 }
 
 function loadTraceLetter(L) {
   tLetter = L;
-  $("tr-prompt").textContent = `Trace the letter ${L} with your finger! ☝️`;
+  tracePathLen = 0; traceLast = null;
+  $("tr-prompt").textContent = `Trace the letter ${L} with your finger! ☝️ Tap ✅ Done! when finished.`;
   speak(`Trace the letter ${L}`);
   updateTraceLetterRow();
   drawTraceLetter();
@@ -2768,6 +3024,7 @@ function traceStart(e) {
   tracing = true;
   try { tCanvas.setPointerCapture(e.pointerId); } catch (err) { /* capture optional */ }
   const p = tracePos(e);
+  traceLast = p;
   tCtx.fillStyle = "rgba(255,93,143,0.85)";
   tCtx.beginPath();
   tCtx.arc(p.x, p.y, 7, 0, Math.PI * 2);
@@ -2780,6 +3037,8 @@ function traceStart(e) {
 function traceMove(e) {
   if (!tracing || (e.pointerType === "mouse" && !e.buttons)) { traceEnd(); return; }
   const p = tracePos(e);
+  if (traceLast) tracePathLen += Math.hypot(p.x - traceLast.x, p.y - traceLast.y);
+  traceLast = p;
   tCtx.strokeStyle = "rgba(255,93,143,0.85)";
   tCtx.lineWidth = 14;
   tCtx.lineCap = "round";
@@ -2813,34 +3072,23 @@ function checkTraceCoverage() {
     }
   }
   const coverage = pink / total;
-  if (pink > 20 && coverage > 0.012 && !traceDone.has(tLetter)) {
+  // Only celebrate a real attempt at the letter: a dab or a short
+  // scribble must NOT count. Never auto-advance — the child stays
+  // on this letter until they tap ✅ Done! (traceNextLetter) or
+  // pick another letter from the row.
+  if (tracePathLen >= 160 && pink > 20 && coverage > 0.012 && !traceDone.has(tLetter)) {
     traceDone.add(tLetter);
     sndYay();
     addStar();
-    yayFb("tr-fb", `Wow! You traced ${tLetter}! ${pick(PRAISE)}`);
+    yayFb("tr-fb", `Wow! You traced ${tLetter}! ${pick(PRAISE)} Tap ✅ Done! for the next letter!`);
     speak(`${tLetter}! Beautiful!`);
     updateTraceLetterRow();
-    // auto-advance to the next unfinished letter after the current one
-    later(() => {
-      let nextL = null;
-      for (let k = 1; k <= TRACE_LETTERS.length; k++) {
-        const cand = TRACE_LETTERS[(traceIdx + k) % TRACE_LETTERS.length];
-        if (!traceDone.has(cand)) { nextL = cand; break; }
-      }
-      if (nextL) {
-        traceIdx = TRACE_LETTERS.indexOf(nextL);
-        loadTraceLetter(nextL);
-      } else {
-        $("tr-label").textContent = "All letters traced!";
-        winGame("You traced the whole alphabet! 🎊",
-          `You earned ${stars} star${stars === 1 ? "" : "s"}! Writing champion! ✏️`);
-      }
-    }, 1200);
   }
 }
 
 function traceClear() {
   sndPop();
+  tracePathLen = 0; traceLast = null;
   drawTraceLetter();
 }
 
@@ -2903,6 +3151,7 @@ const HINDI_TRACE_SET = [
 ];
 let htIdx = 0, htTracing = false, htDone = new Set();
 let htCanvas, htCtx, htLetter = "अ";
+let htPathLen = 0, htLast = null; // total CSS-px drawn for the current letter
 
 function startHindiTrace() {
   ensureAudio(); sndPop();
@@ -2949,7 +3198,6 @@ function buildHtLetterRow() {
     b.textContent = item.L;
     b.dataset.letter = item.L;
     b.onclick = () => {
-      if (htDone.has(item.L)) return;
       sndPop();
       htIdx = HINDI_TRACE_SET.findIndex(x => x.L === item.L);
       loadHtLetter(item.L);
@@ -2961,7 +3209,7 @@ function buildHtLetterRow() {
 
 function updateHtLetterRow() {
   document.querySelectorAll(".ht-letter-btn").forEach(b => {
-    b.classList.toggle("active-letter", b.dataset.letter === htLetter && !htDone.has(b.dataset.letter));
+    b.classList.toggle("active-letter", b.dataset.letter === htLetter);
     b.classList.toggle("done-letter", htDone.has(b.dataset.letter));
   });
 }
@@ -2970,6 +3218,7 @@ function htItem(L) { return HINDI_TRACE_SET.find(x => x.L === L); }
 
 function loadHtLetter(L) {
   htLetter = L;
+  htPathLen = 0; htLast = null;
   const it = htItem(L);
   $("ht-prompt").textContent = `अक्षर ${L} पर उंगली से लिखो! ☝️  (${it.word} ${it.emoji})`;
   speakHindi(`अक्षर ${L} लिखो`);
@@ -3023,6 +3272,7 @@ function htStart(e) {
   htTracing = true;
   try { htCanvas.setPointerCapture(e.pointerId); } catch (err) { /* capture optional */ }
   const p = htPos(e);
+  htLast = p;
   htCtx.fillStyle = "rgba(76,200,90,0.85)";
   htCtx.beginPath();
   htCtx.arc(p.x, p.y, 7, 0, Math.PI * 2);
@@ -3035,6 +3285,8 @@ function htStart(e) {
 function htMove(e) {
   if (!htTracing || (e.pointerType === "mouse" && !e.buttons)) { htEnd(); return; }
   const p = htPos(e);
+  if (htLast) htPathLen += Math.hypot(p.x - htLast.x, p.y - htLast.y);
+  htLast = p;
   htCtx.strokeStyle = "rgba(76,200,90,0.85)";
   htCtx.lineWidth = 14;
   htCtx.lineCap = "round";
@@ -3068,7 +3320,10 @@ function checkHtCoverage() {
     }
   }
   const coverage = green / total;
-  if (green > 20 && coverage > 0.012 && !htDone.has(htLetter)) {
+  // Only celebrate a real attempt (a dab / short scribble must not
+  // count). No auto-advance: stay on this letter until the child
+  // taps the "✅ आगे!" button or picks another letter.
+  if (htPathLen >= 160 && green > 20 && coverage > 0.012 && !htDone.has(htLetter)) {
     htDone.add(htLetter);
     sndYay();
     addStar();
@@ -3083,6 +3338,7 @@ function checkHtCoverage() {
 
 function htClear() {
   sndPop();
+  htPathLen = 0; htLast = null;
   drawHtLetter();
 }
 
@@ -5676,14 +5932,17 @@ function wsReset() {
    INIT: restore saved progress, sync toggles, enable offline PWA
    ============================================================ */
 loadProgress();
+syncSoundBtns();
+syncMusicBtns();
+initHistory();
 updateStars();
-document.querySelectorAll(".sound-btn").forEach(b => b.textContent = soundOn ? "🔊" : "🔇");
 const musicBtn = $("music-btn");
 if (musicBtn) {
   musicBtn.textContent = musicOn ? "🎵" : "🔕";
+  musicBtn.classList.toggle("off", !musicOn);
+  musicBtn.setAttribute("aria-pressed", musicOn ? "true" : "false");
   musicBtn.setAttribute("aria-label", "Toggle background music");
 }
-document.querySelectorAll(".sound-btn").forEach(b => b.setAttribute("aria-label", "Toggle sounds and speech"));
 
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && window.speechSynthesis) {
@@ -5727,9 +5986,17 @@ async function installForAndroid() {
     try {
       // prompt() returns a promise that rejects (NotAllowedError) when called
       // without a user gesture or if the prompt was already used — fall back
-      // to manual instructions. userChoice never settles if prompt() was
-      // rejected, so race it against a timeout: this function must not hang.
-      await promptEvent.prompt();
+      // to manual instructions. It can also stay pending forever when the
+      // browser suppresses the dialog (webviews, headless), and userChoice
+      // never settles if prompt() fails, so bound both: never hang silently.
+      const prompted = await Promise.race([
+        promptEvent.prompt().then(() => true, () => false),
+        new Promise((resolve) => setTimeout(() => resolve(false), 2000)),
+      ]);
+      if (!prompted) {
+        showInstallNote("To install: open browser menu (⋮) and tap \"Install app\" or \"Add to Home screen\".");
+        return;
+      }
       const choice = await Promise.race([
         promptEvent.userChoice,
         new Promise((resolve) => setTimeout(() => resolve({ outcome: "timeout" }), 10000)),

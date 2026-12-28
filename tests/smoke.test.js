@@ -267,6 +267,11 @@ check("68 game screens are no-scroll .screen.game",
 check("only menus keep .scrollable",
   (html.match(/class="screen[^"]*scrollable"/g) || []).length === 12 &&
   !/id="screen-win"[^>]*scrollable/.test(html));
+check("scrollable screens are fixed-height internal scrollers (mobile-safe)",
+  /\.screen\.scrollable \{[^}]*height: 100dvh;[^}]*max-height: 100dvh;[^}]*overflow-y: auto;[^}]*overflow-x: hidden;[^}]*overscroll-behavior: contain;[^}]*touch-action: pan-y;/.test(css) &&
+  /#screen-more \{[^}]*height: 100dvh;[^}]*overflow-y: auto;[^}]*overscroll-behavior: contain;/.test(css));
+check("navigation resets the internal scroll position",
+  /function show\([\s\S]*?target\.scrollTop = 0;/.test(js));
 check("game screens are height:100dvh with overflow hidden",
   /\.screen\.game \{\s*height: 100dvh;\s*max-height: 100dvh;\s*overflow: hidden;/.test(css));
 check("guess bar pinned to bottom in game screens",
@@ -349,8 +354,68 @@ check("All 30 Superstars starters are adaptive quiz games",
   games.filter((g) => g.category === "superstars").every((g) => new RegExp(`function ${g.starter}\(\).*?adaptive: true`, "s").test(js)));
 check("Adaptive quiz keeps the 10-round no-fail-retry model",
   /const QUIZ_ROUNDS = 10/.test(js) && /Try again!/.test(js) && !/quizLevel/.test(js.match(/function quizAnswer[\s\S]*?\n\}/)?.[0] || "") === false);
-check("service worker cache bumped for banner layout",
-  /CACHE_NAME\s*=\s*"littlemindgames-v18"/.test(sw));
+check("service worker cache bumped for scroll + update prompt",
+  /CACHE_NAME\s*=\s*"littlemindgames-v29"/.test(sw));
+check("welcome levels pill uses a larger font size",
+  /\.welcome-levels \{[\s\S]*?font-size: clamp\(12\.5px, 3\.6vw, 15px\);/.test(css));
+check("master shell: header chrome, main with all screens, footer overlays",
+  (() => {
+    const headerOpen = html.indexOf('<header class="app-shell-header">');
+    const mainOpen = html.indexOf('<main id="app-main">');
+    const mainClose = html.indexOf("</main>");
+    const footerOpen = html.indexOf('<footer class="app-shell-footer">');
+    return headerOpen >= 0 && headerOpen < mainOpen && mainOpen < mainClose && mainClose < footerOpen &&
+      html.indexOf('id="music-btn"') > headerOpen && html.indexOf('id="music-btn"') < mainOpen &&
+      html.indexOf('id="confetti"') > headerOpen && html.indexOf('id="confetti"') < mainOpen &&
+      html.indexOf('id="screen-welcome"') > mainOpen && html.indexOf('id="screen-win"') < mainClose &&
+      html.indexOf('id="sw-update-banner"') > footerOpen && html.indexOf('id="serial-badge"') > footerOpen;
+  })());
+check("update prompt buttons are centered in the banner",
+  /\.sw-update-banner \{[^}]*justify-content: center;/.test(css) &&
+  /\.sw-update-text \{ flex: 1 1 100%; \}/.test(css));
+check("LET'S START has extra space below the stars card, welcome spacing otherwise kept",
+  /\.cta-start \{[\s\S]*?margin-top: clamp\(14px, 2\.4dvh, 22px\);/.test(css) &&
+  /\.welcome-inner \{[\s\S]*?gap: clamp\(8px, 1\.9dvh, 16px\);/.test(css) &&
+  /\.cta-start \{ min-height: 48px; margin-top: 12px; \}/.test(css));
+check("welcome upper stack has breathing room on short screens too",
+  /@media \(max-height: 700px\) and \(max-width: 600px\) \{[\s\S]*?\.welcome-inner \{ gap: 9px; \}[\s\S]*?\.welcome-hero \{ width: min\(56vw, 210px\); \}/.test(css));
+check("Play Games button sits below Browse-all and opens a new blank page",
+  (() => {
+    const browse = html.indexOf("Browse all categories instead");
+    const play = html.indexOf("Play Games");
+    return browse >= 0 && play > browse &&
+      /<button type="button" class="text-link play-games-btn" onclick="openPlayGames\(\)">▶ Play Games<\/button>/.test(html) &&
+      /function openPlayGames\(\) \{[\s\S]*?window\.open\("about:blank", "_blank"/.test(js) &&
+      /\.play-games-btn \{[^}]*#FF8B2A/.test(css);
+  })());
+check("taller subject cards still fit Browse-all + Play Games without scrolling",
+  /\.subject-card \{ gap: 5px; padding: 18px 12px; border-radius: 24px; \}/.test(css) &&
+  /#screen-subject \.subject-emoji \{ font-size: clamp\(34px, 8vw, 42px\);/.test(css) &&
+  /#screen-subject \.cat-inner \{ gap: 8px; \}/.test(css) &&
+  /#screen-subject \.cat-header \{ padding: 8px 12px; \}/.test(css) &&
+  /\.subject-grid \{ gap: 8px; \}/.test(css));
+check("subject screen keeps its scrollable fallback for future games",
+  /<div class="screen scrollable" id="screen-subject">/.test(html) &&
+  /\.screen\.scrollable \{[^}]*height: 100dvh;[^}]*overflow-y: auto;/.test(css));
+check("Back/Home pills are always labelled with icon tiles",
+  /\.back-btn \.nav-label, \.home-btn \.nav-label \{[^}]*position: static;[^}]*white-space: nowrap;/.test(css) &&
+  /\.back-btn \.nav-ic, \.home-btn \.nav-ic \{[^}]*border-radius: 50%;/.test(css));
+check("Browse all categories is a pill button, not an underlined text link",
+  /\.text-link \{[^}]*border-radius: 999px;[^}]*text-decoration: none;/.test(css) &&
+  /<button type="button" class="text-link" onclick="show\('screen-home'\)">🎮 Browse all categories instead<\/button>/.test(html));
+check("service worker waits for user before activating an update",
+  (() => {
+    const install = sw.match(/addEventListener\("install"[\s\S]*?(?=addEventListener\("message")/);
+    return !!install && !/self\.skipWaiting\(\)/.test(install[0]) &&
+      /addEventListener\("message"[\s\S]*?type === "SKIP_WAITING"[\s\S]*?self\.skipWaiting\(\)/.test(sw);
+  })());
+check("update prompt: banner in HTML, updatefound/controllerchange handling in JS",
+  /id="sw-update-banner"[^>]*hidden/.test(html) &&
+  /onclick="applySwUpdate\(\)"/.test(html) && /onclick="dismissSwUpdate\(\)"/.test(html) &&
+  /function applySwUpdate\(\)[\s\S]*?postMessage\(\{ type: "SKIP_WAITING" \}\)/.test(js) &&
+  /addEventListener\("updatefound"/.test(js) &&
+  /addEventListener\("controllerchange"[\s\S]*?if \(swUpdateAccepted\) location\.reload\(\)/.test(js) &&
+  /reg\.update\(\)/.test(js));
 check("service worker caches every js/css module and no stale monoliths",
   [...jsFiles, ...cssFiles].every((f) => sw.includes('"./' + f + '"'))
   && !/"\.\/(base\.js|styles\.css)"/.test(sw),

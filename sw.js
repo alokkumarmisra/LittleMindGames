@@ -2,7 +2,7 @@
    Only same-origin static assets are cached; external requests are ignored
    so they can never break offline loading. Bump CACHE_NAME on any
    asset change so stale caches are purged on activate. */
-const CACHE_NAME = "littlemindgames-v18";
+const CACHE_NAME = "littlemindgames-v29";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -50,11 +50,19 @@ const CORE_ASSETS = [
 ];
 
 self.addEventListener("install", (event) => {
+  /* No skipWaiting() here: the new worker stays "waiting" so the page
+     can prompt the user to update first (see 23-init.js). The page
+     sends SKIP_WAITING only after the user taps "Update now". */
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => cache.addAll(CORE_ASSETS))
-      .then(() => self.skipWaiting())
   );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener("activate", (event) => {

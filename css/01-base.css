@@ -70,9 +70,20 @@
   .screen.active { display: flex; }
   .screen.scrollable {
     justify-content: flex-start;
+    /* Fixed viewport height so overflow-y actually engages: with only
+       min-height the box grew with its content and scrolling fell back
+       to the document, which mobile browsers handle inconsistently
+       (100dvh + overflow-x:hidden on html/body). Internal scrolling
+       with overscroll containment works the same everywhere. */
+    height: 100dvh;
+    max-height: 100dvh;
     overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
     -webkit-overflow-scrolling: touch;
   }
+  .screen.scrollable > * { min-height: 0; min-width: 0; }
 
   /* JS-rendered stage containers (children carry their own layout/inline styles) */
   .shape-build-stage, .symmetry-stage, .shape-mem-grid, .build-pat-row,

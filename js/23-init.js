@@ -103,9 +103,59 @@ function installForIOS() {
     showInstallNote("To install on iPhone/iPad:\n1. Open this page in Safari on your iPhone/iPad.\n2. Tap Share (⬆️).\n3. Tap \"Add to Home Screen\".\n4. Tap \"Add\".\n\nOn Android, use the Android button instead.");
   }
 }
+/* ============================================================
+   SERVICE-WORKER UPDATES: prompt before activating a new build.
+   The worker no longer skipWaits on install, so a new deployment
+   waits until the user taps "Update now" in the banner below.
+   ============================================================ */
+let swWaitingWorker = null;
+let swUpdateAccepted = false;
+
+function showSwUpdateBanner() {
+  const el = document.getElementById("sw-update-banner");
+  if (el) el.hidden = false;
+}
+function dismissSwUpdate() {
+  const el = document.getElementById("sw-update-banner");
+  if (el) el.hidden = true;
+}
+function applySwUpdate() {
+  if (!swWaitingWorker) { dismissSwUpdate(); return; }
+  swUpdateAccepted = true; /* controllerchange below reloads only after this */
+  dismissSwUpdate();
+  swWaitingWorker.postMessage({ type: "SKIP_WAITING" });
+}
+
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (swUpdateAccepted) location.reload();
+  });
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {
+    navigator.serviceWorker.register("./sw.js").then((reg) => {
+      const offerUpdate = (worker) => {
+        if (worker && navigator.serviceWorker.controller) {
+          swWaitingWorker = worker;
+          showSwUpdateBanner();
+        }
+      };
+      /* An update may already be waiting from a previous session. */
+      offerUpdate(reg.waiting);
+      reg.addEventListener("updatefound", () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener("statechange", () => {
+          if (nw.state === "installed") offerUpdate(nw);
+        });
+      });
+      /* Re-check whenever the app returns to the foreground and
+         periodically while it stays open, so a new deployment is
+         offered without waiting for a manual refresh. */
+      reg.update().catch(() => {});
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) reg.update().catch(() => {});
+      });
+      setInterval(() => { if (!document.hidden) reg.update().catch(() => {}); }, 60000);
+    }).catch(() => {
       /* offline caching is optional — games still work normally */
     });
   });

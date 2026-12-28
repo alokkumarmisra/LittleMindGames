@@ -643,6 +643,46 @@ button { -webkit-tap-highlight-color: transparent; }
 .back-btn  { background: linear-gradient(180deg, #9CD8FF, #5CB3F4 60%, #3D98DD); }
 .home-btn  { background: linear-gradient(180deg, #A8EFBE, #63D486 60%, #45BC6B); }
 .sound-btn { background: linear-gradient(180deg, #D3B8FF, #A981F7 60%, #8A5CE6); }
+/* Back / Home are always labelled candy pills (Sound stays icon-only
+   until wide screens): a white ring, icon tile and 3D base shadow
+   make the two destinations unmistakable at a glance. */
+.back-btn, .home-btn {
+  min-height: 38px;
+  padding: 0 12px;
+  gap: 7px;
+  border: 2px solid rgba(255, 255, 255, .92);
+  box-shadow: 0 4px 0 rgba(52, 75, 115, .22), 0 8px 16px rgba(52, 75, 115, .18),
+              inset 0 2px 0 rgba(255, 255, 255, .55), inset 0 -3px 6px rgba(0, 0, 0, .12);
+}
+.back-btn .nav-label, .home-btn .nav-label {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  clip: auto;
+  clip-path: none;
+  overflow: visible;
+  white-space: nowrap;
+  font-size: 13px;
+  letter-spacing: .4px;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .28);
+}
+.back-btn .nav-ic, .home-btn .nav-ic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .30);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, .65), 0 1px 2px rgba(0, 0, 0, .15);
+  font-size: 14px;
+  transition: transform .12s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .back-btn:hover .nav-ic { transform: translateX(-2px); }
+  .home-btn:hover .nav-ic { transform: translateX(2px); }
+}
 .nav-btn:hover { filter: brightness(1.05) saturate(1.05); }
 .nav-btn:active { transform: translateY(2px) scale(.96); box-shadow: 0 1px 0 rgba(52, 75, 115, .16), 0 3px 6px rgba(52, 75, 115, .12); }
 .nav-btn.off { filter: grayscale(.65) brightness(.95); opacity: .85; }
@@ -650,19 +690,22 @@ button { -webkit-tap-highlight-color: transparent; }
 .back-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  min-height: 34px;
-  padding: 0 12px;
-  border: none;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 2px solid rgba(255, 255, 255, .92);
   border-radius: 999px;
   background: linear-gradient(180deg, #9CD8FF, #5CB3F4 60%, #3D98DD);
   color: #fff;
   font-family: var(--font-body);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 800;
+  letter-spacing: .4px;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .28);
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: 0 3px 0 rgba(52, 75, 115, .16), 0 5px 10px rgba(52, 75, 115, .12), inset 0 2px 0 rgba(255, 255, 255, .45);
+  box-shadow: 0 4px 0 rgba(52, 75, 115, .22), 0 8px 16px rgba(52, 75, 115, .18),
+              inset 0 2px 0 rgba(255, 255, 255, .55), inset 0 -3px 6px rgba(0, 0, 0, .12);
   transition: transform .12s ease, box-shadow .12s ease, filter .15s ease;
 }
 .back-chip:hover { filter: brightness(1.05); }
@@ -706,7 +749,7 @@ button { -webkit-tap-highlight-color: transparent; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(5px, 1.3dvh, 11px);
+  gap: clamp(8px, 1.9dvh, 16px);
   text-align: center;
 }
 .welcome-hero {
@@ -799,11 +842,11 @@ button { -webkit-tap-highlight-color: transparent; }
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 5px 13px;
+  padding: 6px 15px;
   border-radius: 999px;
   background: rgba(255, 255, 255, .8);
   color: #4B6A9A;
-  font-size: clamp(10.5px, 2.9vw, 12.5px);
+  font-size: clamp(12.5px, 3.6vw, 15px);
   font-weight: 800;
   white-space: nowrap;
   box-shadow: 0 3px 0 rgba(52, 75, 115, .08), inset 0 0 0 1.5px rgba(255, 255, 255, .9);
@@ -873,6 +916,10 @@ button { -webkit-tap-highlight-color: transparent; }
   transition: width .6s ease;
 }
 .cta-start {
+  /* Stars card sits directly above: extra breathing room here only, so
+     .welcome-inner's base gap / padding / margins stay as they are
+     for every other row. */
+  margin-top: clamp(14px, 2.4dvh, 22px);
   appearance: none;
   border: none;
   cursor: pointer;
@@ -1509,9 +1556,60 @@ button { -webkit-tap-highlight-color: transparent; }
 /* ---------------- MORE / SETTINGS ---------------- */
 #screen-more {
   justify-content: flex-start;
+  /* Same fixed-height internal scrolling as .screen.scrollable */
+  height: 100dvh;
+  max-height: 100dvh;
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   -webkit-overflow-scrolling: touch;
   padding: calc(8px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));
+}
+/* ---------------- SERVICE-WORKER UPDATE PROMPT ---------------- */
+.sw-update-banner {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  /* Text takes the full first line; this centers the button row below it. */
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 18px;
+  border: 2px solid rgba(255, 255, 255, .95);
+  background: linear-gradient(135deg, #FFF3C4, #FFE98A);
+  box-shadow: 0 10px 24px rgba(52, 75, 115, .25);
+  font-weight: 800;
+  color: #5B4312;
+}
+.sw-update-banner[hidden] { display: none; }
+.sw-update-text { flex: 1 1 100%; }
+.sw-update-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 9px 16px;
+  font: inherit;
+  font-weight: 800;
+  color: #fff;
+  background: #E23A72;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #D42E66;
+}
+.sw-update-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #D42E66; }
+.sw-update-later {
+  border: none;
+  border-radius: 999px;
+  padding: 9px 14px;
+  font: inherit;
+  font-weight: 800;
+  color: #5B4312;
+  background: rgba(255, 255, 255, .8);
+  cursor: pointer;
 }
 .more-inner {
   width: 100%;
@@ -1673,6 +1771,9 @@ button { -webkit-tap-highlight-color: transparent; }
   .topbar { padding: 4px 6px; gap: 4px; border-radius: 18px; }
   .topbar-left, .topbar-right { gap: 4px; }
   .nav-btn { min-height: 34px; padding: 0 7px; }
+  .back-btn, .home-btn { min-height: 36px; padding: 0 10px; }
+  .back-btn .nav-ic, .home-btn .nav-ic { width: 20px; height: 20px; font-size: 13px; }
+  .text-link { font-size: 14px; padding: 9px 16px; }
   .topbar .stars, .hub-topbar .stars { padding: 4px 7px; font-size: 11.5px; }
   .topbar-right #music-btn.in-bar, .hub-topbar #music-btn.in-bar { width: 30px; height: 30px; font-size: 13px; }
   #screen-welcome, #screen-home, .cat-screen, #screen-more { padding-left: 8px; padding-right: 8px; }
@@ -1744,14 +1845,14 @@ button { -webkit-tap-highlight-color: transparent; }
   .welcome-inner .cta-start { width: min(100%, 310px); }
 }
 @media (max-height: 700px) and (max-width: 600px) {
-  .welcome-inner { gap: 4px; }
-  .welcome-hero { width: min(62vw, 230px); }
+  .welcome-inner { gap: 9px; }
+  .welcome-hero { width: min(56vw, 210px); }
   .welcome-title { font-size: clamp(20px, 5.8vw, 26px); }
   .welcome-levels { padding: 3px 10px; }
   .welcome-games-pill { padding: 4px 14px 5px; }
   .welcome-stars-card { padding: 5px 10px; }
   .welcome-star-ic { font-size: 18px; }
-  .cta-start { min-height: 48px; }
+  .cta-start { min-height: 48px; margin-top: 12px; }
   .hub-inner { gap: 5px; }
   #screen-home .hero-header { padding-top: 0; }
   .cat-card, .cat-decor { min-height: 110px; }
@@ -2197,7 +2298,31 @@ button:active, .opt:active, .tile:active, .shape-btn:active, .eo-btn:active,
 .mc-btn:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.16); }
 .mc-btn-alt { background:#fff; color:#2F4B7C; }
 .class-grid, .subject-grid { width:100%; max-width:860px; }
+.subject-grid { gap: 8px; }
 .class-card, .subject-card { display:flex; flex-direction:column; align-items:center; gap:6px; padding:20px 14px; border:0; border-radius:26px; cursor:pointer; font-family:var(--font-body, Nunito, sans-serif); color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.18); box-shadow:var(--shadow-soft, 0 10px 24px rgba(52,75,115,.12)); transition:transform .15s ease; }
+/* Subject cards are taller (roomier emoji/name/meta) for a beautified
+   look. The height is paid for on this screen only — tighter header,
+   topbar, gaps and button margins below — so Browse-all and Play Games
+   still sit vertically under the grid without scrolling. If more
+   subjects/games are added later, #screen-subject keeps its
+   .scrollable internal scroller (100dvh + overflow-y: auto) and the
+   page scrolls automatically instead of clipping. */
+.subject-card { gap: 5px; padding: 18px 12px; border-radius: 24px; }
+#screen-subject { padding-top: 8px; padding-bottom: 10px; }
+#screen-subject .cat-inner { gap: 8px; }
+#screen-subject .topbar { padding: 3px 6px; }
+#screen-subject .topbar .nav-btn { min-height: 36px; }
+#screen-subject .cat-header { padding: 8px 12px; }
+#screen-subject .cat-title { font-size: clamp(16px, 4.2vw, 22px); }
+#screen-subject .path-note { margin-top: 12px; }
+#screen-subject .play-games-note { margin-top: 8px; }
+/* Extra squeeze on short screens so both buttons stay visible. */
+@media (max-height: 700px) {
+  .subject-card { gap: 4px; padding: 13px 10px; }
+  #screen-subject .subject-emoji { font-size: 29px; }
+  #screen-subject .path-note { margin-top: 10px; }
+  #screen-subject .play-games-note { margin-top: 6px; }
+}
 .class-card:hover, .subject-card:hover { transform:translateY(-4px) scale(1.02); }
 .class-card.selected { outline:4px solid #FFD23F; outline-offset:2px; }
 .class-emoji, .subject-emoji { font-size:clamp(34px,8vw,48px); }
@@ -2205,6 +2330,11 @@ button:active, .opt:active, .tile:active, .shape-btn:active, .eo-btn:active,
 .class-name, .subject-name { font-family:var(--font-display, Fredoka, Nunito, sans-serif); font-size:clamp(17px,4vw,22px); font-weight:700; }
 .class-desc { font-size:clamp(12px,3vw,14px); font-weight:700; opacity:.95; text-align:center; }
 .class-count, .subject-meta { font-size:clamp(12px,3vw,14px); font-weight:800; background:rgba(255,255,255,.85); color:#2F4B7C; padding:4px 12px; border-radius:999px; text-shadow:none; }
+/* Subject-card contents (after the shared rules above, so these win):
+   larger emoji and name fill the taller card without crowding. */
+#screen-subject .subject-emoji { font-size: clamp(34px, 8vw, 42px); line-height: 1; }
+#screen-subject .subject-name { font-size: clamp(17px, 4.3vw, 21px); line-height: 1.15; }
+#screen-subject .subject-meta { font-size: clamp(12px, 3vw, 13.5px); padding: 4px 12px; line-height: 1.25; }
 .class-grid .class-card:nth-child(1) { background:linear-gradient(160deg,#BFF0CF,#3DBB6B); }
 .class-grid .class-card:nth-child(2) { background:linear-gradient(160deg,#FFE3B3,#FF8B2A); }
 .class-grid .class-card:nth-child(3) { background:linear-gradient(160deg,#D9C6FF,#8B5CF0); }
@@ -2222,8 +2352,39 @@ button:active, .opt:active, .tile:active, .shape-btn:active, .eo-btn:active,
 .path-next-btn { border:0; border-radius:999px; padding:12px 22px; font-family:var(--font-display, Fredoka, Nunito, sans-serif); font-weight:700; font-size:clamp(15px,4vw,18px); background:#FF8B2A; color:#fff; box-shadow:0 4px 0 rgba(0,0,0,.16); cursor:pointer; }
 .path-section { width:100%; max-width:860px; margin:0 auto 18px; }
 .path-skill { font-family:var(--font-display, Fredoka, Nunito, sans-serif); color:#2F4B7C; margin:14px 0 10px; font-size:clamp(17px,4.5vw,22px); }
-.path-note { text-align:center; }
-.text-link { border:0; background:none; color:#3AA0E8; font-family:var(--font-body, Nunito, sans-serif); font-weight:800; font-size:15px; cursor:pointer; text-decoration:underline; }
+.path-note { text-align:center; margin: 18px 0 4px; }
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 2px solid #3AA0E8;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FFFFFF, #E8F5FF 60%, #D6ECFF);
+  color: #1E7FC4;
+  font-family: var(--font-body, Nunito, sans-serif);
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: .2px;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 4px 0 rgba(58, 160, 232, .35), 0 8px 16px rgba(52, 75, 115, .12), inset 0 2px 0 rgba(255, 255, 255, .9);
+  transition: transform .12s ease, box-shadow .12s ease, filter .15s ease;
+}
+.text-link:hover { filter: brightness(1.04) saturate(1.1); }
+.text-link:active { transform: translateY(3px) scale(.97); box-shadow: 0 1px 0 rgba(58, 160, 232, .35), 0 4px 8px rgba(52, 75, 115, .12); }
+/* Play Games sits directly under Browse-all as the primary (orange) action. */
+.play-games-note { margin: 10px 0 4px; }
+.play-games-btn {
+  border: 2px solid rgba(255, 255, 255, .92);
+  background: linear-gradient(180deg, #FFC06B, #FF8B2A 55%, #F26D00);
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .28);
+  box-shadow: 0 4px 0 rgba(52, 75, 115, .22), 0 8px 16px rgba(52, 75, 115, .15),
+              inset 0 2px 0 rgba(255, 255, 255, .55), inset 0 -3px 6px rgba(0, 0, 0, .12);
+}
+.play-games-btn:active { transform: translateY(3px) scale(.97); box-shadow: 0 1px 0 rgba(52, 75, 115, .22), 0 4px 8px rgba(52, 75, 115, .15); }
 .game-card.next-up { outline:4px solid #FFD23F; outline-offset:2px; }
 .g-next { position:absolute; top:8px; right:8px; background:#FFD23F; color:#2F4B7C; font-weight:800; font-size:12px; padding:3px 9px; border-radius:999px; z-index:2; }
 .game-card { position:relative; }

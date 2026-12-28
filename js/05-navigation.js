@@ -101,6 +101,7 @@ function show(id, opts) {
   if (id !== "screen-win") { stopConfetti(); stopStarPop(); }
   if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
   window.scrollTo(0, 0);
+  target.scrollTop = 0; /* scrollable screens scroll internally, not the document */
   updateSerialBadge(id);
   updateMusicForScreen(); /* swap background music per game type */
   if (fromHistory) lastHistoryView = id;
@@ -152,6 +153,12 @@ function goHome() {
     return;
   }
   show("screen-welcome");
+}
+
+/* "Play Games" opens a fresh blank page in a new tab; the app itself
+   stays untouched on the current screen. */
+function openPlayGames() {
+  window.open("about:blank", "_blank", "noopener");
 }
 
 function startAdventure() {

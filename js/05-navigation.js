@@ -1,0 +1,300 @@
+/* 05-navigation.js — Screen switching, history/popstate, category and win navigation. Load order matters: classic (non-module) scripts share one global scope. */
+/* ---------------- screens + stars + history navigation ---------------- */
+let navGeneration = 0; // guards delayed callbacks after navigation
+let currentViewIndex = 0;
+let historyReady = false;
+let renderingFromHistory = false;
+let lastHistoryView = "screen-welcome";
+let moreReturnView = "screen-welcome";
+
+const VIEW_HASH = {
+  "screen-welcome": "#welcome",
+  "screen-home": "#categories",
+  "screen-numbers": "#category/numbers",
+  "screen-letters": "#category/letters",
+  "screen-color-cat": "#category/color",
+  "screen-shapes-cat": "#category/shapes",
+  "screen-bigkids": "#category/bigkids",
+  "screen-superstars": "#category/superstars",
+  "screen-daily": "#daily",
+  "screen-class": "#class",
+  "screen-subject": "#subjects",
+  "screen-path": "#path",
+  "screen-more": "#more",
+  "screen-cert": "#certificate",
+};
+
+function viewHash(id) {
+  if (id === "screen-win") return "#win";
+  if (id === "screen-quiz") return "#game/" + (mode || "");
+  if (typeof GAME_CATEGORY !== "undefined" && GAME_CATEGORY[id]) return "#game/" + (mode || "");
+  return VIEW_HASH[id] || "#welcome";
+}
+
+/* keep browser history in sync with app navigation: every view change pushes
+   an entry (the win screen replaces its game entry instead) so the browser's
+   Back/Forward buttons walk the app exactly like the in-app Back button. */
+function syncHistory(id) {
+  if (!historyReady || renderingFromHistory) { lastHistoryView = id; return; }
+  const prev = lastHistoryView;
+  let replace = false;
+  if (id === "screen-win") replace = true;              // game entry becomes the win screen
+  else if (prev === "screen-win") replace = true;       // leaving the win screen never goes "forward" to it
+  else if (id === prev) replace = true;
+  const nextIdx = replace ? currentViewIndex : currentViewIndex + 1;
+  const state = { view: id, mode: mode || null, cat: lastCategory || null, band: currentBand ?? selectedBand ?? null, subject: currentSubject || null, idx: nextIdx };
+  if (replace) history.replaceState(state, "", viewHash(id));
+  else history.pushState(state, "", viewHash(id));
+  currentViewIndex = nextIdx;
+  lastHistoryView = id;
+}
+
+/* Park the small music button inside the active screen's topbar so it can
+   never cover game controls; it floats only on screens without a topbar. */
+function mountMusicBtn(id) {
+  const mb = $("music-btn");
+  if (!mb) return;
+  const screenEl = $(id);
+  let slot = null;
+  if (screenEl) {
+    if (id === "screen-home") slot = screenEl.querySelector(".hub-topbar");
+    else slot = screenEl.querySelector(".topbar-right");
+  }
+  if (slot) {
+    if (mb.parentElement !== slot) {
+      const before = slot.classList.contains("hub-topbar")
+        ? slot.querySelector(".more-chip")
+        : slot.querySelector(".sound-btn");
+      slot.insertBefore(mb, before && before.parentElement === slot ? before : null);
+    }
+    mb.classList.add("in-bar");
+  } else {
+    if (mb.parentElement !== document.body) document.body.appendChild(mb);
+    mb.classList.remove("in-bar");
+  }
+}
+
+/* Game serials are derived from the GAMES registry (see below). */
+function updateSerialBadge(id) {
+  const badge = $("serial-badge");
+  if (!badge) return;
+  const target = $(id);
+  if (target && target.classList.contains("game")) {
+    const n = id === "screen-quiz" ? QUIZ_SERIAL[mode] : GAME_SERIAL[id];
+    if (n) { badge.textContent = "Game #" + n; badge.hidden = false; return; }
+  }
+  badge.hidden = true;
+}
+
+function show(id, opts) {
+  const target = $(id);
+  if (!target) return;
+  const fromHistory = !!(opts && opts.fromHistory);
+  navGeneration++;
+  locked = false;
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  target.classList.add("active");
+  mountMusicBtn(id);
+  document.body.classList.toggle("playing", target.classList.contains("game") || id === "screen-win");
+  // clear transient reward particles so nothing floats over the next screen
+  qsa(".fly-star, .sparkle").forEach(el => el.remove());
+  if (id !== "screen-win") { stopConfetti(); stopStarPop(); }
+  if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  window.scrollTo(0, 0);
+  updateSerialBadge(id);
+  updateMusicForScreen(); /* swap background music per game type */
+  if (fromHistory) lastHistoryView = id;
+  else syncHistory(id);
+}
+
+/* Delayed game callbacks are cancelled automatically if the child navigates
+   away or restarts the game before the timer fires. */
+function later(fn, ms) {
+  const gen = navGeneration;
+  return setTimeout(() => { if (gen === navGeneration) fn(); }, ms);
+}
+
+function updateStars() {
+  document.querySelectorAll(".star-count").forEach(el => {
+    el.textContent = stars;
+    el.classList.remove("bump");
+    void el.offsetWidth; /* restart the animation */
+    el.classList.add("bump");
+  });
+  /* Welcome screen: small star total + progress bar (200-star track) */
+  const ws = $("welcome-stars");
+  if (ws) ws.textContent = stars;
+  const wf = $("welcome-star-fill");
+  if (wf) wf.style.width = Math.min(100, (stars / 200) * 100) + "%";
+  /* Per-game star progress shown on the category game cards (x/10) */
+  document.querySelectorAll(".g-progress").forEach(el => {
+    const gid = el.getAttribute("data-progress-for");
+    const n = Math.min(GAME_PROGRESS_MAX, gameProgress[gid] || 0);
+    el.textContent = n + "/" + GAME_PROGRESS_MAX;
+  });
+  /* More screen: certificate progress (goal is CERT_STAR_GOAL, 50 stars) */
+  const fill = $("cert-progress-fill");
+  if (fill) fill.style.width = Math.min(100, (stars / CERT_STAR_GOAL) * 100) + "%";
+  const label = $("cert-progress-label");
+  if (label) label.textContent = stars >= CERT_STAR_GOAL
+    ? "🎉 Your certificate is ready — tap My Certificate!"
+    : `${stars} / ${CERT_STAR_GOAL} stars — ${CERT_STAR_GOAL - stars} more for your certificate!`;
+}
+
+/* Home = the Welcome screen (top of the app). LET'S START goes to Categories.
+   Jumping home rewinds the app history back to the base entry so the browser
+   Back button never walks forward into an old game. */
+function goHome() {
+  mode = null;
+  lastCategory = null;
+  if (historyReady && currentViewIndex > 0) {
+    history.go(-currentViewIndex);
+    return;
+  }
+  show("screen-welcome");
+}
+
+function startAdventure() {
+  ensureAudio(); sndPop();
+  mode = null;
+  lastCategory = null;
+  if (selectedBand != null) showSubjectPicker();
+  else showClassPicker();
+}
+
+function openMore() {
+  const active = document.querySelector(".screen.active");
+  const id = active ? active.id : null;
+  moreReturnView = (id === "screen-home" || id === "screen-welcome") ? id : "screen-home";
+  ensureAudio(); sndPop();
+  mode = null;
+  show("screen-more");
+}
+
+/* ---------------- category navigation ---------------- */
+const CATEGORY_SCREENS = {
+  numbers: "screen-numbers",
+  letters: "screen-letters",
+  color:   "screen-color-cat",
+  shapes:  "screen-shapes-cat",
+  bigkids: "screen-bigkids",
+  superstars: "screen-superstars"
+};
+let lastCategory = null;    /* category most recently opened from Home */
+let lastGameCategory = null; /* category of the game that just finished (for screen-win) */
+let lastPlayedKey = null;    /* progress key (mode or screen id) of the game that just finished */
+let currentBand = null;      /* band of the subject/path currently being viewed */
+let currentSubject = null;   /* subject of the path currently being viewed */
+let lastPathContext = null;  /* {band, subject} when the last game was launched from a skill path */
+
+/* Every game screen belongs to exactly one category (from the GAMES registry). */
+
+function showCategory(cat) {
+  if (!CATEGORY_SCREENS[cat]) { show("screen-home"); return; }
+  lastCategory = cat;
+  mode = null;
+  show(CATEGORY_SCREENS[cat]);
+}
+
+/* Parent view used only when there is no history entry to go back to
+   (e.g. the app was opened directly on a view). */
+function parentView(id) {
+  if (id === "screen-win") {
+    if (lastPathContext) return "screen-path";
+    return lastGameCategory ? CATEGORY_SCREENS[lastGameCategory] : "screen-home";
+  }
+  if (id === "screen-path") return "screen-subject";
+  if (id === "screen-subject") return "screen-class";
+  if (id === "screen-class") return "screen-welcome";
+  if (lastPathContext && (id === "screen-quiz" || GAME_CATEGORY[id])) return "screen-path";
+  if (id === "screen-quiz") return mode && QUIZ_CATEGORY[mode] ? CATEGORY_SCREENS[QUIZ_CATEGORY[mode]] : "screen-home";
+  if (GAME_CATEGORY[id]) return CATEGORY_SCREENS[GAME_CATEGORY[id]] || "screen-home";
+  if (id === "screen-daily") return "screen-home";
+  if (id === "screen-home") return "screen-welcome";
+  if (id === "screen-cert") return "screen-more";
+  if (id === "screen-more") return moreReturnView || "screen-welcome";
+  if (Object.values(CATEGORY_SCREENS).includes(id)) return "screen-home";
+  return null;
+}
+
+/* Back = one level up: game -> its category, category -> categories,
+   categories -> welcome, certificate -> more. Uses browser history so the
+   browser Back button and the in-app Back button always agree. */
+function goBack() {
+  const active = document.querySelector(".screen.active");
+  const id = active ? active.id : null;
+  if (!id || id === "screen-welcome") return;
+  if (historyReady && currentViewIndex > 0) {
+    history.back();
+    return;
+  }
+  const parent = parentView(id);
+  mode = null;
+  if (parent === "screen-path") renderPath();
+  if (parent) show(parent);
+  else goHome();
+}
+
+/* Re-render a view when the browser Back/Forward button (or our goBack via
+   history.back()) navigates to a history entry. */
+function restoreViewFromState(state) {
+  const id = state && state.view;
+  if (!id || !$(id)) { show("screen-welcome", { fromHistory: true }); return; }
+  lastCategory = state.cat || null;
+  currentViewIndex = Number.isFinite(state.idx) ? state.idx : 0;
+  renderingFromHistory = true;
+  try {
+    if (id === "screen-win") {
+      mode = state.mode || null;
+      show("screen-win", { fromHistory: true });
+      startStarPop(); // re-open the pop-the-stars mini game on Forward navigation
+    } else if (id === "screen-quiz") {
+      const m = state.mode;
+      if (m && GAME_STARTERS[m]) GAME_STARTERS[m]();
+      else { mode = null; show(id, { fromHistory: true }); }
+    } else if (GAME_CATEGORY[id]) {
+      const m = state.mode;
+      if (m && GAME_STARTERS[m]) {
+        GAME_STARTERS[m](); // re-opens the game (mode set inside the starter); history push is suppressed
+      } else {
+        mode = null;
+        show(id, { fromHistory: true });
+      }
+    } else if (id === "screen-class") {
+      renderClassCards(); show(id, { fromHistory: true });
+    } else if (id === "screen-subject") {
+      currentBand = Number.isInteger(state.band) ? state.band : selectedBand;
+      if (currentBand == null) { show("screen-class", { fromHistory: true }); }
+      else { renderSubjects(); show(id, { fromHistory: true }); }
+    } else if (id === "screen-path") {
+      currentBand = Number.isInteger(state.band) ? state.band : selectedBand;
+      currentSubject = typeof state.subject === "string" ? state.subject : null;
+      if (currentBand == null || !currentSubject) { show("screen-class", { fromHistory: true }); }
+      else { renderPath(); show(id, { fromHistory: true }); }
+    } else if (id === "screen-daily") {
+      mode = null;
+      renderDaily(); // re-render for the current band, not the stale launch state
+      show(id, { fromHistory: true });
+    } else if (id === "screen-cert") {
+      openCertificate(); // sets mode = "cert" and shows the certificate
+    } else {
+      mode = state.mode || null;
+      show(id, { fromHistory: true });
+    }
+  } finally {
+    renderingFromHistory = false;
+    lastHistoryView = id;
+  }
+}
+
+function initHistory() {
+  if (historyReady) return;
+  historyReady = true;
+  const state = { view: "screen-welcome", mode: null, cat: null, idx: 0 };
+  history.replaceState(state, "", "#welcome");
+  currentViewIndex = 0;
+  lastHistoryView = "screen-welcome";
+  window.addEventListener("popstate", (e) => restoreViewFromState(e.state));
+  show("screen-welcome", { fromHistory: true });
+}
+

@@ -2,12 +2,44 @@
    Only same-origin static assets are cached; external requests are ignored
    so they can never break offline loading. Bump CACHE_NAME on any
    asset change so stale caches are purged on activate. */
-const CACHE_NAME = "littlemindgames-v16";
+const CACHE_NAME = "littlemindgames-v17";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css",
-  "./base.js",
+  "./css/01-base.css",
+  "./css/02-components.css",
+  "./css/03-games.css",
+  "./css/04-layout-responsive.css",
+  "./js/01-core.js",
+  "./js/02-progress.js",
+  "./js/03-audio.js",
+  "./js/04-voice.js",
+  "./js/05-navigation.js",
+  "./js/06-effects.js",
+  "./js/07-helpers.js",
+  "./js/08-games-data.js",
+  "./js/09-paths.js",
+  "./js/10-daily.js",
+  "./js/11-dedicated-numbers.js",
+  "./js/12-dedicated-letters.js",
+  "./js/13-dedicated-colors.js",
+  "./js/14-dedicated-shapes.js",
+  "./js/15-dedicated-boards-memory.js",
+  "./js/16-dedicated-tracing.js",
+  "./js/17-dedicated-hindi-teen-days.js",
+  "./js/18-dedicated-class123.js",
+  "./js/19-dedicated-letters2.js",
+  "./js/20-dedicated-batch-a.js",
+  "./js/21-dedicated-batch-b.js",
+  "./js/22-dedicated-batch-c.js",
+  "./js/23-init.js",
+  "./js/24-quiz-engine.js",
+  "./js/25-quiz-numbers.js",
+  "./js/26-quiz-letters.js",
+  "./js/27-quiz-colors.js",
+  "./js/28-quiz-shapes.js",
+  "./js/29-quiz-bigkids.js",
+  "./js/30-quiz-superstars.js",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png",
@@ -53,7 +85,18 @@ self.addEventListener("fetch", (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
           return res;
         })
-        .catch(() => caches.match("./index.html", { ignoreSearch: true }))
+        .catch(async () => {
+          const cached = await caches.match("./index.html", { ignoreSearch: true });
+          if (cached) return cached;
+          /* Cache was evicted while the worker is still active: never
+             resolve undefined, fall back to a minimal offline page. */
+          return new Response(
+            "<!doctype html><meta charset=\"utf-8\"><title>Offline</title>" +
+            "<p style=\"font-family:sans-serif;text-align:center;padding:2em\">" +
+            "Little Mind Games is offline. Please reconnect to play.</p>",
+            { headers: { "Content-Type": "text/html" } }
+          );
+        })
     );
     return;
   }

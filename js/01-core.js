@@ -1,0 +1,98 @@
+/* 01-core.js — Shared DOM helpers, static data (words/objects) and global game state. Load order matters: classic (non-module) scripts share one global scope. */
+﻿
+"use strict";
+/* ============================================================
+   LITTLE MIND GAMES — 180 games (67 dedicated screens + 113 shared-quiz games) for Nursery to Class 5.
+   Single file, no internet needed. Mouse + touch friendly.
+   Responsive for phones and tablets.
+   ============================================================ */
+
+const $ = (id) => document.getElementById(id);
+const qs = (sel, root = document) => root.querySelector(sel);
+const qsa = (sel, root = document) => [...root.querySelectorAll(sel)];
+const OBJECTS  = ["🍎","🎈","⭐","🐤","🍓","🚗","🦋","🐟","🌸","⚽","🧁","🐢"];
+const MEM_EMOJI = ["🐶","🐱","🐰","🦊","🐼","🐸","🦁","🐷"];
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
+const WORDS = [
+  ["🍎","Apple"],["🐶","Dog"],["🐱","Cat"],["🐘","Elephant"],["🍌","Banana"],
+  ["🌙","Moon"],["🐢","Turtle"],["🦁","Lion"],["🐟","Fish"],["🎈","Balloon"],
+  ["🚗","Car"],["🌳","Tree"],["🐤","Duck"],["🍇","Grapes"],["🦋","Butterfly"],
+  ["👑","Crown"],["🏠","House"],["🥕","Carrot"],["🐷","Pig"],["⭐","Star"],
+  ["🎩","Hat"],["🍕","Pizza"],["🐝","Bee"],["🚀","Rocket"],["🧀","Cheese"],
+  ["🍦","Ice cream"],["🍯","Jam"],["🪁","Kite"],["📓","Notebook"],["🦉","Owl"],
+  ["👸","Queen"],["☂️","Umbrella"],["🎻","Violin"],["🍉","Watermelon"],
+  ["🎼","Xylophone"],["🧘","Yoga"],["🦓","Zebra"],
+];
+
+/* Rhyming pairs for Rhyme Time: [emojiA, wordA, emojiB, wordB] — both words rhyme! */
+const RHYME_PAIRS = [
+  ["🐱","Cat","🎩","Hat"],
+  ["🐶","Dog","🐸","Frog"],
+  ["☀️","Sun","🎉","Fun"],
+  ["⭐","Star","🚗","Car"],
+  ["🌙","Moon","🥄","Spoon"],
+  ["🐝","Bee","🌳","Tree"],
+  ["🐟","Fish","🍽️","Dish"],
+  ["🐭","Mouse","🏠","House"],
+  ["🌧️","Rain","🚂","Train"],
+  ["🐻","Bear","🪑","Chair"],
+  ["🛏️","Bed","🔴","Red"],
+  ["🌹","Rose","👃","Nose"],
+  ["🥕","Carrot","🦜","Parrot"],
+  ["👑","Crown","🏘️","Town"],
+];
+
+/* The five vowels for Vowel Pop */
+const VOWELS = ["A", "E", "I", "O", "U"];
+
+const COLORS = [
+  ["Red","#e84545"],["Blue","#3aa0e8"],["Yellow","#f5c518"],["Green","#4cc85a"],
+  ["Orange","#ff9532"],["Purple","#9457e8"],["Pink","#ff7ba9"],["Brown","#a0673e"],
+  ["Black","#3a3a3a"],["White","#f2f2f2"],
+];
+
+const SHAPES = [
+  ["Circle","50%","#ff5d8f",""],
+  ["Square","10px","#3aa0e8",""],
+  ["Triangle","0","#4cc85a","clip-path:polygon(50% 0,100% 100%,0 100%)"],
+  ["Star","0","#f5c518","clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)"],
+  ["Heart","0","#e84545","clip-path:polygon(50% 88%,8% 48%,0% 26%,8% 8%,26% 4%,50% 20%,74% 4%,92% 8%,100% 26%,92% 48%)"],
+  ["Rectangle","10px","#9457e8","clip-path:inset(22% 0 22% 0 round 10px)"],
+  ["Diamond","0","#ff9532","clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)"],
+  ["Oval","50%","#2bb8a0","clip-path:inset(18% 0 18% 0 round 50%)"],
+];
+
+/* Hindi vowels (स्वर) with example words for kids */
+const HINDI_VOWELS = [
+  ["अ","अंगूर","🍇"],["आ","आम","🥭"],["इ","इमली","🌳"],["ई","ईख","🌱"],
+  ["उ","उल्लू","🦉"],["ऊ","ऊन","🐑"],["ए","एक","1️⃣"],["ऐ","ऐनक","👓"],
+  ["ओ","ओठ","👄"],["औ","औरत","👩"],["अं","अंक","🔢"],["ऋ","ऋषि","🧘"],
+];
+/* Hindi consonants (व्यंजन) — first few, kid-friendly */
+const HINDI_CONSONANTS = [
+  ["क","कमल","🪷"],["ख","खरगोश","🐰"],["ग","गाजर","🥕"],["घ","घड़ी","⏰"],
+  ["च","चम्मच","🥄"],["छ","छत","🏠"],["ज","जहाज़","⛵"],["झ","झंडा","🚩"],
+  ["ट","टमाटर","🍅"],["ठ","ठेला","🛒"],["ड","ड्रम","🥁"],["ढ","ढोल","🥁"],
+  ["त","तरबूज़","🍉"],["थ","थैला","🛍️"],["द","दवा","💊"],["ध","धनुष","🏹"],
+  ["न","नाक","👃"],["प","पतंग","🪁"],["फ","फूल","🌸"],["ब","बंदर","🐒"],
+  ["भ","भीड़","👥"],["म","मछली","🐟"],["य","योग","🧘"],["र","रथ","🛺"],
+  ["ल","लड्डू","🟠"],["व","वन","🌳"],["श","शेर","🦁"],["ष","षट्कोण","⬡"],
+  ["स","सूरज","☀️"],["ह","हाथी","🐘"],
+];
+
+let mode = null;      // which game is running
+let stars = 0;        // total stars across the hub
+let locked = false;   // block taps during animations
+let soundOn = true;   // voice (speech synthesis) toggle
+let certName = "";    // remembered name on the certificate
+let musicOn = true;   // music preference (independent of voice toggle)
+let selectedBand = null; // My Class band (0-4) chosen by the child/parent
+let dailyDone = {};      // "YYYY-MM-DD" -> number of Daily Adventure games finished that day
+let dailyLaunchedKey = null; // date key of the Daily Adventure game currently playing
+let dailyLaunchedGame = null; // GAMES key of the Daily Adventure game launched (only this game's win counts)
+const dailyRecorded = new Set(); // "date|gameKey" already counted, so replays do not double-count
+let gamesWon = new Set(); // which games the child has completed
+let gameProgress = {};     // game screen id -> stars earned in that game (max 10)
+const GAME_PROGRESS_MAX = 10;
+

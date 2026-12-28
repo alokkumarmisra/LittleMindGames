@@ -1,0 +1,151 @@
+/* 10-daily.js — Daily Adventure (seeded 3 games/day) and win-screen star-pop game. Load order matters: classic (non-module) scripts share one global scope. */
+/* ============================================================
+   PHASE 3 — Daily Adventure: 3 seeded games per day for the
+   child's class, plus a streak. Deterministic per date+band,
+   so the same games appear all day and refresh tomorrow.
+   ============================================================ */
+function dailyKey(d) { d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function hashSeed(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 16777619); } return h >>> 0; }
+function seededShuffle(arr, seed) {
+  let s = seed >>> 0 || 1;
+  const rnd = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function dailyGames() {
+  const band = selectedBand == null ? 4 : selectedBand;
+  return seededShuffle(gamesForBand(band), hashSeed(dailyKey() + "|" + band)).slice(0, 3);
+}
+function dailyStreak() {
+  let streak = 0; const d = new Date();
+  if (!dailyDone[dailyKey(d)]) { d.setDate(d.getDate() - 1); if (!dailyDone[dailyKey(d)]) return 0; }
+  while (dailyDone[dailyKey(d)]) { streak++; d.setDate(d.getDate() - 1); }
+  return streak;
+}
+function startDaily() { mode = null; renderDaily(); show("screen-daily"); }
+function renderDaily() {
+  const body = $("daily-body"), info = $("daily-info");
+  if (!body) return;
+  const list = dailyGames();
+  const streak = dailyStreak();
+  if (info) info.textContent = "Today's 3 games for " + (classInfo(selectedBand == null ? 4 : selectedBand) || {}).label + (streak ? "  •  \u{1F525} " + streak + "-day streak" : "  •  Start your streak today!");
+  body.innerHTML = "";
+  for (const g of list) body.appendChild(makeGameCard(g, { onStart: () => { dailyLaunchedKey = dailyKey(); dailyLaunchedGame = g.key; lastPathContext = null; } }));
+}
+function recordDailyCompletion() {
+  if (!dailyLaunchedKey || dailyLaunchedKey !== dailyKey() || !lastPlayedKey || !dailyLaunchedGame) return;
+  /* Only the exact game launched from Daily counts — winning another of
+     today's seeded games from the category grid or a skill path must not
+     leak credit. lastPlayedKey is the mode (quiz) or screen id (dedicated). */
+  const launched = GAMES.find((g) => g.key === dailyLaunchedGame);
+  if (!launched || ![launched.key, launched.mode, launched.screen].includes(lastPlayedKey)) return;
+  const key = dailyLaunchedKey + "|" + lastPlayedKey;
+  if (dailyRecorded.has(key)) return;
+  dailyRecorded.add(key);
+  dailyDone[dailyLaunchedKey] = Math.min(3, (dailyDone[dailyLaunchedKey] || 0) + 1);
+  saveProgress();
+  dailyLaunchedKey = null; dailyLaunchedGame = null;
+}
+function updateDailyBanner() {
+  const streakEl = $("daily-streak-label");
+  if (streakEl) streakEl.textContent = dailyStreak() > 0 ? "\u{1F525} " + dailyStreak() + "-day streak" : "Start your streak!";
+  const doneEl = $("daily-done-label");
+  if (doneEl) doneEl.textContent = (dailyDone[dailyKey()] || 0) + "/3 done today";
+}
+
+function replay() {
+  if (mode && GAME_STARTERS[mode]) GAME_STARTERS[mode]();
+  else goHome();
+}
+
+/* Play Next: the next game card in the same category as the one just
+   finished (wraps to the first card). Shown on the win screen, which is
+   only reached after completing a game (10/10). */
+function nextGameCard() {
+  if (lastPathContext && lastPlayedKey) {
+    const list = gamesForSubject(lastPathContext.band, lastPathContext.subject);
+    const idx = list.findIndex(g => g.key === lastPlayedKey);
+    if (idx >= 0 && list.length >= 2) {
+      const nextEl = document.querySelector('#path-body .game-card[data-progress-for="' + list[(idx + 1) % list.length].key + '"]');
+      if (nextEl) return nextEl;
+    }
+  }
+  if (!lastPlayedKey || !lastGameCategory || !CATEGORY_SCREENS[lastGameCategory]) return null;
+  const catEl = $(CATEGORY_SCREENS[lastGameCategory]);
+  if (!catEl) return null;
+  const cards = [...catEl.querySelectorAll(".game-card")];
+  const idx = cards.findIndex(c => c.getAttribute("data-progress-for") === lastPlayedKey);
+  if (idx < 0 || cards.length < 2) return null;
+  return cards[(idx + 1) % cards.length];
+}
+function updateWinNext() {
+  const btn = $("win-next");
+  if (btn) btn.hidden = !nextGameCard();
+}
+function playNext() {
+  const next = nextGameCard();
+  if (!next) return;
+  ensureAudio(); sndPop();
+  next.click(); /* runs the card's inline starter for the next game */
+}
+
+function winGame(title, sub) {
+  const active = document.querySelector(".screen.active");
+  lastGameCategory = (mode && typeof QUIZ_CATEGORY !== "undefined" && QUIZ_CATEGORY[mode]) || (active && GAME_CATEGORY[active.id]) || lastCategory || null;
+  /* Progress key for the finished game: quiz modes track by mode, dedicated
+     games by screen id — the same key the category cards use. */
+  lastPlayedKey = (mode && typeof QUIZ_CATEGORY !== "undefined" && QUIZ_CATEGORY[mode]) ? mode : (active ? active.id : null);
+  updateWinNext();
+  if (mode) { gamesWon.add(mode); saveProgress(); }
+  recordDailyCompletion(); updateDailyBanner();
+  sndFanfare();
+  burstConfetti(160);
+  speak("Hooray! You did it!");
+  $("win-title").textContent = title;
+  $("win-sub").textContent = sub;
+  const gen = navGeneration;
+  later(() => { if (gen === navGeneration) { show("screen-win"); startStarPop(); } }, 500);
+}
+
+/* ---------- win-screen mini game: Pop the Stars! ---------- */
+let starPopTimer = null, starPopScore = 0, starPopActive = false;
+function stopStarPop() {
+  starPopActive = false;
+  if (starPopTimer) { clearInterval(starPopTimer); starPopTimer = null; }
+}
+function startStarPop() {
+  stopStarPop();
+  starPopScore = 0; starPopActive = true;
+  const area = $("star-pop-area");
+  if (!area) return;
+  area.innerHTML = "";
+  $("star-pop-score").textContent = "⭐ Pop the stars! ⭐";
+  starPopTimer = setInterval(spawnStarPop, 850);
+}
+function spawnStarPop() {
+  if (!starPopActive || document.hidden) return;
+  const area = $("star-pop-area");
+  if (!area || !document.querySelector(".screen.active") || document.querySelector(".screen.active").id !== "screen-win") return;
+  const star = document.createElement("button");
+  star.type = "button";
+  star.className = "pop-star";
+  star.textContent = pick(["⭐", "🌟", "✨", "💛", "🫧"]);
+  star.style.left = (5 + Math.random() * 85) + "%";
+  star.style.animationDuration = (2.4 + Math.random() * 1.6).toFixed(1) + "s";
+  star.onclick = (e) => {
+    sndYay(); addStar(e);
+    burstSparkles(e.clientX, e.clientY, 8);
+    starPopScore++;
+    $("star-pop-score").textContent = `⭐ You popped ${starPopScore} star${starPopScore === 1 ? "" : "s"}! ⭐`;
+    star.remove();
+    if (starPopScore >= 10) {
+      stopStarPop();
+      $("star-pop-score").textContent = "🎉 Superstar! You popped 10 stars! 🎉";
+      speak("Superstar! You popped ten stars!");
+    }
+  };
+  area.appendChild(star);
+  setTimeout(() => star.remove(), 4000);
+}
+

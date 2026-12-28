@@ -7,8 +7,17 @@ const path = require("path");
 const root = path.join(__dirname, "..");
 const read = (name) => fs.readFileSync(path.join(root, name), "utf8");
 const html = read("index.html");
-const js = read("base.js");
-const css = read("styles.css");
+/* JS/CSS are split into ordered modules; concatenate in the exact order
+   index.html loads them so load-time behaviour matches the browser. */
+const jsFiles = [...html.matchAll(/<script src="(js\/[^"]+)"><\/script>/g)].map((m) => m[1]);
+const cssFiles = [...html.matchAll(/<link rel="stylesheet" href="(css\/[^"]+)">/g)].map((m) => m[1]);
+check("index.html loads js/ and css/ modules in order", jsFiles.length >= 20 && cssFiles.length >= 2,
+  `js=${jsFiles.length} css=${cssFiles.length}`);
+const js = jsFiles.map(read).join("\n");
+const css = cssFiles.map(read).join("\n");
+check("every loaded js/css module exists on disk",
+  [...jsFiles, ...cssFiles].every((f) => fs.existsSync(path.join(root, f))),
+  [...jsFiles, ...cssFiles].filter((f) => !fs.existsSync(path.join(root, f))).join(","));
 const sw = read("sw.js");
 const manifest = JSON.parse(read("manifest.json"));
 
@@ -18,7 +27,7 @@ function check(name, ok, detail = "") {
   if (!ok) failures++;
 }
 
-/* 1. Every inline onclick/oninput/onchange handler is defined in base.js */
+/* 1. Every inline onclick/oninput/onchange handler is defined in js/*.js */
 const handlers = new Set(
   [...html.matchAll(/\bon(?:click|input|change)\s*=\s*["'](\w+)\s*\(/g)].map((m) => m[1])
 );
@@ -334,8 +343,12 @@ check("All 30 Superstars starters are adaptive quiz games",
   games.filter((g) => g.category === "superstars").every((g) => new RegExp(`function ${g.starter}\(\).*?adaptive: true`, "s").test(js)));
 check("Adaptive quiz keeps the 10-round no-fail-retry model",
   /const QUIZ_ROUNDS = 10/.test(js) && /Try again!/.test(js) && !/quizLevel/.test(js.match(/function quizAnswer[\s\S]*?\n\}/)?.[0] || "") === false);
-check("service worker cache bumped for Phase 3",
-  /CACHE_NAME\s*=\s*"littlemindgames-v16"/.test(sw));
+check("service worker cache bumped for module split",
+  /CACHE_NAME\s*=\s*"littlemindgames-v17"/.test(sw));
+check("service worker caches every js/css module and no stale monoliths",
+  [...jsFiles, ...cssFiles].every((f) => sw.includes('"./' + f + '"'))
+  && !/"\.\/(base\.js|styles\.css)"/.test(sw),
+  [...jsFiles, ...cssFiles].filter((f) => !sw.includes('"./' + f + '"')).join(","));
 
 console.log(failures ? `\n${failures} FAILURE(S)` : "\nAll checks passed.");
 process.exit(failures ? 1 : 0);

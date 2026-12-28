@@ -18,7 +18,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="css/01-base.css">
+<link rel="stylesheet" href="css/02-components.css">
+<link rel="stylesheet" href="css/03-games.css">
+<link rel="stylesheet" href="css/04-layout-responsive.css">
 </head>
 <body>
 <noscript><div style="padding:16px;margin:12px;background:#fff3cd;color:#5c3b00;border-radius:12px;font-family:Arial,sans-serif;text-align:center;">Little Mind Games needs JavaScript turned on to play.</div></noscript>
@@ -2262,7 +2265,37 @@
 </main>
 
 <div id="serial-badge" class="serial-badge" hidden aria-hidden="true"></div>
-<script src="base.js"></script>
+<!-- Classic scripts, loaded in dependency order; all share one global scope. -->
+<script src="js/01-core.js"></script>
+<script src="js/02-progress.js"></script>
+<script src="js/03-audio.js"></script>
+<script src="js/04-voice.js"></script>
+<script src="js/05-navigation.js"></script>
+<script src="js/06-effects.js"></script>
+<script src="js/07-helpers.js"></script>
+<script src="js/08-games-data.js"></script>
+<script src="js/09-paths.js"></script>
+<script src="js/10-daily.js"></script>
+<script src="js/11-dedicated-numbers.js"></script>
+<script src="js/12-dedicated-letters.js"></script>
+<script src="js/13-dedicated-colors.js"></script>
+<script src="js/14-dedicated-shapes.js"></script>
+<script src="js/15-dedicated-boards-memory.js"></script>
+<script src="js/16-dedicated-tracing.js"></script>
+<script src="js/17-dedicated-hindi-teen-days.js"></script>
+<script src="js/18-dedicated-class123.js"></script>
+<script src="js/19-dedicated-letters2.js"></script>
+<script src="js/20-dedicated-batch-a.js"></script>
+<script src="js/21-dedicated-batch-b.js"></script>
+<script src="js/22-dedicated-batch-c.js"></script>
+<script src="js/23-init.js"></script>
+<script src="js/24-quiz-engine.js"></script>
+<script src="js/25-quiz-numbers.js"></script>
+<script src="js/26-quiz-letters.js"></script>
+<script src="js/27-quiz-colors.js"></script>
+<script src="js/28-quiz-shapes.js"></script>
+<script src="js/29-quiz-bigkids.js"></script>
+<script src="js/30-quiz-superstars.js"></script>
 </body>
 </html>
 

@@ -136,6 +136,12 @@ check("selected class persists in progress storage",
 check("home shows My Class banner and free-play heading",
   /id="myclass-banner"/.test(html) && /All Games — Free Play/.test(html)
   && /\.myclass-banner/.test(css) && /\.class-card/.test(css) && /\.path-skill/.test(css));
+check("banners stack text above buttons (both My Class and Daily)",
+  (html.match(/class="mc-head"/g) || []).length === 2
+  && (html.match(/class="mc-actions"/g) || []).length === 2
+  && /\.myclass-banner \{[^}]*flex-direction:column/.test(css)
+  && /\.mc-head \{[^}]*display:flex/.test(css)
+  && /\.mc-actions \{[^}]*display:flex/.test(css));
 
 /* 6. Manifest references only existing files */
 const missingManifest = manifest.icons
@@ -343,8 +349,8 @@ check("All 30 Superstars starters are adaptive quiz games",
   games.filter((g) => g.category === "superstars").every((g) => new RegExp(`function ${g.starter}\(\).*?adaptive: true`, "s").test(js)));
 check("Adaptive quiz keeps the 10-round no-fail-retry model",
   /const QUIZ_ROUNDS = 10/.test(js) && /Try again!/.test(js) && !/quizLevel/.test(js.match(/function quizAnswer[\s\S]*?\n\}/)?.[0] || "") === false);
-check("service worker cache bumped for module split",
-  /CACHE_NAME\s*=\s*"littlemindgames-v17"/.test(sw));
+check("service worker cache bumped for banner layout",
+  /CACHE_NAME\s*=\s*"littlemindgames-v18"/.test(sw));
 check("service worker caches every js/css module and no stale monoliths",
   [...jsFiles, ...cssFiles].every((f) => sw.includes('"./' + f + '"'))
   && !/"\.\/(base\.js|styles\.css)"/.test(sw),

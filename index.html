@@ -122,15 +122,23 @@
     </div>
 
     <div class="myclass-banner" id="myclass-banner">
-      <span class="mc-emoji" aria-hidden="true">🎓</span>
-      <div class="mc-text"><b id="myclass-title">My Class</b><span id="myclass-desc">Pick your class to follow an Easy → Challenge skill path.</span></div>
-      <button type="button" class="mc-btn" id="myclass-continue" onclick="showSubjectPicker()">Choose class ▶</button>
-      <button type="button" class="mc-btn mc-btn-alt" onclick="showClassPicker()">Change class</button>
+      <div class="mc-head">
+        <span class="mc-emoji" aria-hidden="true">🎓</span>
+        <div class="mc-text"><b id="myclass-title">My Class</b><span id="myclass-desc">Pick your class to follow an Easy → Challenge skill path.</span></div>
+      </div>
+      <div class="mc-actions">
+        <button type="button" class="mc-btn" id="myclass-continue" onclick="showSubjectPicker()">Choose class ▶</button>
+        <button type="button" class="mc-btn mc-btn-alt" onclick="showClassPicker()">Change class</button>
+      </div>
     </div>
     <div class="myclass-banner daily-banner">
-      <span class="mc-emoji" aria-hidden="true">🌟</span>
-      <div class="mc-text"><b>Daily Adventure</b><span id="daily-done-label">0/3 done today</span> <span id="daily-streak-label">Start your streak!</span></div>
-      <button type="button" class="mc-btn" onclick="startDaily()">Play today's games ▶</button>
+      <div class="mc-head">
+        <span class="mc-emoji" aria-hidden="true">🌟</span>
+        <div class="mc-text"><b>Daily Adventure</b><span id="daily-done-label">0/3 done today</span> <span id="daily-streak-label">Start your streak!</span></div>
+      </div>
+      <div class="mc-actions">
+        <button type="button" class="mc-btn" onclick="startDaily()">Play today's games ▶</button>
+      </div>
     </div>
 
     <header class="hero-header">

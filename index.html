@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="description" content="Fun educational games for Nursery, Preschool, Kindergarten and Class 1–3: numbers, letters, Hindi, colors, shapes, tracing and more.">
+<meta name="description" content="Fun educational games for Nursery, Preschool, Kindergarten and Class 1-5: numbers, letters, Hindi, colors, shapes, tracing and more.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -18,7 +18,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="css/01-base.css">
+<link rel="stylesheet" href="css/02-components.css">
+<link rel="stylesheet" href="css/03-games.css">
+<link rel="stylesheet" href="css/04-layout-responsive.css">
 </head>
 <body>
 <noscript><div style="padding:16px;margin:12px;background:#fff3cd;color:#5c3b00;border-radius:12px;font-family:Arial,sans-serif;text-align:center;">Little Mind Games needs JavaScript turned on to play.</div></noscript>
@@ -91,10 +94,10 @@
     </div>
     <h2 class="welcome-title">Welcome, Little Learner!</h2>
     <p class="welcome-tagline">Learn <span class="dot">•</span> Play <span class="dot">•</span> Discover</p>
-    <div class="welcome-levels"><span aria-hidden="true">🌈</span> Nursery • Preschool • Class 1–3 <span aria-hidden="true">🌈</span></div>
+    <div class="welcome-levels"><span aria-hidden="true">🌈</span> Nursery • Preschool • Class 1–5 <span aria-hidden="true">🌈</span></div>
 
     <div class="welcome-games-pill">
-      <span class="games-num">150</span> Fun Games
+      <span class="games-num">180</span> Fun Games
     </div>
 
     <div class="welcome-stars-card">
@@ -118,16 +121,28 @@
       <button type="button" class="more-chip" onclick="openMore()" aria-label="More and settings"><span aria-hidden="true">⚙️</span> More</button>
     </div>
 
+    <div class="myclass-banner" id="myclass-banner">
+      <span class="mc-emoji" aria-hidden="true">🎓</span>
+      <div class="mc-text"><b id="myclass-title">My Class</b><span id="myclass-desc">Pick your class to follow an Easy → Challenge skill path.</span></div>
+      <button type="button" class="mc-btn" id="myclass-continue" onclick="showSubjectPicker()">Choose class ▶</button>
+      <button type="button" class="mc-btn mc-btn-alt" onclick="showClassPicker()">Change class</button>
+    </div>
+    <div class="myclass-banner daily-banner">
+      <span class="mc-emoji" aria-hidden="true">🌟</span>
+      <div class="mc-text"><b>Daily Adventure</b><span id="daily-done-label">0/3 done today</span> <span id="daily-streak-label">Start your streak!</span></div>
+      <button type="button" class="mc-btn" onclick="startDaily()">Play today's games ▶</button>
+    </div>
+
     <header class="hero-header">
       <div class="hub-brand">
         <span class="hub-kid" aria-hidden="true">👧</span>
         <div class="hub-brand-text">
           <div class="brand-logo hub-logo"><span class="bl-1">Little</span> <span class="bl-2">Mind</span> <span class="bl-3">Games</span></div>
-          <span class="hub-levels">Nursery • Preschool • Class 1–3</span>
+          <span class="hub-levels">Nursery • Preschool • Class 1–5</span>
         </div>
         <span class="hub-kid" aria-hidden="true">👦</span>
       </div>
-      <h1 class="hub-heading"><span class="ray" aria-hidden="true">✨</span> Choose Your Learning Category <span class="ray" aria-hidden="true">✨</span></h1>
+      <h1 class="hub-heading"><span class="ray" aria-hidden="true">✨</span> All Games — Free Play <span class="ray" aria-hidden="true">✨</span></h1>
     </header>
 
     <div class="hub-grid cat-grid">
@@ -151,9 +166,14 @@
         <span class="cat-name">Shapes &amp; Fun</span>
         <span class="cat-count-label">30 Games</span>
       </button>
-      <button type="button" class="cat-card cat-bigkids" onclick="showCategory('bigkids')" aria-label="Class 1 to 3, Big Kids, 30 games">
+      <button type="button" class="cat-card cat-bigkids" onclick="showCategory('bigkids')" aria-label="Class 2 to 5, Big Kids, 30 games">
         <span class="cat-art cat-art-books" aria-hidden="true"><span class="books">📚</span><span class="apple">🍎</span></span>
-        <span class="cat-name">Class 1–3 Big Kids</span>
+        <span class="cat-name">Class 2-5 Big Kids</span>
+        <span class="cat-count-label">30 Games</span>
+      </button>
+      <button type="button" class="cat-card cat-superstars" onclick="showCategory('superstars')" aria-label="Class 4 to 5, Superstars, 30 games">
+        <span class="cat-art cat-art-books" aria-hidden="true"><span class="books">🏆</span><span class="apple">⭐</span></span>
+        <span class="cat-name">Class 4-5 Superstars</span>
         <span class="cat-count-label">30 Games</span>
       </button>
       <div class="cat-decor" aria-hidden="true">
@@ -174,6 +194,76 @@
         </svg>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- ========== MY CLASS: PICK A CLASS ========== -->
+<div class="screen scrollable" id="screen-class">
+  <div class="cat-inner">
+    <div class="topbar cat-topbar">
+      <span class="topbar-left">
+        <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back to welcome"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+        <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+      </span>
+      <span class="topbar-right">
+        <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+        <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+      </span>
+    </div>
+    <header class="cat-header cat-theme-numbers">
+      <span class="cat-icon" aria-hidden="true">🎓</span>
+      <div class="cat-head-text">
+        <h2 class="cat-title">My Class</h2>
+        <span class="cat-count">Pick your class to start your skill path</span>
+      </div>
+      <span class="cat-mascot" aria-hidden="true">🌈</span>
+    </header>
+    <div class="hub-grid class-grid" id="class-grid"></div>
+    <p class="path-note"><button type="button" class="text-link" onclick="show('screen-home')">🎮 Skip — browse all 180 games (Free Play)</button></p>
+  </div>
+</div>
+
+<!-- ========== MY CLASS: PICK A SUBJECT ========== -->
+<div class="screen scrollable" id="screen-subject">
+  <div class="cat-inner">
+    <div class="topbar cat-topbar">
+      <span class="topbar-left">
+        <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back to class picker"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+        <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+      </span>
+      <span class="topbar-right">
+        <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+        <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+      </span>
+    </div>
+    <header class="cat-header cat-theme-letters">
+      <span class="cat-icon" aria-hidden="true">📚</span>
+      <div class="cat-head-text">
+        <h2 class="cat-title">Choose a Subject <span id="subject-class-label"></span></h2>
+        <span class="cat-count">Easy → Challenge, one skill at a time</span>
+      </div>
+      <span class="cat-mascot" aria-hidden="true">🎯</span>
+    </header>
+    <div class="hub-grid subject-grid" id="subject-grid"></div>
+    <p class="path-note"><button type="button" class="text-link" onclick="show('screen-home')">🎮 Browse all categories instead</button></p>
+  </div>
+</div>
+
+<!-- ========== SKILL PATH ========== -->
+<div class="screen scrollable" id="screen-path">
+  <div class="cat-inner">
+    <div class="topbar cat-topbar">
+      <span class="topbar-left">
+        <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back to subjects"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+        <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+      </span>
+      <span class="topbar-right">
+        <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+        <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+      </span>
+    </div>
+    <div id="path-head" class="path-head"></div>
+    <div id="path-body"></div>
   </div>
 </div>
 
@@ -198,37 +288,37 @@
       </div>
       <span class="cat-mascot" aria-hidden="true">🧒</span>
     </header>
-    <div class="hub-grid game-grid">
-      <button type="button" class="game-card gc-pink" onclick="startCount()" data-game="screen-count" aria-label="Count Stuff"><span class="g-art" aria-hidden="true">🔢</span><span class="g-info"><span class="g-name">Count Stuff</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-count">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#1</span></button>
-    <button type="button" class="game-card gc-purple" onclick="startOrder()" data-game="screen-order" aria-label="Numbers in Order"><span class="g-art" aria-hidden="true">🧩</span><span class="g-info"><span class="g-name">Numbers in Order</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-order">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#2</span></button>
-    <button type="button" class="game-card gc-orange" onclick="startMoreLess()" data-game="screen-moreless" aria-label="More or Less?"><span class="g-art" aria-hidden="true">⚖️</span><span class="g-info"><span class="g-name">More or Less?</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-moreless">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#3</span></button>
-    <button type="button" class="game-card gc-blue" onclick="startMissing()" data-game="screen-missing" aria-label="Missing Number"><span class="g-art" aria-hidden="true">🔍</span><span class="g-info"><span class="g-name">Missing Number</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-missing">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#4</span></button>
-    <button type="button" class="game-card gc-green" onclick="startAdd()" data-game="screen-add" aria-label="Happy Adding"><span class="g-art" aria-hidden="true">➕</span><span class="g-info"><span class="g-name">Happy Adding</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-add">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#5</span></button>
-    <button type="button" class="game-card gc-red" onclick="startSub()" data-game="screen-sub" aria-label="Take Away"><span class="g-art" aria-hidden="true">➖</span><span class="g-info"><span class="g-name">Take Away</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-sub">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#6</span></button>
-    <button type="button" class="game-card gc-navy" onclick="startHundred()" data-game="screen-hundred" aria-label="Count to 100"><span class="g-art" aria-hidden="true">💯</span><span class="g-info"><span class="g-name">Count to 100</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-hundred">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#7</span></button>
-    <button type="button" class="game-card gc-mint" onclick="startLogic()" data-game="screen-logic" aria-label="Logic Trains"><span class="g-art" aria-hidden="true">🧠</span><span class="g-info"><span class="g-name">Logic Trains</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-logic">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#8</span></button>
-    <button type="button" class="game-card gc-peach" onclick="startTeen()" data-game="screen-teen" aria-label="Teen Numbers"><span class="g-art" aria-hidden="true">🔟</span><span class="g-info"><span class="g-name">Teen Numbers</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-teen">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#9</span></button>
-    <button type="button" class="game-card gc-teal" onclick="startNeighbors()" data-game="screen-neighbors" aria-label="Number Neighbors"><span class="g-art" aria-hidden="true">🏠</span><span class="g-info"><span class="g-name">Number Neighbors</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-neighbors">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#10</span></button>
-    <button type="button" class="game-card gc-gold" onclick="startEvenOdd()" data-game="screen-evenodd" aria-label="Even or Odd"><span class="g-art" aria-hidden="true">⚖️</span><span class="g-info"><span class="g-name">Even or Odd</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-evenodd">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#11</span></button>
-    <button type="button" class="game-card gc-lime" onclick="startSkip()" data-game="screen-skip" aria-label="Skip Counting"><span class="g-art" aria-hidden="true">🐸</span><span class="g-info"><span class="g-name">Skip Counting</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-skip">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#12</span></button>
-    <button type="button" class="game-card gc-indigo" onclick="startBonds()" data-game="screen-bonds" aria-label="Number Bonds"><span class="g-art" aria-hidden="true">🧩</span><span class="g-info"><span class="g-name">Number Bonds</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-bonds">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#13</span></button>
-    <button type="button" class="game-card gc-navy" onclick="startPlace()" data-game="screen-place" aria-label="Place Value"><span class="g-art" aria-hidden="true">🏗️</span><span class="g-info"><span class="g-name">Place Value</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-place">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#14</span></button>
-    <button type="button" class="game-card gc-pink" onclick="startNCount20()" data-game="screen-quiz" data-progress-for="n-count20" aria-label="Count to 20"><span class="g-art" aria-hidden="true">🔢</span><span class="g-info"><span class="g-name">Count to 20</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="n-count20">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#15</span></button>
-    <button type="button" class="game-card gc-purple" onclick="startNAdd20()" data-game="screen-quiz" data-progress-for="n-add20" aria-label="Add to 20"><span class="g-art" aria-hidden="true">➕</span><span class="g-info"><span class="g-name">Add to 20</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="n-add20">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#16</span></button>
-    <button type="button" class="game-card gc-orange" onclick="startNSub20()" data-game="screen-quiz" data-progress-for="n-sub20" aria-label="Take Away 20"><span class="g-art" aria-hidden="true">➖</span><span class="g-info"><span class="g-name">Take Away 20</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="n-sub20">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#17</span></button>
-    <button type="button" class="game-card gc-blue" onclick="startNMul3()" data-game="screen-quiz" data-progress-for="n-mul3" aria-label="Times Tables 2 & 3"><span class="g-art" aria-hidden="true">✖️</span><span class="g-info"><span class="g-name">Times Tables 2 & 3</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="n-mul3">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#18</span></button>
-    <button type="button" class="game-card gc-green" onclick="startNDiv2()" data-game="screen-quiz" data-progress-for="n-div2" aria-label="Division by 2"><span class="g-art" aria-hidden="true">➗</span><span class="g-info"><span class="g-name">Division by 2</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="n-div2">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#19</span></button>
-    <button type="button" class="game-card gc-red" onclick="startNTens()" data-game="screen-quiz" data-progress-for="n-tens" aria-label="Tens & Ones"><span class="g-art" aria-hidden="true">🔟</span><span class="g-info"><span class="g-name">Tens & Ones</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="n-tens">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#20</span></button>
-    <button type="button" class="game-card gc-navy" onclick="startNHundreds()" data-game="screen-quiz" data-progress-for="n-hundreds" aria-label="Count by 10s"><span class="g-art" aria-hidden="true">💯</span><span class="g-info"><span class="g-name">Count by 10s</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="n-hundreds">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#21</span></button>
-    <button type="button" class="game-card gc-mint" onclick="startNOdd20()" data-game="screen-quiz" data-progress-for="n-odd20" aria-label="Odd or Even 20"><span class="g-art" aria-hidden="true">⚖️</span><span class="g-info"><span class="g-name">Odd or Even 20</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="n-odd20">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#22</span></button>
-    <button type="button" class="game-card gc-peach" onclick="startNGreater()" data-game="screen-quiz" data-progress-for="n-greater" aria-label="Greater Than"><span class="g-art" aria-hidden="true">🏆</span><span class="g-info"><span class="g-name">Greater Than</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="n-greater">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#23</span></button>
-    <button type="button" class="game-card gc-teal" onclick="startNLess()" data-game="screen-quiz" data-progress-for="n-less" aria-label="Less Than"><span class="g-art" aria-hidden="true">🐭</span><span class="g-info"><span class="g-name">Less Than</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="n-less">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#24</span></button>
-    <button type="button" class="game-card gc-gold" onclick="startNRound()" data-game="screen-quiz" data-progress-for="n-round" aria-label="Round to 10"><span class="g-art" aria-hidden="true">🧙</span><span class="g-info"><span class="g-name">Round to 10</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="n-round">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#25</span></button>
-    <button type="button" class="game-card gc-lime" onclick="startNMoney10()" data-game="screen-quiz" data-progress-for="n-money10" aria-label="Money 10s"><span class="g-art" aria-hidden="true">🪙</span><span class="g-info"><span class="g-name">Money 10s</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="n-money10">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#26</span></button>
-    <button type="button" class="game-card gc-indigo" onclick="startNMeasure()" data-game="screen-quiz" data-progress-for="n-measure" aria-label="Length Challenge"><span class="g-art" aria-hidden="true">📏</span><span class="g-info"><span class="g-name">Length Challenge</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="n-measure">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#27</span></button>
-    <button type="button" class="game-card gc-pink" onclick="startNPattern123()" data-game="screen-quiz" data-progress-for="n-pattern123" aria-label="Number Pattern"><span class="g-art" aria-hidden="true">🔍</span><span class="g-info"><span class="g-name">Number Pattern</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="n-pattern123">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#28</span></button>
-    <button type="button" class="game-card gc-purple" onclick="startNMissing20()" data-game="screen-quiz" data-progress-for="n-missing20" aria-label="Missing Number 20"><span class="g-art" aria-hidden="true">🔎</span><span class="g-info"><span class="g-name">Missing Number 20</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="n-missing20">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#29</span></button>
-    <button type="button" class="game-card gc-orange" onclick="startNCompare20()" data-game="screen-quiz" data-progress-for="n-compare20" aria-label="Big or Small 20"><span class="g-art" aria-hidden="true">🐘</span><span class="g-info"><span class="g-name">Big or Small 20</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="n-compare20">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#30</span></button>
+    <div class="hub-grid game-grid" data-grid="numbers">
+      
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     </div>
   </div>
 </div>
@@ -254,37 +344,37 @@
       </div>
       <span class="cat-mascot" aria-hidden="true">👧</span>
     </header>
-    <div class="hub-grid game-grid">
-      <button type="button" class="game-card gc-gold" onclick="startAlphabet()" data-game="screen-alphabet" aria-label="Alphabet ABC"><span class="g-art" aria-hidden="true">🔤</span><span class="g-info"><span class="g-name">Alphabet ABC</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-alphabet">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#1</span></button>
-    <button type="button" class="game-card gc-rose" onclick="startWords()" data-game="screen-words" aria-label="Word Bug"><span class="g-art" aria-hidden="true">🍎</span><span class="g-info"><span class="g-name">Word Bug</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-words">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#2</span></button>
-    <button type="button" class="game-card gc-peach" onclick="startTracing()" data-game="screen-tracing" aria-label="Letter Tracing"><span class="g-art" aria-hidden="true">✏️</span><span class="g-info"><span class="g-name">Letter Tracing</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-tracing">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#3</span></button>
-    <button type="button" class="game-card gc-pink" onclick="startHindi()" data-game="screen-hindi" aria-label="हिंदी अक्षर"><span class="g-art" aria-hidden="true">🕉️</span><span class="g-info"><span class="g-name">हिंदी अक्षर</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-hindi">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#4</span></button>
-    <button type="button" class="game-card gc-mint" onclick="startHindiTrace()" data-game="screen-hindi-trace" aria-label="हिंदी लेखन"><span class="g-art" aria-hidden="true">✍️</span><span class="g-info"><span class="g-name">हिंदी लेखन</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-hindi-trace">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#5</span></button>
-    <button type="button" class="game-card gc-blue" onclick="startRhymes()" data-game="screen-rhymes" aria-label="Rhyme Time"><span class="g-art" aria-hidden="true">🎵</span><span class="g-info"><span class="g-name">Rhyme Time</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-rhymes">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#6</span></button>
-    <button type="button" class="game-card gc-lime" onclick="startFillIn()" data-game="screen-fillin" aria-label="Missing Letter"><span class="g-art" aria-hidden="true">🧩</span><span class="g-info"><span class="g-name">Missing Letter</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-fillin">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#7</span></button>
-    <button type="button" class="game-card gc-rose" onclick="startAbcOrder()" data-game="screen-abcorder" aria-label="ABC Train"><span class="g-art" aria-hidden="true">🚂</span><span class="g-info"><span class="g-name">ABC Train</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-abcorder">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#8</span></button>
-    <button type="button" class="game-card gc-peach" onclick="startVowels()" data-game="screen-vowels" aria-label="Vowel Pop"><span class="g-art" aria-hidden="true">🎈</span><span class="g-info"><span class="g-name">Vowel Pop</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-vowels">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#9</span></button>
-    <button type="button" class="game-card gc-indigo" onclick="startHunt()" data-game="screen-hunt" aria-label="Letter Hunt"><span class="g-art" aria-hidden="true">🔍</span><span class="g-info"><span class="g-name">Letter Hunt</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-hunt">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#10</span></button>
-    <button type="button" class="game-card gc-teal" onclick="startCaseMatch()" data-game="screen-case" aria-label="Big & Small"><span class="g-art" aria-hidden="true">🔠</span><span class="g-info"><span class="g-name">Big & Small</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-case">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#11</span></button>
-    <button type="button" class="game-card gc-pink" onclick="startLFirst()" data-game="screen-quiz" data-progress-for="l-first" aria-label="First Letter"><span class="g-art" aria-hidden="true">🔤</span><span class="g-info"><span class="g-name">First Letter</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="l-first">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#12</span></button>
-    <button type="button" class="game-card gc-purple" onclick="startLLast()" data-game="screen-quiz" data-progress-for="l-last" aria-label="Last Letter"><span class="g-art" aria-hidden="true">🔡</span><span class="g-info"><span class="g-name">Last Letter</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="l-last">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#13</span></button>
-    <button type="button" class="game-card gc-orange" onclick="startLVowelWord()" data-game="screen-quiz" data-progress-for="l-vowelword" aria-label="Vowel in Word"><span class="g-art" aria-hidden="true">🎈</span><span class="g-info"><span class="g-name">Vowel in Word</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="l-vowelword">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#14</span></button>
-    <button type="button" class="game-card gc-blue" onclick="startLRhyme2()" data-game="screen-quiz" data-progress-for="l-rhyme2" aria-label="Rhyme Match"><span class="g-art" aria-hidden="true">🎵</span><span class="g-info"><span class="g-name">Rhyme Match</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="l-rhyme2">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#15</span></button>
-    <button type="button" class="game-card gc-green" onclick="startLOpposite()" data-game="screen-quiz" data-progress-for="l-opposite" aria-label="Opposites"><span class="g-art" aria-hidden="true">🔄</span><span class="g-info"><span class="g-name">Opposites</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="l-opposite">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#16</span></button>
-    <button type="button" class="game-card gc-red" onclick="startLAnimal()" data-game="screen-quiz" data-progress-for="l-animal" aria-label="Animal Words"><span class="g-art" aria-hidden="true">🐾</span><span class="g-info"><span class="g-name">Animal Words</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="l-animal">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#17</span></button>
-    <button type="button" class="game-card gc-navy" onclick="startLFood()" data-game="screen-quiz" data-progress-for="l-food" aria-label="Food Words"><span class="g-art" aria-hidden="true">🍽️</span><span class="g-info"><span class="g-name">Food Words</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="l-food">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#18</span></button>
-    <button type="button" class="game-card gc-mint" onclick="startLVehicle()" data-game="screen-quiz" data-progress-for="l-vehicle" aria-label="Vehicles"><span class="g-art" aria-hidden="true">🚗</span><span class="g-info"><span class="g-name">Vehicles</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="l-vehicle">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#19</span></button>
-    <button type="button" class="game-card gc-peach" onclick="startLABC2()" data-game="screen-quiz" data-progress-for="l-abc2" aria-label="ABC Order 2"><span class="g-art" aria-hidden="true">🔡</span><span class="g-info"><span class="g-name">ABC Order 2</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="l-abc2">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#20</span></button>
-    <button type="button" class="game-card gc-teal" onclick="startLBefore()" data-game="screen-quiz" data-progress-for="l-before" aria-label="Before Letter"><span class="g-art" aria-hidden="true">⏮️</span><span class="g-info"><span class="g-name">Before Letter</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="l-before">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#21</span></button>
-    <button type="button" class="game-card gc-gold" onclick="startLWordLen()" data-game="screen-quiz" data-progress-for="l-wordlen" aria-label="Word Length"><span class="g-art" aria-hidden="true">📏</span><span class="g-info"><span class="g-name">Word Length</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="l-wordlen">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#22</span></button>
-    <button type="button" class="game-card gc-lime" onclick="startLSentence()" data-game="screen-quiz" data-progress-for="l-sentence" aria-label="Sentence Start"><span class="g-art" aria-hidden="true">✍️</span><span class="g-info"><span class="g-name">Sentence Start</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="l-sentence">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#23</span></button>
-    <button type="button" class="game-card gc-indigo" onclick="startLHindi2()" data-game="screen-quiz" data-progress-for="l-hindi2" aria-label="Hindi Vowels 2"><span class="g-art" aria-hidden="true">🕉️</span><span class="g-info"><span class="g-name">Hindi Vowels 2</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="l-hindi2">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#24</span></button>
-    <button type="button" class="game-card gc-pink" onclick="startLHindiWord()" data-game="screen-quiz" data-progress-for="l-hindiword" aria-label="Hindi Words"><span class="g-art" aria-hidden="true">📖</span><span class="g-info"><span class="g-name">Hindi Words</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="l-hindiword">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#25</span></button>
-    <button type="button" class="game-card gc-purple" onclick="startLSound()" data-game="screen-quiz" data-progress-for="l-sound" aria-label="Sound Start"><span class="g-art" aria-hidden="true">👂</span><span class="g-info"><span class="g-name">Sound Start</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="l-sound">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#26</span></button>
-    <button type="button" class="game-card gc-orange" onclick="startLPlural()" data-game="screen-quiz" data-progress-for="l-plural" aria-label="Plurals"><span class="g-art" aria-hidden="true">👯</span><span class="g-info"><span class="g-name">Plurals</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="l-plural">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#27</span></button>
-    <button type="button" class="game-card gc-blue" onclick="startLBigWord()" data-game="screen-quiz" data-progress-for="l-bigword" aria-label="Biggest Word"><span class="g-art" aria-hidden="true">📚</span><span class="g-info"><span class="g-name">Biggest Word</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="l-bigword">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#28</span></button>
-    <button type="button" class="game-card gc-green" onclick="startLColorWord()" data-game="screen-quiz" data-progress-for="l-colorword" aria-label="Color Words"><span class="g-art" aria-hidden="true">🎨</span><span class="g-info"><span class="g-name">Color Words</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="l-colorword">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#29</span></button>
-    <button type="button" class="game-card gc-red" onclick="startLBody()" data-game="screen-quiz" data-progress-for="l-body" aria-label="Body Parts"><span class="g-art" aria-hidden="true">🧍</span><span class="g-info"><span class="g-name">Body Parts</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="l-body">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#30</span></button>
+    <div class="hub-grid game-grid" data-grid="letters">
+      
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     </div>
   </div>
 </div>
@@ -310,37 +400,37 @@
       </div>
       <span class="cat-mascot" aria-hidden="true">🧒</span>
     </header>
-    <div class="hub-grid game-grid">
-      <button type="button" class="game-card gc-indigo" onclick="startColors()" data-game="screen-colors" aria-label="Color Fun"><span class="g-art" aria-hidden="true">🎨</span><span class="g-info"><span class="g-name">Color Fun</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-colors">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#1</span></button>
-    <button type="button" class="game-card gc-orange" onclick="startColorSplash()" data-game="screen-colorsplash" aria-label="Color Splash"><span class="g-art" aria-hidden="true">🖌️</span><span class="g-info"><span class="g-name">Color Splash</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-colorsplash">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#2</span></button>
-    <button type="button" class="game-card gc-lime" onclick="startMixedMatch()" data-game="screen-mixedmatch" aria-label="Mixed Match"><span class="g-art" aria-hidden="true">🔀</span><span class="g-info"><span class="g-name">Mixed Match</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-mixedmatch">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#3</span></button>
-    <button type="button" class="game-card gc-slate" onclick="startShadowColors()" data-game="screen-shadow" aria-label="Shadow Colors"><span class="g-art" aria-hidden="true">👤</span><span class="g-info"><span class="g-name">Shadow Colors</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-shadow">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#4</span></button>
-    <button type="button" class="game-card gc-red" onclick="startRainbowOrder()" data-game="screen-rainbow" aria-label="Rainbow Order"><span class="g-art" aria-hidden="true">🌈</span><span class="g-info"><span class="g-name">Rainbow Order</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-rainbow">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#5</span></button>
-    <button type="button" class="game-card gc-rose" onclick="startColorSort()" data-game="screen-csort" aria-label="Color Sort"><span class="g-art" aria-hidden="true">🗂️</span><span class="g-info"><span class="g-name">Color Sort</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-csort">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#6</span></button>
-    <button type="button" class="game-card gc-blue" onclick="startColorMaze()" data-game="screen-cmaze" aria-label="Color Maze"><span class="g-art" aria-hidden="true">🔴</span><span class="g-info"><span class="g-name">Color Maze</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-cmaze">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#7</span></button>
-    <button type="button" class="game-card gc-gold" onclick="startColorBingo()" data-game="screen-cbingo" aria-label="Color Bingo"><span class="g-art" aria-hidden="true">🎯</span><span class="g-info"><span class="g-name">Color Bingo</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-cbingo">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#8</span></button>
-    <button type="button" class="game-card gc-navy" onclick="startColorWheel()" data-game="screen-cwheel" aria-label="Color Wheel"><span class="g-art" aria-hidden="true">🎨</span><span class="g-info"><span class="g-name">Color Wheel</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-cwheel">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#9</span></button>
-    <button type="button" class="game-card gc-teal" onclick="startColorPattern()" data-game="screen-cpattern" aria-label="Color Pattern"><span class="g-art" aria-hidden="true">🔁</span><span class="g-info"><span class="g-name">Color Pattern</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-cpattern">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#10</span></button>
-    <button type="button" class="game-card gc-purple" onclick="startColorGuess()" data-game="screen-cguess" aria-label="Color Guess"><span class="g-art" aria-hidden="true">🤔</span><span class="g-info"><span class="g-name">Color Guess</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-cguess">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#11</span></button>
-    <button type="button" class="game-card gc-gold" onclick="startColorMix()" data-game="screen-cmix" aria-label="Color Mix"><span class="g-art" aria-hidden="true">🎨</span><span class="g-info"><span class="g-name">Color Mix</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-cmix">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#12</span></button>
-    <button type="button" class="game-card gc-lime" onclick="startColorMemory()" data-game="screen-cmemory" aria-label="Color Memory"><span class="g-art" aria-hidden="true">🧠</span><span class="g-info"><span class="g-name">Color Memory</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-cmemory">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#13</span></button>
-    <button type="button" class="game-card gc-peach" onclick="startColorSpeed()" data-game="screen-cspeed" aria-label="Color Speed"><span class="g-art" aria-hidden="true">⚡</span><span class="g-info"><span class="g-name">Color Speed</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-cspeed">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#14</span></button>
-    <button type="button" class="game-card gc-pink" onclick="startC2Name()" data-game="screen-quiz" data-progress-for="c2-name" aria-label="Color Name"><span class="g-art" aria-hidden="true">🎨</span><span class="g-info"><span class="g-name">Color Name</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="c2-name">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#15</span></button>
-    <button type="button" class="game-card gc-purple" onclick="startC2What()" data-game="screen-quiz" data-progress-for="c2-what" aria-label="What Color?"><span class="g-art" aria-hidden="true">👀</span><span class="g-info"><span class="g-name">What Color?</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="c2-what">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#16</span></button>
-    <button type="button" class="game-card gc-orange" onclick="startC2Mix2()" data-game="screen-quiz" data-progress-for="c2-mix2" aria-label="Mix It Up"><span class="g-art" aria-hidden="true">🖌️</span><span class="g-info"><span class="g-name">Mix It Up</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="c2-mix2">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#17</span></button>
-    <button type="button" class="game-card gc-blue" onclick="startC2Rainbow2()" data-game="screen-quiz" data-progress-for="c2-rainbow2" aria-label="Rainbow Colors"><span class="g-art" aria-hidden="true">🌈</span><span class="g-info"><span class="g-name">Rainbow Colors</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="c2-rainbow2">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#18</span></button>
-    <button type="button" class="game-card gc-green" onclick="startCWarm()" data-game="screen-quiz" data-progress-for="c2-warm" aria-label="Warm Colors"><span class="g-art" aria-hidden="true">☀️</span><span class="g-info"><span class="g-name">Warm Colors</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="c2-warm">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#19</span></button>
-    <button type="button" class="game-card gc-red" onclick="startCCool()" data-game="screen-quiz" data-progress-for="c2-cool" aria-label="Cool Colors"><span class="g-art" aria-hidden="true">❄️</span><span class="g-info"><span class="g-name">Cool Colors</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="c2-cool">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#20</span></button>
-    <button type="button" class="game-card gc-navy" onclick="startCBright()" data-game="screen-quiz" data-progress-for="c2-bright" aria-label="Bright or Dark"><span class="g-art" aria-hidden="true">💡</span><span class="g-info"><span class="g-name">Bright or Dark</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="c2-bright">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#21</span></button>
-    <button type="button" class="game-card gc-mint" onclick="startC2Object()" data-game="screen-quiz" data-progress-for="c2-object" aria-label="Object Colors"><span class="g-art" aria-hidden="true">🎯</span><span class="g-info"><span class="g-name">Object Colors</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="c2-object">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#22</span></button>
-    <button type="button" class="game-card gc-peach" onclick="startC2Animal()" data-game="screen-quiz" data-progress-for="c2-animal" aria-label="Animal Colors"><span class="g-art" aria-hidden="true">🦁</span><span class="g-info"><span class="g-name">Animal Colors</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="c2-animal">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#23</span></button>
-    <button type="button" class="game-card gc-teal" onclick="startCNature()" data-game="screen-quiz" data-progress-for="c2-nature" aria-label="Nature Colors"><span class="g-art" aria-hidden="true">🌿</span><span class="g-info"><span class="g-name">Nature Colors</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="c2-nature">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#24</span></button>
-    <button type="button" class="game-card gc-gold" onclick="startCClothing()" data-game="screen-quiz" data-progress-for="c2-clothing" aria-label="Clothing Colors"><span class="g-art" aria-hidden="true">👕</span><span class="g-info"><span class="g-name">Clothing Colors</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="c2-clothing">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#25</span></button>
-    <button type="button" class="game-card gc-lime" onclick="startCFoodColor()" data-game="screen-quiz" data-progress-for="c2-foodc" aria-label="Food Colors"><span class="g-art" aria-hidden="true">🍎</span><span class="g-info"><span class="g-name">Food Colors</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="c2-foodc">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#26</span></button>
-    <button type="button" class="game-card gc-indigo" onclick="startCShapeColor()" data-game="screen-quiz" data-progress-for="c2-shape" aria-label="Shape Colors"><span class="g-art" aria-hidden="true">🔶</span><span class="g-info"><span class="g-name">Shape Colors</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="c2-shape">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#27</span></button>
-    <button type="button" class="game-card gc-pink" onclick="startCCountColors()" data-game="screen-quiz" data-progress-for="c2-count" aria-label="Count the Colors"><span class="g-art" aria-hidden="true">🔢</span><span class="g-info"><span class="g-name">Count the Colors</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="c2-count">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#28</span></button>
-    <button type="button" class="game-card gc-purple" onclick="startCSort2()" data-game="screen-quiz" data-progress-for="c2-sort2" aria-label="Color Sort 2"><span class="g-art" aria-hidden="true">🗂️</span><span class="g-info"><span class="g-name">Color Sort 2</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="c2-sort2">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#29</span></button>
-    <button type="button" class="game-card gc-orange" onclick="startCMemory2()" data-game="screen-quiz" data-progress-for="c2-memory2" aria-label="Color Memory 2"><span class="g-art" aria-hidden="true">🧠</span><span class="g-info"><span class="g-name">Color Memory 2</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="c2-memory2">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#30</span></button>
+    <div class="hub-grid game-grid" data-grid="color">
+      
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     </div>
   </div>
 </div>
@@ -366,37 +456,37 @@
       </div>
       <span class="cat-mascot" aria-hidden="true">👧</span>
     </header>
-    <div class="hub-grid game-grid">
-      <button type="button" class="game-card gc-lime" onclick="startShapes()" data-game="screen-shapes" aria-label="Shape Safari"><span class="g-art" aria-hidden="true">🔺</span><span class="g-info"><span class="g-name">Shape Safari</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-shapes">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#1</span></button>
-    <button type="button" class="game-card gc-teal" onclick="startPatterns()" data-game="screen-patterns" aria-label="Pattern Party"><span class="g-art" aria-hidden="true">🧵</span><span class="g-info"><span class="g-name">Pattern Party</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-patterns">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#2</span></button>
-    <button type="button" class="game-card gc-slate" onclick="startOdd()" data-game="screen-odd" aria-label="Odd One Out"><span class="g-art" aria-hidden="true">👀</span><span class="g-info"><span class="g-name">Odd One Out</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-odd">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#3</span></button>
-    <button type="button" class="game-card gc-teal" onclick="startMemory()" data-game="screen-memory" aria-label="Memory Match"><span class="g-art" aria-hidden="true">🐾</span><span class="g-info"><span class="g-name">Memory Match</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-memory">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#4</span></button>
-    <button type="button" class="game-card gc-indigo" onclick="startDaysMonths()" data-game="screen-daysmonths" aria-label="Days & Months"><span class="g-art" aria-hidden="true">📅</span><span class="g-info"><span class="g-name">Days & Months</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-daysmonths">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#5</span></button>
-    <button type="button" class="game-card gc-indigo" onclick="startShapeBuilder()" data-game="screen-shapebuild" aria-label="Shape Builder"><span class="g-art" aria-hidden="true">🔧</span><span class="g-info"><span class="g-name">Shape Builder</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-shapebuild">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#6</span></button>
-    <button type="button" class="game-card gc-rose" onclick="startSymmetry()" data-game="screen-symmetry" aria-label="Symmetry Match"><span class="g-art" aria-hidden="true">🪞</span><span class="g-info"><span class="g-name">Symmetry Match</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-symmetry">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#7</span></button>
-    <button type="button" class="game-card gc-red" onclick="startShapeMemory()" data-game="screen-shapemem" aria-label="Shape Memory"><span class="g-art" aria-hidden="true">🔷</span><span class="g-info"><span class="g-name">Shape Memory</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-shapemem">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#8</span></button>
-    <button type="button" class="game-card gc-orange" onclick="startBuildPattern()" data-game="screen-buildpat" aria-label="Build Pattern"><span class="g-art" aria-hidden="true">🔺</span><span class="g-info"><span class="g-name">Build Pattern</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-buildpat">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#9</span></button>
-    <button type="button" class="game-card gc-lime" onclick="startShapeSort()" data-game="screen-shapesort" aria-label="Shape Sort"><span class="g-art" aria-hidden="true">📦</span><span class="g-info"><span class="g-name">Shape Sort</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-shapesort">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#10</span></button>
-    <button type="button" class="game-card gc-purple" onclick="startShapeTracing()" data-game="screen-shtracing" aria-label="Shape Tracing"><span class="g-art" aria-hidden="true">✏️</span><span class="g-info"><span class="g-name">Shape Tracing</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-shtracing">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#11</span></button>
-    <button type="button" class="game-card gc-gold" onclick="startShapeCount()" data-game="screen-shcount" aria-label="Shape Count"><span class="g-art" aria-hidden="true">🔢</span><span class="g-info"><span class="g-name">Shape Count</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-shcount">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#12</span></button>
-    <button type="button" class="game-card gc-red" onclick="startShapeMaze()" data-game="screen-shmaze" aria-label="Shape Maze"><span class="g-art" aria-hidden="true">🔀</span><span class="g-info"><span class="g-name">Shape Maze</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-shmaze">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#13</span></button>
-    <button type="button" class="game-card gc-teal" onclick="startShapeSymmetry()" data-game="screen-halveshape" aria-label="Half Shape"><span class="g-art" aria-hidden="true">🪞</span><span class="g-info"><span class="g-name">Half Shape</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-halveshape">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#14</span></button>
-    <button type="button" class="game-card gc-pink" onclick="startSTri()" data-game="screen-quiz" data-progress-for="s-tri" aria-label="Triangle Hunt"><span class="g-art" aria-hidden="true">🔺</span><span class="g-info"><span class="g-name">Triangle Hunt</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="s-tri">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#15</span></button>
-    <button type="button" class="game-card gc-purple" onclick="startSCirc()" data-game="screen-quiz" data-progress-for="s-circ" aria-label="Circle Hunt"><span class="g-art" aria-hidden="true">⭕</span><span class="g-info"><span class="g-name">Circle Hunt</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="s-circ">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#16</span></button>
-    <button type="button" class="game-card gc-orange" onclick="startSSquare()" data-game="screen-quiz" data-progress-for="s-square" aria-label="Square Hunt"><span class="g-art" aria-hidden="true">🟦</span><span class="g-info"><span class="g-name">Square Hunt</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="s-square">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#17</span></button>
-    <button type="button" class="game-card gc-blue" onclick="startSStar()" data-game="screen-quiz" data-progress-for="s-star" aria-label="Star Hunt"><span class="g-art" aria-hidden="true">⭐</span><span class="g-info"><span class="g-name">Star Hunt</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="s-star">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#18</span></button>
-    <button type="button" class="game-card gc-green" onclick="startSHeart()" data-game="screen-quiz" data-progress-for="s-heart" aria-label="Heart Hunt"><span class="g-art" aria-hidden="true">❤️</span><span class="g-info"><span class="g-name">Heart Hunt</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="s-heart">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#19</span></button>
-    <button type="button" class="game-card gc-red" onclick="startSNames()" data-game="screen-quiz" data-progress-for="s-names" aria-label="Shape Names"><span class="g-art" aria-hidden="true">🏷️</span><span class="g-info"><span class="g-name">Shape Names</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="s-names">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#20</span></button>
-    <button type="button" class="game-card gc-navy" onclick="startSSides()" data-game="screen-quiz" data-progress-for="s-sides" aria-label="Count Sides"><span class="g-art" aria-hidden="true">📐</span><span class="g-info"><span class="g-name">Count Sides</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="s-sides">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#21</span></button>
-    <button type="button" class="game-card gc-mint" onclick="startSCorners()" data-game="screen-quiz" data-progress-for="s-corners" aria-label="Count Corners"><span class="g-art" aria-hidden="true">🔲</span><span class="g-info"><span class="g-name">Count Corners</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="s-corners">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#22</span></button>
-    <button type="button" class="game-card gc-peach" onclick="startSCount2()" data-game="screen-quiz" data-progress-for="s-count2" aria-label="Shape Count 2"><span class="g-art" aria-hidden="true">🔢</span><span class="g-info"><span class="g-name">Shape Count 2</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="s-count2">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#23</span></button>
-    <button type="button" class="game-card gc-teal" onclick="startSPattern2()" data-game="screen-quiz" data-progress-for="s-pattern2" aria-label="Pattern Shapes"><span class="g-art" aria-hidden="true">🔁</span><span class="g-info"><span class="g-name">Pattern Shapes</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="s-pattern2">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#24</span></button>
-    <button type="button" class="game-card gc-gold" onclick="startSShadow()" data-game="screen-quiz" data-progress-for="s-shadow" aria-label="Shape Shadows"><span class="g-art" aria-hidden="true">👤</span><span class="g-info"><span class="g-name">Shape Shadows</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="s-shadow">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#25</span></button>
-    <button type="button" class="game-card gc-lime" onclick="startS3D()" data-game="screen-quiz" data-progress-for="s-3d" aria-label="3D Shapes"><span class="g-art" aria-hidden="true">🧊</span><span class="g-info"><span class="g-name">3D Shapes</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="s-3d">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#26</span></button>
-    <button type="button" class="game-card gc-indigo" onclick="startSHalf2()" data-game="screen-quiz" data-progress-for="s-half2" aria-label="Half Shapes"><span class="g-art" aria-hidden="true">🪵</span><span class="g-info"><span class="g-name">Half Shapes</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="s-half2">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#27</span></button>
-    <button type="button" class="game-card gc-pink" onclick="startSHouse()" data-game="screen-quiz" data-progress-for="s-house" aria-label="Build a House"><span class="g-art" aria-hidden="true">🏠</span><span class="g-info"><span class="g-name">Build a House</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="s-house">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#28</span></button>
-    <button type="button" class="game-card gc-purple" onclick="startSSort2()" data-game="screen-quiz" data-progress-for="s-sort2" aria-label="Shape Sort 2"><span class="g-art" aria-hidden="true">📦</span><span class="g-info"><span class="g-name">Shape Sort 2</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="s-sort2">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#29</span></button>
-    <button type="button" class="game-card gc-teal" onclick="startSBig()" data-game="screen-quiz" data-progress-for="s-big" aria-label="Big or Small"><span class="g-art" aria-hidden="true">🐘</span><span class="g-info"><span class="g-name">Big or Small</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="s-big">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#30</span></button>
+    <div class="hub-grid game-grid" data-grid="shapes">
+      
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     </div>
   </div>
 </div>
@@ -417,43 +507,93 @@
     <header class="cat-header cat-theme-bigkids">
       <span class="cat-icon" aria-hidden="true">🚀</span>
       <div class="cat-head-text">
-        <h2 class="cat-title">Class 1 to 3 — Big Kids</h2>
+        <h2 class="cat-title">Class 2 to 5 - Big Kids</h2>
         <span class="cat-count">🎮 30 Games</span>
       </div>
       <span class="cat-mascot" aria-hidden="true">🧒</span>
     </header>
-    <div class="hub-grid game-grid">
-      <button type="button" class="game-card gc-red" onclick="startSprint()" data-game="screen-sprint" aria-label="Math Sprint"><span class="g-art" aria-hidden="true">⚡</span><span class="g-info"><span class="g-name">Math Sprint</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-sprint">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#1</span></button>
-    <button type="button" class="game-card gc-navy" onclick="startTables()" data-game="screen-tables" aria-label="Table Time"><span class="g-art" aria-hidden="true">✖️</span><span class="g-info"><span class="g-name">Table Time</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-tables">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#2</span></button>
-    <button type="button" class="game-card gc-blue" onclick="startCompare()" data-game="screen-compare" aria-label="Big or Small"><span class="g-art" aria-hidden="true">🐘</span><span class="g-info"><span class="g-name">Big or Small</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-compare">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#3</span></button>
-    <button type="button" class="game-card gc-gold" onclick="startClock()" data-game="screen-clock" aria-label="Clock Smart"><span class="g-art" aria-hidden="true">🕐</span><span class="g-info"><span class="g-name">Clock Smart</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-clock">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#4</span></button>
-    <button type="button" class="game-card gc-mint" onclick="startMoney()" data-game="screen-money" aria-label="Money Money"><span class="g-art" aria-hidden="true">🪙</span><span class="g-info"><span class="g-name">Money Money</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-money">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#5</span></button>
-    <button type="button" class="game-card gc-rose" onclick="startSpell()" data-game="screen-spell" aria-label="Word Builder"><span class="g-art" aria-hidden="true">🔡</span><span class="g-info"><span class="g-name">Word Builder</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-spell">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#6</span></button>
-    <button type="button" class="game-card gc-mint" onclick="startFractionFun()" data-game="screen-fraction" aria-label="Fraction Fun"><span class="g-art" aria-hidden="true">🍰</span><span class="g-info"><span class="g-name">Fraction Fun</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-fraction">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#7</span></button>
-    <button type="button" class="game-card gc-navy" onclick="startShapePuzzles()" data-game="screen-shapepuz" aria-label="Shape Puzzles"><span class="g-art" aria-hidden="true">🧩</span><span class="g-info"><span class="g-name">Shape Puzzles</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-shapepuz">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#8</span></button>
-    <button type="button" class="game-card gc-gold" onclick="startLogicGrid()" data-game="screen-logicgrid" aria-label="Logic Grid"><span class="g-art" aria-hidden="true">🔍</span><span class="g-info"><span class="g-name">Logic Grid</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-logicgrid">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#9</span></button>
-    <button type="button" class="game-card gc-red" onclick="startNumberGrid()" data-game="screen-numgrid" aria-label="Number Grid"><span class="g-art" aria-hidden="true">🔢</span><span class="g-info"><span class="g-name">Number Grid</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-numgrid">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#10</span></button>
-    <button type="button" class="game-card gc-mint" onclick="startDivisionDash()" data-game="screen-division" aria-label="Division Dash"><span class="g-art" aria-hidden="true">➗</span><span class="g-info"><span class="g-name">Division Dash</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-division">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#11</span></button>
-    <button type="button" class="game-card gc-indigo" onclick="startMeasurementMagic()" data-game="screen-measure" aria-label="Measurement"><span class="g-art" aria-hidden="true">📏</span><span class="g-info"><span class="g-name">Measurement</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-measure">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#12</span></button>
-    <button type="button" class="game-card gc-peach" onclick="startPatternFinder()" data-game="screen-patfinder" aria-label="Pattern Finder"><span class="g-art" aria-hidden="true">🔍</span><span class="g-info"><span class="g-name">Pattern Finder</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-patfinder">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#13</span></button>
-    <button type="button" class="game-card gc-lime" onclick="startWordScramble()" data-game="screen-wscramble" aria-label="Word Scramble"><span class="g-art" aria-hidden="true">🔤</span><span class="g-info"><span class="g-name">Word Scramble</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="screen-wscramble">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#14</span></button>
-    <button type="button" class="game-card gc-pink" onclick="startBMul45()" data-game="screen-quiz" data-progress-for="b-mul45" aria-label="Times 4 & 5"><span class="g-art" aria-hidden="true">✖️</span><span class="g-info"><span class="g-name">Times 4 & 5</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="b-mul45">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#15</span></button>
-    <button type="button" class="game-card gc-purple" onclick="startBDiv3()" data-game="screen-quiz" data-progress-for="b-div3" aria-label="Division by 3"><span class="g-art" aria-hidden="true">➗</span><span class="g-info"><span class="g-name">Division by 3</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="b-div3">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#16</span></button>
-    <button type="button" class="game-card gc-orange" onclick="startBAdd100()" data-game="screen-quiz" data-progress-for="b-add100" aria-label="Add Hundreds"><span class="g-art" aria-hidden="true">💯</span><span class="g-info"><span class="g-name">Add Hundreds</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="b-add100">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#17</span></button>
-    <button type="button" class="game-card gc-blue" onclick="startBSub100()" data-game="screen-quiz" data-progress-for="b-sub100" aria-label="Subtract Hundreds"><span class="g-art" aria-hidden="true">🧮</span><span class="g-info"><span class="g-name">Subtract Hundreds</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="b-sub100">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#18</span></button>
-    <button type="button" class="game-card gc-green" onclick="startBMoney2()" data-game="screen-quiz" data-progress-for="b-money2" aria-label="Money Change"><span class="g-art" aria-hidden="true">💰</span><span class="g-info"><span class="g-name">Money Change</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="b-money2">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#19</span></button>
-    <button type="button" class="game-card gc-red" onclick="startBClock2()" data-game="screen-quiz" data-progress-for="b-clock2" aria-label="Clock Minutes"><span class="g-art" aria-hidden="true">🕐</span><span class="g-info"><span class="g-name">Clock Minutes</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="b-clock2">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#20</span></button>
-    <button type="button" class="game-card gc-navy" onclick="startBFrac2()" data-game="screen-quiz" data-progress-for="b-frac2" aria-label="Fraction Halves"><span class="g-art" aria-hidden="true">🍰</span><span class="g-info"><span class="g-name">Fraction Halves</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="b-frac2">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#21</span></button>
-    <button type="button" class="game-card gc-mint" onclick="startBFrac3()" data-game="screen-quiz" data-progress-for="b-frac3" aria-label="Fraction Quarters"><span class="g-art" aria-hidden="true">🍕</span><span class="g-info"><span class="g-name">Fraction Quarters</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="b-frac3">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#22</span></button>
-    <button type="button" class="game-card gc-peach" onclick="startBWordProb()" data-game="screen-quiz" data-progress-for="b-word" aria-label="Word Problems"><span class="g-art" aria-hidden="true">📖</span><span class="g-info"><span class="g-name">Word Problems</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="b-word">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#23</span></button>
-    <button type="button" class="game-card gc-teal" onclick="startBMeasure2()" data-game="screen-quiz" data-progress-for="b-measure2" aria-label="Measure cm"><span class="g-art" aria-hidden="true">📐</span><span class="g-info"><span class="g-name">Measure cm</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="b-measure2">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#24</span></button>
-    <button type="button" class="game-card gc-gold" onclick="startBArea()" data-game="screen-quiz" data-progress-for="b-area" aria-label="Area Explorer"><span class="g-art" aria-hidden="true">🟦</span><span class="g-info"><span class="g-name">Area Explorer</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="b-area">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#25</span></button>
-    <button type="button" class="game-card gc-lime" onclick="startBPerim()" data-game="screen-quiz" data-progress-for="b-perim" aria-label="Perimeter"><span class="g-art" aria-hidden="true">🔲</span><span class="g-info"><span class="g-name">Perimeter</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="b-perim">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#26</span></button>
-    <button type="button" class="game-card gc-indigo" onclick="startBData()" data-game="screen-quiz" data-progress-for="b-data" aria-label="Data Chart"><span class="g-art" aria-hidden="true">📊</span><span class="g-info"><span class="g-name">Data Chart</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="b-data">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#27</span></button>
-    <button type="button" class="game-card gc-pink" onclick="startBLogic2()" data-game="screen-quiz" data-progress-for="b-logic2" aria-label="Logic Puzzle"><span class="g-art" aria-hidden="true">🧩</span><span class="g-info"><span class="g-name">Logic Puzzle</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="b-logic2">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#28</span></button>
-    <button type="button" class="game-card gc-purple" onclick="startBSpell2()" data-game="screen-quiz" data-progress-for="b-spell2" aria-label="Spell It Right"><span class="g-art" aria-hidden="true">✏️</span><span class="g-info"><span class="g-name">Spell It Right</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="b-spell2">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#29</span></button>
-    <button type="button" class="game-card gc-orange" onclick="startBScramble2()" data-game="screen-quiz" data-progress-for="b-scramble2" aria-label="Scramble 2"><span class="g-art" aria-hidden="true">🔤</span><span class="g-info"><span class="g-name">Scramble 2</span><span class="g-meta"><span class="g-star" aria-hidden="true">⭐</span><span class="g-progress" data-progress-for="b-scramble2">0/10</span></span></span><span class="g-play" aria-hidden="true">▶</span><span class="g-serial" aria-hidden="true">#30</span></button>
+    <div class="hub-grid game-grid" data-grid="bigkids">
+      
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     </div>
+  </div>
+</div>
+
+<!-- ========== CATEGORY: CLASS 4-5 — SUPERSTARS ========== -->
+<div class="screen cat-screen scrollable" id="screen-superstars" data-category="superstars">
+  <div class="cat-inner">
+    <div class="topbar cat-topbar">
+      <span class="topbar-left">
+        <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back to categories"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+        <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+      </span>
+      <span class="topbar-right">
+        <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+        <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+      </span>
+    </div>
+    <header class="cat-header cat-theme-superstars">
+      <span class="cat-icon" aria-hidden="true">🏆</span>
+      <div class="cat-head-text">
+        <h2 class="cat-title">Class 4-5 - Superstars</h2>
+        <span class="cat-count">🎮 30 Games</span>
+      </div>
+      <span class="cat-mascot" aria-hidden="true">⭐</span>
+    </header>
+    <div class="hub-grid game-grid" data-grid="superstars"></div>
+  </div>
+</div>
+
+<!-- ========== DAILY ADVENTURE ========== -->
+<div class="screen scrollable" id="screen-daily">
+  <div class="cat-inner">
+    <div class="topbar cat-topbar">
+      <span class="topbar-left">
+        <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back to home"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+        <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+      </span>
+      <span class="topbar-right">
+        <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+        <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+      </span>
+    </div>
+    <header class="cat-header cat-theme-superstars">
+      <span class="cat-icon" aria-hidden="true">🌟</span>
+      <div class="cat-head-text">
+        <h2 class="cat-title">Daily Adventure</h2>
+        <span class="cat-count" id="daily-info">Today's 3 games</span>
+      </div>
+      <span class="cat-mascot" aria-hidden="true">🗓️</span>
+    </header>
+    <div class="hub-grid game-grid" id="daily-body"></div>
   </div>
 </div>
 
@@ -483,6 +623,7 @@
 <div class="screen game" id="screen-quiz">
   <div class="game-topbar">
     <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back to category"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+    <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
     <span class="game-name" id="quiz-name">Quiz</span>
     <span class="game-round" id="quiz-round">Round 1 / 10</span>
     <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
@@ -2048,7 +2189,7 @@
 
     <footer class="app-footer">
       <div class="total-stars">⭐ Total Stars: <span class="star-count">0</span></div>
-      <div class="footer-chips"><span>🎮 150 Games</span><span>📴 Works Offline</span><span>🆓 No Sign-Up</span></div>
+      <div class="footer-chips"><span>🎮 180 Games</span><span>📴 Works Offline</span><span>🆓 No Sign-Up</span></div>
       <button type="button" class="parent-reset" onclick="resetProgress()">🔒 Parent: Reset Progress</button>
       <p class="footer-tagline">Made with 💖 for little learners.</p>
     </footer>
@@ -2079,7 +2220,7 @@
 
   <div class="certificate" id="certificate">
     <div class="cert-head">⭐ Certificate of Achievement ⭐</div>
-    <div class="cert-sub">Little Mind Games • Nursery to Class 1</div>
+    <div class="cert-sub">Little Mind Games • Nursery to Class 5</div>
     <div class="cert-to">This certificate is proudly presented to</div>
     <div><span class="cert-name" id="cert-name-display">Superstar</span></div>
     <div class="cert-body" id="cert-body-text">
@@ -2101,23 +2242,60 @@
 
 <!-- ========== WIN ========== -->
 <div class="screen" id="screen-win">
-  <div class="trophy">🏆</div>
-  <h1 id="win-title">Hooray! You did it!</h1>
-  <p class="subtitle" id="win-sub">You are a superstar! 🌟</p>
-  <div class="win-actions">
-    <button class="btn btn-green" onclick="replay()">🔁 Play Again</button>
-    <button class="btn btn-orange" onclick="goBack()">↩ More Games</button>
-    <button class="btn btn-blue"  onclick="goHome()">🏠 Home</button>
+  <div class="win-hero">
+    <div class="win-topbar">
+      <button class="btn btn-blue win-side-btn" type="button" onclick="goHome()">🏠 Home</button>
+      <div class="trophy">🏆</div>
+      <button class="btn btn-orange win-side-btn" type="button" onclick="goBack()">↩ More Games</button>
+    </div>
+    <h1 id="win-title">Hooray! You did it!</h1>
+    <p class="subtitle" id="win-sub">You are a superstar! 🌟</p>
   </div>
   <!-- mini celebration game: pop the floating stars -->
-  <p class="subtitle" id="star-pop-score">⭐ Pop the stars! ⭐</p>
-  <div id="star-pop-area" aria-label="Pop the floating stars"></div>
+  <div class="win-pop">
+    <p class="subtitle" id="star-pop-score">⭐ Pop the stars! ⭐</p>
+    <div id="star-pop-area" aria-label="Pop the floating stars"></div>
+  </div>
+  <div class="win-actions">
+    <button id="win-next" class="btn btn-next" type="button" onclick="playNext()" hidden>▶ Play Next</button>
+    <button class="btn btn-green" onclick="replay()">🔁 Play Again</button>
+  </div>
 </div>
 
 </main>
 
 <div id="serial-badge" class="serial-badge" hidden aria-hidden="true"></div>
-<script src="base.js"></script>
+<!-- Classic scripts, loaded in dependency order; all share one global scope. -->
+<script src="js/01-core.js"></script>
+<script src="js/02-progress.js"></script>
+<script src="js/03-audio.js"></script>
+<script src="js/04-voice.js"></script>
+<script src="js/05-navigation.js"></script>
+<script src="js/06-effects.js"></script>
+<script src="js/07-helpers.js"></script>
+<script src="js/08-games-data.js"></script>
+<script src="js/09-paths.js"></script>
+<script src="js/10-daily.js"></script>
+<script src="js/11-dedicated-numbers.js"></script>
+<script src="js/12-dedicated-letters.js"></script>
+<script src="js/13-dedicated-colors.js"></script>
+<script src="js/14-dedicated-shapes.js"></script>
+<script src="js/15-dedicated-boards-memory.js"></script>
+<script src="js/16-dedicated-tracing.js"></script>
+<script src="js/17-dedicated-hindi-teen-days.js"></script>
+<script src="js/18-dedicated-class123.js"></script>
+<script src="js/19-dedicated-letters2.js"></script>
+<script src="js/20-dedicated-batch-a.js"></script>
+<script src="js/21-dedicated-batch-b.js"></script>
+<script src="js/22-dedicated-batch-c.js"></script>
+<script src="js/23-init.js"></script>
+<script src="js/24-quiz-engine.js"></script>
+<script src="js/25-quiz-numbers.js"></script>
+<script src="js/26-quiz-letters.js"></script>
+<script src="js/27-quiz-colors.js"></script>
+<script src="js/28-quiz-shapes.js"></script>
+<script src="js/29-quiz-bigkids.js"></script>
+<script src="js/30-quiz-superstars.js"></script>
 </body>
 </html>
 

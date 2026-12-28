@@ -7,8 +7,17 @@ const path = require("path");
 const root = path.join(__dirname, "..");
 const read = (name) => fs.readFileSync(path.join(root, name), "utf8");
 const html = read("index.html");
-const js = read("base.js");
-const css = read("styles.css");
+/* JS/CSS are split into ordered modules; concatenate in the exact order
+   index.html loads them so load-time behaviour matches the browser. */
+const jsFiles = [...html.matchAll(/<script src="(js\/[^"]+)"><\/script>/g)].map((m) => m[1]);
+const cssFiles = [...html.matchAll(/<link rel="stylesheet" href="(css\/[^"]+)">/g)].map((m) => m[1]);
+check("index.html loads js/ and css/ modules in order", jsFiles.length >= 20 && cssFiles.length >= 2,
+  `js=${jsFiles.length} css=${cssFiles.length}`);
+const js = jsFiles.map(read).join("\n");
+const css = cssFiles.map(read).join("\n");
+check("every loaded js/css module exists on disk",
+  [...jsFiles, ...cssFiles].every((f) => fs.existsSync(path.join(root, f))),
+  [...jsFiles, ...cssFiles].filter((f) => !fs.existsSync(path.join(root, f))).join(","));
 const sw = read("sw.js");
 const manifest = JSON.parse(read("manifest.json"));
 
@@ -18,7 +27,7 @@ function check(name, ok, detail = "") {
   if (!ok) failures++;
 }
 
-/* 1. Every inline onclick/oninput/onchange handler is defined in base.js */
+/* 1. Every inline onclick/oninput/onchange handler is defined in js/*.js */
 const handlers = new Set(
   [...html.matchAll(/\bon(?:click|input|change)\s*=\s*["'](\w+)\s*\(/g)].map((m) => m[1])
 );
@@ -52,21 +61,81 @@ check("no duplicate ids", dupes.length === 0, dupes.join(","));
       (function declarations only — local consts like `startL` are not games;
        startMusic is a music helper, not a game entry point) */
 const fnDefs = new Set([...js.matchAll(/^\s*(?:async\s+)?function\s+(\w+)/gm)].map((m) => m[1]));
-/* startStarPop is the win-screen mini-game, called from winGame() — not a
-   game card. startMusic is a music helper. */
+/* Game cards are rendered from the GAMES registry, so a starter is
+   "wired" if it is an inline handler in the HTML or a GAMES entry.
+   startStarPop is the win-screen mini-game, called from winGame() —
+   not a game card. startMusic is a music helper. */
+const registryStarters = new Set(
+  [...js.matchAll(/starter:\s*"(\w+)"/g)].map((m) => m[1])
+);
 const unwired = [...fnDefs].filter(
-  (d) => d.startsWith("start") && d !== "startMusic" && d !== "startStarPop" && !html.includes(d + "(")
+  (d) => d.startsWith("start") && d !== "startMusic" && d !== "startStarPop"
+    && !html.includes(d + "(") && !registryStarters.has(d)
 );
 check("all start* functions wired", unwired.length === 0, unwired.join(","));
 
-/* 5. Game count consistency: 67 game cards and matching MUSIC_FOR_MODE entries */
-const cardCount = (html.match(/class="game-card/g) || []).length;
-check("67 game cards", cardCount === 67, `found ${cardCount}`);
-const modeBlock = js.match(/const MUSIC_FOR_MODE\s*=\s*\{([\s\S]*?)\n\};/);
-const modeCount = modeBlock
-  ? [...modeBlock[1].matchAll(/(\w+)\s*:\s*"(home|numbers|letters|fun)"/g)].length
-  : 0;
-check("68 MUSIC_FOR_MODE entries (67 games + home)", modeCount === 68, `found ${modeCount}`);
+/* 5. GAMES registry: the single source of truth for all 150 games.
+      Cards are rendered from it, and MUSIC_FOR_MODE / GAME_CATEGORY /
+      serials are derived from it — so the registry itself must be
+      complete, unique and internally consistent. */
+const gamesBlock = js.match(/const GAMES\s*=\s*\[([\s\S]*?)\n\];/);
+const games = gamesBlock
+  ? [...gamesBlock[1].matchAll(/\{ key: "([^"]+)", mode: "([^"]+)", screen: "([^"]+)", starter: "([^"]+)", title: "([^"]*)", emoji: "([^"]*)", color: "([^"]+)", category: "(\w+)", subject: "([^"]+)", bands: \[([^\]]*)\], skill: "([^"]*)", difficulty: (\d+), music: "(\w+)", serial: (\d+) \}/g)]
+    .map((m) => ({ key: m[1], mode: m[2], screen: m[3], starter: m[4], category: m[8], subject: m[9], bands: m[10], difficulty: +m[12], music: m[13], serial: +m[14] }))
+  : [];
+check("GAMES registry has 180 entries", games.length === 180, `found ${games.length}`);
+const perCategory = {};
+for (const g of games) perCategory[g.category] = (perCategory[g.category] || 0) + 1;
+check("30 games per category (6 categories)", Object.keys(perCategory).length === 6 && Object.values(perCategory).every((n) => n === 30), JSON.stringify(perCategory));
+check("GAMES keys and modes are unique", new Set(games.map((g) => g.key)).size === 180 && new Set(games.map((g) => g.mode)).size === 180);
+check("every GAMES entry has a defined starter, a real screen and valid music/subject",
+  games.every((g) => fnDefs.has(g.starter) && htmlIds.has(g.screen) && ["numbers", "letters", "fun"].includes(g.music) && g.subject && g.bands.trim() && g.difficulty >= 1),
+  games.filter((g) => !fnDefs.has(g.starter) || !htmlIds.has(g.screen)).map((g) => g.key).join(","));
+const dedicated = games.filter((g) => g.screen !== "screen-quiz");
+check("67 dedicated screens + 113 shared-quiz games", dedicated.length === 67 && games.length - dedicated.length === 113 && new Set(dedicated.map((g) => g.screen)).size === 67);
+check("serials run 1–30 within each category",
+  Object.entries(perCategory).every(([cat]) => {
+    const serials = games.filter((g) => g.category === cat).map((g) => g.serial).sort((a, b) => a - b);
+    return serials.join(",") === Array.from({ length: 30 }, (_, i) => i + 1).join(",");
+  }));
+check("MUSIC_FOR_MODE and categories are derived from GAMES",
+  /const MUSIC_FOR_MODE = \{ cert: "home" \}/.test(js)
+  && /for \(const g of GAMES\)/.test(js) && /MUSIC_FOR_MODE\[g\.mode\] = g\.music/.test(js)
+  && /QUIZ_CATEGORY\[g\.mode\] = g\.category/.test(js) && /GAME_CATEGORY\[g\.screen\] = g\.category/.test(js));
+check("cards render from GAMES into 6 data-grid containers (no static cards)",
+  /function renderGameCards\(\)/.test(js) && /renderGameCards\(\);/.test(js)
+  && (html.match(/data-grid="/g) || []).length === 6 && !/class="game-card/.test(html));
+
+/* 5b. Phase 2 — My Class -> Subject -> Skill Path (guided flow over the
+       same GAMES registry; free-play categories unchanged). */
+check("My Class screens exist (class / subject / path)",
+  ["screen-class", "screen-subject", "screen-path", "class-grid", "subject-grid", "path-head", "path-body", "myclass-banner"].every((id) => htmlIds.has(id)));
+check("class picker has 5 bands (0..4) and 6 subjects",
+  /const CLASSES = \[/.test(js) && /band: 4/.test(js) && /const SUBJECTS = \[/.test(js)
+  && ["maths", "english", "hindi", "art", "shapes", "logic"].every((k) => js.includes(`key: "${k}"`)));
+check("every band has games in at least one subject (no dead-end picker)",
+  [0, 1, 2, 3, 4].every((b) => games.some((g) => g.bands.split(",").map(Number).includes(b))));
+check("Hindi games are tagged subject hindi (not english)",
+  games.filter((g) => g.key.startsWith("screen-hindi") || g.key.startsWith("l-hindi")).every((g) => g.subject === "hindi")
+  && games.filter((g) => g.subject === "hindi").length >= 4);
+check("Measurement is tagged maths (not logic)",
+  games.find((g) => g.key === "screen-measure")?.subject === "maths");
+check("resetProgress clears My Class state and refreshes the banner",
+  /function resetProgress\(\)[\s\S]*?selectedBand = null/.test(js)
+  && /function resetProgress\(\)[\s\S]*?currentBand = null/.test(js)
+  && /function resetProgress\(\)[\s\S]*?lastPathContext = null/.test(js)
+  && /function resetProgress\(\)[\s\S]*?updateMyClassBanner\(\)/.test(js));
+check("guided flow wired: startAdventure -> class/subject, Play Next scoped to path",
+  /function startAdventure\(\)[\s\S]*?showSubjectPicker\(\)/.test(js)
+  && /function showClassPicker\(\)/.test(js) && /function renderSubjects\(\)/.test(js)
+  && /function renderPath\(\)/.test(js) && /function gamesForSubject\(/.test(js)
+  && /function nextGameCard\(\)[\s\S]*?lastPathContext/.test(js)
+  && /function parentView\(id\)[\s\S]*?screen-path/.test(js));
+check("selected class persists in progress storage",
+  /selectedBand/.test(js) && /data\.selectedBand/.test(js) && /selectedBand,/.test(js));
+check("home shows My Class banner and free-play heading",
+  /id="myclass-banner"/.test(html) && /All Games — Free Play/.test(html)
+  && /\.myclass-banner/.test(css) && /\.class-card/.test(css) && /\.path-skill/.test(css));
 
 /* 6. Manifest references only existing files */
 const missingManifest = manifest.icons
@@ -98,20 +167,18 @@ const catScreens = {};
   for (const mm of (m ? [...m[1].matchAll(/(\w+)\s*:\s*"(screen-[^"]+)"/g)] : []))
     catScreens[mm[1]] = mm[2];
 }
+/* GAME_CATEGORY is now derived from the GAMES registry (dedicated
+   entries only), so rebuild it from `games` instead of a literal. */
 const gameCat = {};
-{
-  const m = js.match(/const GAME_CATEGORY\s*=\s*\{([\s\S]*?)\n\};/);
-  for (const mm of (m ? [...m[1].matchAll(/"(screen-[^"]+)"\s*:\s*"(\w+)"/g)] : []))
-    gameCat[mm[1]] = mm[2];
-}
-check("GAME_CATEGORY covers all 67 games",
+for (const g of dedicated) gameCat[g.screen] = g.category;
+check("GAME_CATEGORY covers all 67 dedicated games",
   Object.keys(gameCat).length === 67 &&
   Object.values(gameCat).every((c) => c in catScreens) &&
   Object.keys(gameCat).every((id) => htmlIds.has(id)),
   `found ${Object.keys(gameCat).length}`);
 check("no legacy cat-back-btn / Home-as-Back in topbars", !/cat-back-btn/.test(html));
-check("Back buttons: 5 categories + 67 games + certificate",
-  (html.match(/class="nav-btn back-btn"/g) || []).length === 73,
+check("Back buttons: 6 categories + 68 game screens + certificate + 3 My Class screens + Daily Adventure",
+  (html.match(/class="nav-btn back-btn"/g) || []).length === 79,
   `found ${(html.match(/class="nav-btn back-btn"/g) || []).length}`);
 {
   // Per-screen topbar shape, based on the screen div that opens each block.
@@ -124,13 +191,13 @@ check("Back buttons: 5 categories + 67 games + certificate",
     blocks[starts[i][0]] = html.slice(starts[i][1], i + 1 < starts.length ? starts[i + 1][1] : html.length);
   const hasNav = (id) => blocks[id] && blocks[id].includes('class="nav-btn back-btn"')
     && blocks[id].includes('class="nav-btn home-btn"') && blocks[id].includes('class="nav-btn sound-btn"');
-  const gamesOk = Object.keys(gameCat).every(hasNav);
+  const gamesOk = [...Object.keys(gameCat), "screen-quiz"].every(hasNav);
   const catsOk = Object.values(catScreens).every(hasNav);
-  check("every topbar (games + categories) has Back + Home + Sound pills", gamesOk && catsOk,
+  check("every topbar (68 game screens + 6 categories + Daily Adventure) has Back + Home + Sound pills", gamesOk && catsOk && hasNav("screen-daily"),
     `gamesOk=${gamesOk} catsOk=${catsOk}`);
 }
 const navCounts = ['back', 'home', 'sound'].map((k) => (html.match(new RegExp(`nav-label">${k[0].toUpperCase() + k.slice(1)}</span>`, 'g')) || []).length);
-check("all 73 topbars use labelled nav pills (Back/Home/Sound)", navCounts.every((n) => n === 73), `counts=${navCounts}`);
+check("all 79 topbars use labelled nav pills (Back/Home/Sound)", navCounts.every((n) => n === 79), `counts=${navCounts}`);
 check("nav bar is sticky and uses labelled pill buttons",
   /position: sticky/.test(css) && /\.nav-btn\s*\{/.test(css) && /\.back-btn\s*\{[^}]*linear-gradient/.test(css));
 check("sound toggle swaps only the icon span (label preserved)",
@@ -141,6 +208,13 @@ check("guess/stage objects are sized larger than answer buttons",
   && /\.word-row \.w-emoji \{ font-size: clamp\(64px, 20vw, 140px\)/.test(css)
   && /\.fill-chip \{ width: clamp\(60px, 14vw, 104px\); height: clamp\(70px, 16vw, 124px\)/.test(css));
 check("win screen offers More Games (back to category)", /onclick="goBack\(\)"[^>]*>\s*↩ More Games/.test(html));
+check("win screen flanks the trophy with Home (left) and More Games (right)",
+  /<div class="win-topbar">[\s\S]*?onclick="goHome\(\)"[^>]*>🏠 Home[\s\S]*?<div class="trophy">[\s\S]*?onclick="goBack\(\)"[^>]*>↩ More Games/.test(html));
+check("win screen is full-page with Play Next pinned to the bottom",
+  /id="win-next"[^>]*onclick="playNext\(\)"[^>]*hidden/.test(html) &&
+  /function playNext\(\)[\s\S]*?nextGameCard\(\)[\s\S]*?\.click\(\)/.test(js) &&
+  /#screen-win \.win-actions[\s\S]*?margin-top: auto/.test(css) &&
+  /\.btn-next\[hidden\] \{ display: none/.test(css));
 
 /* 11. Regression: Symmetry / Half Shape halves must preserve each shape's
       own geometry (wrapper + shapeDiv), not overwrite clip-path, which
@@ -177,14 +251,15 @@ check("stage shapes keep true geometry (no blob-wobble)",
   /function nextShape[\s\S]*?stageShape\.style\.animation = "none"/.test(js) &&
   /function nextShapeTracing[\s\S]*?d\.style\.animation = "none"/.test(js));
 
-/* 16. Responsive no-scroll layout: all 67 game screens are fixed-height
-       .screen.game (no .scrollable); only home, 5 categories and the
+/* 16. Responsive no-scroll layout: all 68 game screens (67 dedicated
+       + shared screen-quiz) are fixed-height .screen.game
+       (no .scrollable); only home, 5 categories and the
        certificate scroll. Guess bars are pinned to the bottom. */
-check("67 game screens are no-scroll .screen.game",
-  (html.match(/<div class="screen[^"]* game"/g) || []).length === 67,
+check("68 game screens are no-scroll .screen.game",
+  (html.match(/<div class="screen[^"]* game"/g) || []).length === 68,
   `found ${(html.match(/<div class="screen[^"]* game"/g) || []).length}`);
 check("only menus keep .scrollable",
-  (html.match(/class="screen[^"]*scrollable"/g) || []).length === 7 &&
+  (html.match(/class="screen[^"]*scrollable"/g) || []).length === 12 &&
   !/id="screen-win"[^>]*scrollable/.test(html));
 check("game screens are height:100dvh with overflow hidden",
   /\.screen\.game \{\s*height: 100dvh;\s*max-height: 100dvh;\s*overflow: hidden;/.test(css));
@@ -233,6 +308,47 @@ check("button containers wrap certificate + install actions",
   && /\.button-container\s*\{[^}]*display:\s*flex/.test(css));
 check("header/footer styled with rainbow trim",
   /\.hero-header::before/.test(css) && /\.app-footer::before/.test(css) && /\.cat-header::before/.test(css));
+
+
+/* 20. Phase 3 — Superstars (Class 4-5, band 4), Daily Adventure, adaptive difficulty. */
+check("Superstars category: 30 band-4 quiz games covering all 6 subjects",
+  games.filter((g) => g.category === "superstars").length === 30
+  && games.filter((g) => g.category === "superstars").every((g) => g.screen === "screen-quiz" && g.bands.trim() === "4")
+  && ["maths", "english", "hindi", "art", "shapes", "logic"].every((s) => games.some((g) => g.category === "superstars" && g.subject === s)));
+check("Superstars wired: category screen, CATEGORY_SCREENS, home card and theme CSS",
+  htmlIds.has("screen-superstars") && /superstars: "screen-superstars"/.test(js)
+  && /onclick="showCategory\('superstars'\)"/.test(html) && /data-grid="superstars"/.test(html)
+  && /\.cat-card\.cat-superstars/.test(css) && /\.cat-theme-superstars/.test(css));
+check("UI claims 180 games",
+  /<span class="games-num">180<\/span>/.test(html) && /180 Games/.test(html));
+check("Daily Adventure: seeded 3 games per day, streak, persisted completion, no dead ends",
+  ["dailyKey", "hashSeed", "seededShuffle", "dailyGames", "dailyStreak", "startDaily", "renderDaily", "recordDailyCompletion", "updateDailyBanner"].every((f) => js.includes("function " + f))
+  && /dailyDone/.test(js) && /data\.dailyDone/.test(js) && /dailyDone,/.test(js)
+  && htmlIds.has("screen-daily") && htmlIds.has("daily-body") && htmlIds.has("daily-info")
+  && /id="daily-done-label"/.test(html) && /id="daily-streak-label"/.test(html)
+  && /onclick="startDaily\(\)"/.test(html)
+  && /function parentView\(id\)[\s\S]*?screen-daily/.test(js)
+  && /function winGame[\s\S]*?recordDailyCompletion\(\)/.test(js));
+check("Daily Adventure only picks games for the chosen band (falls back to band 4)",
+  /function dailyGames\(\)[\s\S]*?selectedBand == null \? 4 : selectedBand/.test(js)
+  && /gamesForBand\(band\)/.test(js));
+check("Adaptive difficulty: quiz engine adjusts level 1-3, generators take (round, level)",
+  /let quizLevel = 1, quizStreak = 0, quizFirstTry = true/.test(js)
+  && /quizCfg\.gen\(quizRound, quizLevel\)/.test(js)
+  && /if \(quizCfg\.adaptive\)/.test(js)
+  && /quizLevel\+\+/.test(js) && /quizLevel--/.test(js)
+  && (js.match(/adaptive: true/g) || []).length === 30
+  && (js.match(/gen\(round, level\)/g) || []).length >= 30);
+check("All 30 Superstars starters are adaptive quiz games",
+  games.filter((g) => g.category === "superstars").every((g) => new RegExp(`function ${g.starter}\(\).*?adaptive: true`, "s").test(js)));
+check("Adaptive quiz keeps the 10-round no-fail-retry model",
+  /const QUIZ_ROUNDS = 10/.test(js) && /Try again!/.test(js) && !/quizLevel/.test(js.match(/function quizAnswer[\s\S]*?\n\}/)?.[0] || "") === false);
+check("service worker cache bumped for module split",
+  /CACHE_NAME\s*=\s*"littlemindgames-v17"/.test(sw));
+check("service worker caches every js/css module and no stale monoliths",
+  [...jsFiles, ...cssFiles].every((f) => sw.includes('"./' + f + '"'))
+  && !/"\.\/(base\.js|styles\.css)"/.test(sw),
+  [...jsFiles, ...cssFiles].filter((f) => !sw.includes('"./' + f + '"')).join(","));
 
 console.log(failures ? `\n${failures} FAILURE(S)` : "\nAll checks passed.");
 process.exit(failures ? 1 : 0);

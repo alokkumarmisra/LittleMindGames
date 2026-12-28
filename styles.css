@@ -4589,3 +4589,103 @@ button { -webkit-tap-highlight-color: transparent; }
 /* Rhyme Time answer cards keep their natural height and centre vertically */
 .rhyme-row { align-items: flex-start; align-content: center; }
 .rhyme-card { height: auto !important; }
+
+/* Letter tracing: compact layout so canvas + controls + letters fit on phones */
+.screen.game .trace-wrap {
+  width: min(92vw, 420px);
+  max-width: 100%;
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 4px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#trace-canvas, #ht-canvas {
+  width: 100%;
+  height: auto;
+  max-height: min(38dvh, 320px);
+  aspect-ratio: 4 / 3;
+  touch-action: none;
+}
+.screen.game .trace-controls {
+  flex: 0 0 auto;
+  padding: 4px 6px;
+  gap: 8px;
+  margin-top: 4px;
+}
+.screen.game .trace-controls .btn {
+  padding: 8px 14px;
+  font-size: clamp(14px, 3.6vw, 20px);
+  margin: 0;
+}
+.screen.game .trace-letter-row {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  justify-content: flex-start;
+  max-width: 100%;
+  width: 100%;
+  padding: 4px 2px;
+  gap: 6px;
+  -webkit-overflow-scrolling: touch;
+}
+.screen.game .trace-letter-row .trace-letter-btn {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+}
+.screen.game#screen-tracing .feedback,
+.screen.game#screen-hindi-trace .feedback {
+  flex: 0 0 auto;
+  margin: 2px 0;
+}
+
+/* ================== SHARED QUIZ SCREEN (83 quiz games) ================== */
+.quiz-stage {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center;
+  min-height: 120px; padding: 14px 10px; margin: 6px 0 4px;
+}
+.quiz-stage .qbig { font-size: clamp(44px, 14vw, 84px); line-height: 1.1; font-weight: 700; }
+.quiz-swatch {
+  width: 76px; height: 76px; border-radius: 18px;
+  border: 3px solid rgba(0, 0, 0, 0.12); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+}
+.quiz-dot {
+  width: 42px; height: 42px; border-radius: 50%; display: inline-block;
+  border: 2px solid rgba(0, 0, 0, 0.12);
+}
+.quiz-bar {
+  height: 26px; border-radius: 999px; background: #3aa0e8;
+  border: 2px solid rgba(0, 0, 0, 0.1);
+}
+.quiz-stage small { font-size: 13px; font-weight: 700; color: var(--ink); }
+
+/* ================== GAME SERIAL NUMBERS (1-30 per category) ================== */
+:is(#screen-numbers, #screen-letters, #screen-color-cat, #screen-shapes-cat, #screen-bigkids) .game-card {
+  position: relative;
+}
+.g-serial {
+  position: absolute; right: 8px; bottom: 7px; z-index: 3;
+  font-size: 11px; font-weight: 800; line-height: 1;
+  color: var(--ink, #344B73);
+  background: rgba(52, 75, 115, 0.08);
+  border: 1px solid rgba(52, 75, 115, 0.14);
+  border-radius: 999px; padding: 3px 8px;
+  pointer-events: none; user-select: none;
+}
+/* Fixed serial pill inside every game (bottom-right, clear of the top-right music button) */
+.serial-badge {
+  position: fixed;
+  right: calc(10px + env(safe-area-inset-right));
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  z-index: 60;
+  font-size: 12px; font-weight: 800; line-height: 1;
+  color: #fff;
+  background: rgba(52, 75, 115, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px; padding: 6px 10px;
+  pointer-events: none; user-select: none;
+  backdrop-filter: blur(2px);
+}

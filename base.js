@@ -1,4 +1,4 @@
-
+﻿
 "use strict";
 /* ============================================================
    LITTLE MIND GAMES — 67 games for Nursery, Pre-School & Class 1–3.
@@ -429,6 +429,7 @@ const VIEW_HASH = {
 
 function viewHash(id) {
   if (id === "screen-win") return "#win";
+  if (id === "screen-quiz") return "#game/" + (mode || "");
   if (typeof GAME_CATEGORY !== "undefined" && GAME_CATEGORY[id]) return "#game/" + (mode || "");
   return VIEW_HASH[id] || "#welcome";
 }
@@ -476,6 +477,20 @@ function mountMusicBtn(id) {
   }
 }
 
+/* Game serial numbers: 1-30 per category section, shown on cards and in games */
+const GAME_SERIAL = {"screen-count":1,"screen-order":2,"screen-moreless":3,"screen-missing":4,"screen-add":5,"screen-sub":6,"screen-hundred":7,"screen-logic":8,"screen-teen":9,"screen-neighbors":10,"screen-evenodd":11,"screen-skip":12,"screen-bonds":13,"screen-place":14,"screen-alphabet":1,"screen-words":2,"screen-tracing":3,"screen-hindi":4,"screen-hindi-trace":5,"screen-rhymes":6,"screen-fillin":7,"screen-abcorder":8,"screen-vowels":9,"screen-hunt":10,"screen-case":11,"screen-colors":1,"screen-colorsplash":2,"screen-mixedmatch":3,"screen-shadow":4,"screen-rainbow":5,"screen-csort":6,"screen-cmaze":7,"screen-cbingo":8,"screen-cwheel":9,"screen-cpattern":10,"screen-cguess":11,"screen-cmix":12,"screen-cmemory":13,"screen-cspeed":14,"screen-shapes":1,"screen-patterns":2,"screen-odd":3,"screen-memory":4,"screen-daysmonths":5,"screen-shapebuild":6,"screen-symmetry":7,"screen-shapemem":8,"screen-buildpat":9,"screen-shapesort":10,"screen-shtracing":11,"screen-shcount":12,"screen-shmaze":13,"screen-halveshape":14,"screen-sprint":1,"screen-tables":2,"screen-compare":3,"screen-clock":4,"screen-money":5,"screen-spell":6,"screen-fraction":7,"screen-shapepuz":8,"screen-logicgrid":9,"screen-numgrid":10,"screen-division":11,"screen-measure":12,"screen-patfinder":13,"screen-wscramble":14};
+const QUIZ_SERIAL = {"n-count20":15,"n-add20":16,"n-sub20":17,"n-mul3":18,"n-div2":19,"n-tens":20,"n-hundreds":21,"n-odd20":22,"n-greater":23,"n-less":24,"n-round":25,"n-money10":26,"n-measure":27,"n-pattern123":28,"n-missing20":29,"n-compare20":30,"l-first":12,"l-last":13,"l-vowelword":14,"l-rhyme2":15,"l-opposite":16,"l-animal":17,"l-food":18,"l-vehicle":19,"l-abc2":20,"l-before":21,"l-wordlen":22,"l-sentence":23,"l-hindi2":24,"l-hindiword":25,"l-sound":26,"l-plural":27,"l-bigword":28,"l-colorword":29,"l-body":30,"c2-name":15,"c2-what":16,"c2-mix2":17,"c2-rainbow2":18,"c2-warm":19,"c2-cool":20,"c2-bright":21,"c2-object":22,"c2-animal":23,"c2-nature":24,"c2-clothing":25,"c2-foodc":26,"c2-shape":27,"c2-count":28,"c2-sort2":29,"c2-memory2":30,"s-tri":15,"s-circ":16,"s-square":17,"s-star":18,"s-heart":19,"s-names":20,"s-sides":21,"s-corners":22,"s-count2":23,"s-pattern2":24,"s-shadow":25,"s-3d":26,"s-half2":27,"s-house":28,"s-sort2":29,"s-big":30,"b-mul45":15,"b-div3":16,"b-add100":17,"b-sub100":18,"b-money2":19,"b-clock2":20,"b-frac2":21,"b-frac3":22,"b-word":23,"b-measure2":24,"b-area":25,"b-perim":26,"b-data":27,"b-logic2":28,"b-spell2":29,"b-scramble2":30};
+function updateSerialBadge(id) {
+  const badge = $("serial-badge");
+  if (!badge) return;
+  const target = $(id);
+  if (target && target.classList.contains("game")) {
+    const n = id === "screen-quiz" ? QUIZ_SERIAL[mode] : GAME_SERIAL[id];
+    if (n) { badge.textContent = "Game #" + n; badge.hidden = false; return; }
+  }
+  badge.hidden = true;
+}
+
 function show(id, opts) {
   const target = $(id);
   if (!target) return;
@@ -491,6 +506,7 @@ function show(id, opts) {
   if (id !== "screen-win") { stopConfetti(); stopStarPop(); }
   if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
   window.scrollTo(0, 0);
+  updateSerialBadge(id);
   updateMusicForScreen(); /* swap background music per game type */
   if (fromHistory) lastHistoryView = id;
   else syncHistory(id);
@@ -622,6 +638,7 @@ function parentView(id) {
   if (id === "screen-win") {
     return lastGameCategory ? CATEGORY_SCREENS[lastGameCategory] : "screen-home";
   }
+  if (id === "screen-quiz") return mode && QUIZ_CATEGORY[mode] ? CATEGORY_SCREENS[QUIZ_CATEGORY[mode]] : "screen-home";
   if (GAME_CATEGORY[id]) return CATEGORY_SCREENS[GAME_CATEGORY[id]] || "screen-home";
   if (id === "screen-home") return "screen-welcome";
   if (id === "screen-cert") return "screen-more";
@@ -659,6 +676,10 @@ function restoreViewFromState(state) {
     if (id === "screen-win") {
       mode = state.mode || null;
       show("screen-win", { fromHistory: true });
+    } else if (id === "screen-quiz") {
+      const m = state.mode;
+      if (m && GAME_STARTERS[m]) GAME_STARTERS[m]();
+      else { mode = null; show(id, { fromHistory: true }); }
     } else if (GAME_CATEGORY[id]) {
       const m = state.mode;
       if (m && GAME_STARTERS[m]) {
@@ -728,7 +749,8 @@ function addStar(e) {
   stars++;
   const activeScreen = document.querySelector(".screen.active");
   if (activeScreen && activeScreen.classList.contains("game")) {
-    const gid = activeScreen.id;
+    /* Quiz games share screen-quiz: track progress by mode, not screen id */
+    const gid = (mode && typeof QUIZ_CATEGORY !== "undefined" && QUIZ_CATEGORY[mode]) ? mode : activeScreen.id;
     gameProgress[gid] = Math.min(GAME_PROGRESS_MAX, (gameProgress[gid] || 0) + 1);
   }
   updateStars();
@@ -1037,7 +1059,7 @@ function replay() {
 
 function winGame(title, sub) {
   const active = document.querySelector(".screen.active");
-  lastGameCategory = (active && GAME_CATEGORY[active.id]) || lastCategory || null;
+  lastGameCategory = (mode && typeof QUIZ_CATEGORY !== "undefined" && QUIZ_CATEGORY[mode]) || (active && GAME_CATEGORY[active.id]) || lastCategory || null;
   if (mode) { gamesWon.add(mode); saveProgress(); }
   sndFanfare();
   burstConfetti(160);
@@ -2946,6 +2968,45 @@ function resizeTraceCanvas(canvas, ctx, redraw, isStrokePixel) {
 const isPinkStroke = (r, g, b) => r > 200 && g < 160 && b > 100 && b < 200;
 const isGreenStroke = (r, g, b) => r < 180 && g > 150 && b < 180;
 
+function traceGuideRatio(canvas, ctx, letter, kind) {
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.width, h = canvas.height;
+  if (w < 2 || h < 2) return 0;
+  const off = document.createElement("canvas");
+  off.width = w; off.height = h;
+  const o = off.getContext("2d");
+  o.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const W = w / dpr, H = h / dpr;
+  o.textAlign = "center";
+  o.textBaseline = "middle";
+  // Stroke-only guide mask: measures tracing along the letter path (not filled interior).
+  if (kind === "hindi") {
+    o.font = `bold ${H * 0.6}px "Noto Sans Devanagari", "Mangal", "Kohinoor Devanagari", sans-serif`;
+    o.lineJoin = "round"; o.lineCap = "round";
+    o.strokeStyle = "#000"; o.lineWidth = 34; o.setLineDash([]);
+    o.strokeText(letter, W / 2, H / 2 + H * 0.08);
+  } else {
+    o.font = `bold ${H * 0.72}px "Comic Sans MS", "Segoe UI", sans-serif`;
+    o.lineJoin = "round"; o.lineCap = "round";
+    o.strokeStyle = "#000"; o.lineWidth = 34; o.setLineDash([]);
+    o.strokeText(letter, W / 2, H / 2 + H * 0.04);
+  }
+  const guide = o.getImageData(0, 0, w, h).data;
+  const drawn = ctx.getImageData(0, 0, w, h).data;
+  let total = 0, covered = 0;
+  for (let y = 0; y < h; y += 3) {
+    for (let x = 0; x < w; x += 3) {
+      const i = (y * w + x) * 4;
+      if (guide[i + 3] > 35) {
+        total++;
+        const r = drawn[i], g = drawn[i + 1], b = drawn[i + 2];
+        if (isPinkStroke(r, g, b) || isGreenStroke(r, g, b)) covered++;
+      }
+    }
+  }
+  return total ? covered / total : 0;
+}
+
 function sizeTraceCanvas() {
   resizeTraceCanvas(tCanvas, tCtx, drawTraceLetter, isPinkStroke);
 }
@@ -2981,6 +3042,7 @@ function loadTraceLetter(L) {
   tLetter = L;
   tracePathLen = 0; traceLast = null;
   $("tr-prompt").textContent = `Trace the letter ${L} with your finger! ☝️ Tap ✅ Done! when finished.`;
+  clearFb("tr-fb");
   speak(`Trace the letter ${L}`);
   updateTraceLetterRow();
   drawTraceLetter();
@@ -3039,17 +3101,26 @@ function traceMove(e) {
   const p = tracePos(e);
   if (traceLast) tracePathLen += Math.hypot(p.x - traceLast.x, p.y - traceLast.y);
   traceLast = p;
-  tCtx.strokeStyle = "rgba(255,93,143,0.85)";
-  tCtx.lineWidth = 14;
+  const hue = 330 + Math.sin(tracePathLen / 35) * 28;
+  tCtx.strokeStyle = `hsla(${hue}, 92%, 64%, 0.92)`;
+  tCtx.fillStyle = `hsla(${hue}, 92%, 64%, 0.95)`;
+  tCtx.lineWidth = 15;
   tCtx.lineCap = "round";
   tCtx.lineJoin = "round";
   tCtx.lineTo(p.x, p.y);
   tCtx.stroke();
   tCtx.beginPath();
-  tCtx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+  tCtx.arc(p.x, p.y, 7.5, 0, Math.PI * 2);
   tCtx.fill();
   tCtx.beginPath();
   tCtx.moveTo(p.x, p.y);
+  // live dynamic progress hint
+  if (!traceDone.has(tLetter)) {
+    const rough = Math.min(95, Math.floor(tracePathLen / 8));
+    if (rough >= 60) $("tr-prompt").textContent = `Almost done! Keep tracing ${tLetter}! 🌟`;
+    else if (rough >= 30) $("tr-prompt").textContent = `Looking good! Keep tracing ${tLetter}! ✨`;
+    else if (rough >= 10) $("tr-prompt").textContent = `Nice start! Keep going on ${tLetter}! ✏️`;
+  }
 }
 
 function traceEnd() {
@@ -3072,23 +3143,54 @@ function checkTraceCoverage() {
     }
   }
   const coverage = pink / total;
-  // Only celebrate a real attempt at the letter: a dab or a short
-  // scribble must NOT count. Never auto-advance — the child stays
-  // on this letter until they tap ✅ Done! (traceNextLetter) or
-  // pick another letter from the row.
-  if (tracePathLen >= 160 && pink > 20 && coverage > 0.012 && !traceDone.has(tLetter)) {
+  const ratio = traceGuideRatio(tCanvas, tCtx, tLetter, "english");
+  const pct = Math.max(0, Math.min(100, Math.round(ratio * 100)));
+
+  // Dynamic progress feedback while tracing.
+  if (!traceDone.has(tLetter) && tracePathLen > 40) {
+    if (pct >= 60) {
+      $("tr-prompt").textContent = `Amazing! ${pct}% of ${tLetter} traced! 🌟`;
+    } else if (pct >= 55) {
+      $("tr-prompt").textContent = `Great work! ${pct}% traced — keep going! 💪`;
+    } else if (pct >= 25) {
+      $("tr-prompt").textContent = `Nice start! ${pct}% traced — keep tracing ${tLetter}! ✨`;
+    } else {
+      $("tr-prompt").textContent = `Keep tracing ${tLetter}! Follow the dotted line ✏️`;
+    }
+  }
+
+  // Only celebrate when the letter is almost fully traced. Never auto-advance —
+  // the child stays on this letter until they tap ✅ Done! (traceNextLetter).
+  if (tracePathLen >= 160 && pink > 20 && coverage > 0.012 && ratio >= 0.60 && !traceDone.has(tLetter)) {
     traceDone.add(tLetter);
     sndYay();
     addStar();
-    yayFb("tr-fb", `Wow! You traced ${tLetter}! ${pick(PRAISE)} Tap ✅ Done! for the next letter!`);
-    speak(`${tLetter}! Beautiful!`);
+    burstSparkles(tCanvas.getBoundingClientRect().left + tCanvas.getBoundingClientRect().width / 2, tCanvas.getBoundingClientRect().top + tCanvas.getBoundingClientRect().height / 2, 18);
+    // celebratory glow around the completed letter
+    tCtx.save();
+    const gw = tCanvas.width / (window.devicePixelRatio || 1);
+    const gh = tCanvas.height / (window.devicePixelRatio || 1);
+    tCtx.font = `bold ${gh * 0.72}px "Comic Sans MS", "Segoe UI", sans-serif`;
+    tCtx.textAlign = "center"; tCtx.textBaseline = "middle";
+    tCtx.strokeStyle = "rgba(255,215,80,0.95)"; tCtx.lineWidth = 6; tCtx.setLineDash([]);
+    tCtx.shadowColor = "rgba(255,180,0,0.95)"; tCtx.shadowBlur = 18;
+    tCtx.strokeText(tLetter, gw / 2, gh / 2 + gh * 0.04);
+    tCtx.restore();
+    yayFb("tr-fb", `Wow! You traced ${tLetter}! ${pct}% complete! ${pick(PRAISE)} Tap ✅ Done! for the next letter!`);
+    $("tr-prompt").textContent = `Wow! You traced ${tLetter}! ${pct}% complete! 🎉`;
+    speak(`Wow! You traced ${tLetter}!`);
     updateTraceLetterRow();
+  } else if (!traceDone.has(tLetter) && tracePathLen >= 160 && pct > 0 && pct < 60) {
+    ohFb("tr-fb", `Almost there! ${pct}% traced — keep going to finish ${tLetter}!`);
+    sndPop();
   }
 }
 
 function traceClear() {
   sndPop();
   tracePathLen = 0; traceLast = null;
+  clearFb("tr-fb");
+  $("tr-prompt").textContent = `Trace the letter ${tLetter} with your finger! ☝️ Tap ✅ Done! when finished.`;
   drawTraceLetter();
 }
 
@@ -3097,10 +3199,11 @@ function traceHint() {
   sndPop();
   speak(`This is the letter ${tLetter}`);
   if (traceHintTimer) clearTimeout(traceHintTimer);
-  // flash the guide letter bigger for a moment
+  // flash the guide letter bigger for a moment, without erasing the child's drawing
   const w = tCanvas.width / (window.devicePixelRatio || 1);
   const h = tCanvas.height / (window.devicePixelRatio || 1);
   const shown = tLetter;
+  const snap = tCtx.getImageData(0, 0, tCanvas.width, tCanvas.height);
   tCtx.save();
   tCtx.font = `bold ${h * 0.8}px "Comic Sans MS", "Segoe UI", sans-serif`;
   tCtx.textAlign = "center";
@@ -3110,7 +3213,7 @@ function traceHint() {
   tCtx.restore();
   traceHintTimer = later(() => {
     traceHintTimer = null;
-    if (mode === "tracing" && tLetter === shown) drawTraceLetter();
+    if (mode === "tracing" && tLetter === shown) tCtx.putImageData(snap, 0, 0);
   }, 900);
 }
 
@@ -3220,7 +3323,8 @@ function loadHtLetter(L) {
   htLetter = L;
   htPathLen = 0; htLast = null;
   const it = htItem(L);
-  $("ht-prompt").textContent = `अक्षर ${L} पर उंगली से लिखो! ☝️  (${it.word} ${it.emoji})`;
+  $("ht-prompt").textContent = `अक्षर ${L} लिखो! ${it.word} ${it.emoji} — पूरा ट्रेस करो!`;
+  clearFb("ht-fb");
   speakHindi(`अक्षर ${L} लिखो`);
   updateHtLetterRow();
   drawHtLetter();
@@ -3287,17 +3391,26 @@ function htMove(e) {
   const p = htPos(e);
   if (htLast) htPathLen += Math.hypot(p.x - htLast.x, p.y - htLast.y);
   htLast = p;
-  htCtx.strokeStyle = "rgba(76,200,90,0.85)";
-  htCtx.lineWidth = 14;
+  const hue = 130 + Math.sin(htPathLen / 35) * 25;
+  htCtx.strokeStyle = `hsla(${hue}, 70%, 48%, 0.92)`;
+  htCtx.fillStyle = `hsla(${hue}, 70%, 48%, 0.95)`;
+  htCtx.lineWidth = 15;
   htCtx.lineCap = "round";
   htCtx.lineJoin = "round";
   htCtx.lineTo(p.x, p.y);
   htCtx.stroke();
   htCtx.beginPath();
-  htCtx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+  htCtx.arc(p.x, p.y, 7.5, 0, Math.PI * 2);
   htCtx.fill();
   htCtx.beginPath();
   htCtx.moveTo(p.x, p.y);
+  if (!htDone.has(htLetter)) {
+    const rough = Math.min(95, Math.floor(htPathLen / 8));
+    const it = htItem(htLetter);
+    if (rough >= 60) $("ht-prompt").textContent = `बहुत अच्छे! ${htLetter} लगभग पूरा! 🌟`;
+    else if (rough >= 30) $("ht-prompt").textContent = `शाबाश! ${htLetter} लिखते रहो! ✨`;
+    else if (rough >= 10) $("ht-prompt").textContent = `अच्छा शुरू! ${htLetter} लिखते रहो! ✏️`;
+  }
 }
 
 function htEnd() {
@@ -3320,25 +3433,55 @@ function checkHtCoverage() {
     }
   }
   const coverage = green / total;
-  // Only celebrate a real attempt (a dab / short scribble must not
-  // count). No auto-advance: stay on this letter until the child
-  // taps the "✅ आगे!" button or picks another letter.
-  if (htPathLen >= 160 && green > 20 && coverage > 0.012 && !htDone.has(htLetter)) {
+  const ratio = traceGuideRatio(htCanvas, htCtx, htLetter, "hindi");
+  const pct = Math.max(0, Math.min(100, Math.round(ratio * 100)));
+
+  if (!htDone.has(htLetter) && htPathLen > 40) {
+    const it = htItem(htLetter);
+    if (pct >= 60) {
+      $("ht-prompt").textContent = `बहुत बढ़िया! ${htLetter} ${pct}% पूरा! 🌟`;
+    } else if (pct >= 55) {
+      $("ht-prompt").textContent = `शाबाश! ${pct}% हुआ — लिखते रहो! 💪`;
+    } else if (pct >= 25) {
+      $("ht-prompt").textContent = `अच्छा शुरू! ${pct}% — ${htLetter} लिखते रहो! ✨`;
+    } else {
+      $("ht-prompt").textContent = `अक्षर ${htLetter} पर लिखो! ${it.word} ${it.emoji}`;
+    }
+  }
+
+  // Only celebrate when the letter is almost fully traced. No auto-advance.
+  if (htPathLen >= 160 && green > 20 && coverage > 0.012 && ratio >= 0.60 && !htDone.has(htLetter)) {
     htDone.add(htLetter);
     sndYay();
     addStar();
     const it = htItem(htLetter);
-    yayFb("ht-fb", `शाबाश! You wrote ${htLetter} — ${it.word} ${it.emoji}! ${pick(PRAISE)} ✅ आगे! दबाओ`);
-    speakHindi(`${htLetter}। बहुत बढ़िया!`);
+    burstSparkles(htCanvas.getBoundingClientRect().left + htCanvas.getBoundingClientRect().width / 2, htCanvas.getBoundingClientRect().top + htCanvas.getBoundingClientRect().height / 2, 18);
+    htCtx.save();
+    const gw = htCanvas.width / (window.devicePixelRatio || 1);
+    const gh = htCanvas.height / (window.devicePixelRatio || 1);
+    htCtx.font = `bold ${gh * 0.6}px "Noto Sans Devanagari", "Mangal", "Kohinoor Devanagari", sans-serif`;
+    htCtx.textAlign = "center"; htCtx.textBaseline = "middle";
+    htCtx.strokeStyle = "rgba(255,215,80,0.95)"; htCtx.lineWidth = 6; htCtx.setLineDash([]);
+    htCtx.shadowColor = "rgba(255,180,0,0.95)"; htCtx.shadowBlur = 18;
+    htCtx.strokeText(htLetter, gw / 2, gh / 2 + gh * 0.08);
+    htCtx.restore();
+    yayFb("ht-fb", `Wow! You traced ${htLetter}! ${pct}% complete! ${it.word} ${it.emoji} ${pick(PRAISE)}`);
+    $("ht-prompt").textContent = `Wow! You traced ${htLetter}! ${pct}% complete! 🎉`;
+    speakHindi(`वाह! आपने ${htLetter} लिख दिया!`);
     updateHtLetterRow();
-    /* No auto-advance: stay on this letter until the child taps
-       the "✅ आगे!" button (or picks another letter from the row). */
+    /* No auto-advance: stay on this letter until the child taps ✅ आगे! */
+  } else if (!htDone.has(htLetter) && htPathLen >= 160 && pct > 0 && pct < 60) {
+    ohFb("ht-fb", `Almost there! ${pct}% traced — keep going to finish ${htLetter}!`);
+    sndPop();
   }
 }
 
 function htClear() {
   sndPop();
   htPathLen = 0; htLast = null;
+  clearFb("ht-fb");
+  const it = htItem(htLetter);
+  $("ht-prompt").textContent = `अक्षर ${htLetter} लिखो! ${it.word} ${it.emoji} — पूरा ट्रेस करो!`;
   drawHtLetter();
 }
 
@@ -3347,10 +3490,12 @@ function htHint() {
   sndPop();
   if (htHintTimer) clearTimeout(htHintTimer);
   const it = htItem(htLetter);
-  speakHindi(`यह अक्षर ${htLetter} है। ${it.word}`);
-  // flash the guide letter bigger for a moment
+  speakHindi(`यह अक्षर ${htLetter} है ${it.word}`);
+  // flash the guide letter bigger for a moment, without erasing the child's drawing
   const w = htCanvas.width / (window.devicePixelRatio || 1);
   const h = htCanvas.height / (window.devicePixelRatio || 1);
+  const shown = htLetter;
+  const snap = htCtx.getImageData(0, 0, htCanvas.width, htCanvas.height);
   htCtx.save();
   htCtx.font = `bold ${h * 0.7}px "Noto Sans Devanagari", "Mangal", "Kohinoor Devanagari", sans-serif`;
   htCtx.textAlign = "center";
@@ -3358,10 +3503,9 @@ function htHint() {
   htCtx.fillStyle = "rgba(255,171,46,0.35)";
   htCtx.fillText(htLetter, w / 2, h / 2 + h * 0.08);
   htCtx.restore();
-  const shown = htLetter;
   htHintTimer = later(() => {
     htHintTimer = null;
-    if (mode === "hinditrace" && htLetter === shown) drawHtLetter();
+    if (mode === "hinditrace" && htLetter === shown) htCtx.putImageData(snap, 0, 0);
   }, 900);
 }
 
@@ -6038,4 +6182,624 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   });
 }
 
+/* ============================================================
+   QUIZ ENGINE + 83 NEW GAMES (30 per category, 150 total)
+   ------------------------------------------------------------
+   All 83 new games run on one reusable quiz component
+   (screen-quiz). Every game has its OWN starter function, mode,
+   question generator, card and music track, so Play Again,
+   star progress and category back-navigation all work per game.
+   Generators return { prompt, stage, options, correct } where
+   options is [{ label, value, style?, cls? }] and `correct`
+   strictly equals one option's value.
+   ============================================================ */
+const QUIZ_ROUNDS = 10;
+const QUIZ_CATEGORY = {}; /* mode -> category key, filled below */
+let quizCfg = null, quizRound = 0, quizQ = null;
 
+function quizStart(cfg) {
+  ensureAudio(); sndPop();
+  mode = cfg.mode;
+  quizCfg = cfg; quizRound = 1;
+  $("quiz-name").textContent = cfg.title;
+  $("quiz-hint").textContent = cfg.hint || "";
+  show("screen-quiz");
+  quizNext();
+}
+function quizNext() {
+  locked = false;
+  clearFb("quiz-fb");
+  $("quiz-round").textContent = "Round " + quizRound + " / " + QUIZ_ROUNDS;
+  quizQ = quizCfg.gen(quizRound);
+  $("quiz-prompt").textContent = quizQ.prompt;
+  $("quiz-stage").innerHTML = quizQ.stage || "";
+  const box = $("quiz-options");
+  box.innerHTML = "";
+  quizQ.options.forEach((o, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt c" + i + (o.cls ? " " + o.cls : "");
+    if (o.style) b.style.cssText = o.style;
+    b.textContent = o.label;
+    fitOptLabel(b);
+    b.setAttribute("aria-label", o.label);
+    b.onclick = (e) => quizAnswer(o.value, b, e);
+    box.appendChild(b);
+  });
+  if (quizQ.speak) speak(quizQ.speak);
+}
+function quizAnswer(v, btn, e) {
+  if (locked) return;
+  if (v === quizQ.correct) {
+    locked = true;
+    sndYay();
+    addStar(e);
+    yayFb("quiz-fb", pick(PRAISE));
+    later(() => {
+      quizRound++;
+      if (quizRound > QUIZ_ROUNDS) {
+        winGame(quizCfg.winTitle || "Great job! 🎉",
+          "You earned " + stars + " star" + (stars === 1 ? "" : "s") + "! Superstar! 🌟");
+      } else quizNext();
+    }, 900);
+  } else {
+    sndBoop();
+    ohFb("quiz-fb", "Try again! 💪");
+    btn.classList.add("shake");
+    later(() => btn.classList.remove("shake"), 450);
+  }
+}
+
+/* ---------- small local helpers for generators ---------- */
+const ri = (a, b) => a + ((Math.random() * (b - a + 1)) | 0);
+const pickFrom = (arr, n) => shuffle([...arr]).slice(0, n);
+/* shuffled option values: correct + (n-1) distinct values from pool */
+function optsFrom(correct, pool, n) {
+  n = n || 3;
+  const others = shuffle(pool.filter((x) => x !== correct)).slice(0, n - 1);
+  while (others.length < n - 1) others.push(correct + others.length + 1);
+  return shuffle([correct, ...others]);
+}
+function qOpt(label, value, extra) { return Object.assign({ label: String(label), value }, extra || {}); }
+function numOpts(correct, min, max, n) {
+  const pool = [];
+  for (let i = min; i <= max; i++) pool.push(i);
+  return optsFrom(correct, pool, n).map((v) => qOpt(v, v));
+}
+function wordOpts(correct, pool, n) {
+  return optsFrom(correct, pool, n).map((v) => qOpt(v, v));
+}
+function colorName(name) { const c = COLORS.find((x) => x[0] === name); return c ? c[1] : "#888"; }
+function qShapeHTML(name, color, size) {
+  const s = SHAPES.find((x) => x[0].toLowerCase() === String(name).toLowerCase());
+  const clip = s && s[3] ? s[3].replace(/^clip-path:\s*/, "") : "";
+  return '<div style="width:' + size + 'px;height:' + size + 'px;background:' + (color || (s ? s[2] : "#888")) +
+    ';border-radius:' + (s ? s[1] : "0") + (clip ? ';clip-path:' + clip : "") + '"></div>';
+}
+function qObjs(kind, n, size) {
+  let h = "";
+  for (let i = 0; i < n; i++) h += '<span class="qbig" style="font-size:' + (size || 44) + 'px">' + kind + "</span>";
+  return h;
+}
+function qDots(color, n) {
+  let h = "";
+  for (let i = 0; i < n; i++) h += '<span class="quiz-dot" style="background:' + color + '"></span>';
+  return h;
+}
+const Q_WORDS = [["CAT", "🐱"], ["DOG", "🐶"], ["SUN", "☀️"], ["FISH", "🐟"], ["BIRD", "🐦"], ["CAKE", "🍰"], ["BALL", "⚽"], ["BOOK", "📖"], ["TREE", "🌳"], ["MILK", "🥛"], ["APPLE", "🍎"], ["BEAR", "🐻"]];
+const Q_OPPOSITES = [["Hot", "Cold"], ["Big", "Small"], ["Fast", "Slow"], ["Up", "Down"], ["Day", "Night"], ["Wet", "Dry"], ["Heavy", "Light"], ["Open", "Close"], ["Tall", "Short"], ["Sunny", "Rainy"]];
+const Q_ANIMALS = ["🐶 Dog", "🐱 Cat", "🐘 Elephant", "🦁 Lion", "🐸 Frog", "🦋 Butterfly", "🐠 Fish", "🐥 Bird"];
+const Q_FOODS = ["🍎 Apple", "🍌 Banana", "🍕 Pizza", "🍦 Ice Cream", "🍰 Cake", "🥕 Carrot", "🍇 Grapes", "🥛 Milk"];
+const Q_VEHICLES = ["🚗 Car", "✈️ Plane", "🚂 Train", "🚲 Bike", "🚢 Ship", "🚀 Rocket", "🚌 Bus", "🚁 Helicopter"];
+const Q_BODY = ["👁️ Eye", "👂 Ear", "👃 Nose", "👄 Mouth", "🤲 Hand", "🦶 Foot", "🧠 Brain", "💪 Arm"];
+const Q_COLOR_OBJECTS = [["Banana", "Yellow"], ["Apple", "Red"], ["Sky", "Blue"], ["Grass", "Green"], ["Sun", "Yellow"], ["Snow", "White"], ["Chocolate", "Brown"], ["Strawberry", "Red"], ["Ocean", "Blue"], ["Leaf", "Green"], ["Carrot", "Orange"], ["Grape", "Purple"]];
+const Q_PLURALS = [["CAT", "CATS"], ["DOG", "DOGS"], ["BIRD", "BIRDS"], ["BOX", "BOXES"], ["BABY", "BABIES"], ["CHILD", "CHILDREN"], ["FOOT", "FEET"], ["MOUSE", "MICE"], ["TOOTH", "TEETH"], ["WOMAN", "WOMEN"]];
+const Q_MIXES = [["Red", "Yellow", "Orange"], ["Red", "Blue", "Purple"], ["Blue", "Yellow", "Green"], ["Red", "White", "Pink"], ["Blue", "White", "Light Blue"], ["Yellow", "Black", "Brown"]];
+const Q_RAINBOW = ["Red", "Orange", "Yellow", "Green", "Blue", "Indigo", "Violet"];
+
+/* ============================================================
+   NUMBER & MATH — 16 new games (n-*)
+   ============================================================ */
+function startNCount20() { quizStart({ mode: "n-count20", title: "Count to 20", hint: "Count the things, then tap the number!", winTitle: "You counted to 20! 🎉", gen() {
+  const n = ri(11, 20), kind = pick(["🍎", "🐶", "⭐", "🚗", "🍦"]);
+  return { prompt: "How many " + kind + " can you see?", stage: qObjs(kind, n, 34), options: numOpts(n, 11, 20), correct: n, speak: "How many can you see?" };
+}}); }
+function startNAdd20() { quizStart({ mode: "n-add20", title: "Add to 20", hint: "Add the numbers together!", winTitle: "Adding superstar! ➕", gen() {
+  const a = ri(6, 12), b = ri(3, 20 - a), c = a + b;
+  return { prompt: a + " + " + b + " = ?", stage: '<div class="qbig">' + a + " + " + b + " = ?</div>", options: numOpts(c, 9, 20), correct: c, speak: a + " plus " + b + " equals?" };
+}}); }
+function startNSub20() { quizStart({ mode: "n-sub20", title: "Take Away 20", hint: "Take away and count what's left!", winTitle: "Great subtracting! ➖", gen() {
+  const a = ri(12, 20), b = ri(3, a - 3), c = a - b;
+  return { prompt: a + " − " + b + " = ?", stage: '<div class="qbig">' + a + " − " + b + " = ?</div>", options: numOpts(c, 2, 17), correct: c, speak: a + " minus " + b + " equals?" };
+}}); }
+function startNMul3() { quizStart({ mode: "n-mul3", title: "Times Tables 2 & 3", hint: "Skip count and multiply!", winTitle: "Times tables hero! ✖️", gen() {
+  const m = pick([2, 3]), n = ri(2, 6), c = m * n;
+  return { prompt: m + " × " + n + " = ?", stage: '<div class="qbig">' + m + " × " + n + " = ?</div>", options: numOpts(c, 4, 18), correct: c, speak: m + " times " + n + " equals?" };
+}}); }
+function startNDiv2() { quizStart({ mode: "n-div2", title: "Division by 2", hint: "Share equally into 2 groups!", winTitle: "Sharing superstar! ➗", gen() {
+  const n = ri(2, 9), c = 2 * n;
+  return { prompt: "2 groups of " + n + " make how many?", stage: qObjs("🍪", c, 30), options: numOpts(c, 4, 18), correct: c, speak: "Two groups of " + n + " make how many?" };
+}}); }
+function startNTens() { quizStart({ mode: "n-tens", title: "Tens & Ones", hint: "How many tens are in the number?", winTitle: "Tens master! 🔟", gen() {
+  const t = ri(1, 9), o = ri(0, 9), num = t * 10 + o;
+  return { prompt: "How many tens are in " + num + "?", stage: '<div class="qbig">' + num + "</div>", options: numOpts(t, 1, 9), correct: t, speak: "How many tens are in " + num + "?" };
+}}); }
+function startNHundreds() { quizStart({ mode: "n-hundreds", title: "Count by 10s", hint: "Count 10, 20, 30... what comes next?", winTitle: "Counting by 10s! 💯", gen() {
+  const start = ri(1, 6) * 10, c = start + 20;
+  return { prompt: "What comes next: " + start + ", " + (start + 10) + ", ?", stage: '<div class="qbig">' + start + " → " + (start + 10) + " → ?</div>", options: numOpts(c, 10, 90), correct: c, speak: "What comes next after " + (start + 10) + "?" };
+}}); }
+function startNOdd20() { quizStart({ mode: "n-odd20", title: "Odd or Even 20", hint: "Is the number odd or even?", winTitle: "Odd & Even expert! ⚖️", gen() {
+  const n = ri(11, 20);
+  const correct = n % 2 === 0 ? "Even" : "Odd";
+  return { prompt: "Is " + n + " odd or even?", stage: '<div class="qbig">' + n + "</div>", options: [qOpt("Odd", "Odd"), qOpt("Even", "Even")], correct, speak: "Is " + n + " odd or even?" };
+}}); }
+function startNGreater() { quizStart({ mode: "n-greater", title: "Greater Than", hint: "Tap the bigger number!", winTitle: "Bigger number boss! 🏆", gen() {
+  let a = ri(2, 19), b = ri(2, 19); if (a === b) b = a + 1;
+  const correct = Math.max(a, b);
+  return { prompt: "Which number is GREATER?", stage: '<div class="qbig">' + a + " &nbsp;vs&nbsp; " + b + "</div>", options: [qOpt(a, a), qOpt(b, b)], correct, speak: "Which number is greater?" };
+}}); }
+function startNLess() { quizStart({ mode: "n-less", title: "Less Than", hint: "Tap the smaller number!", winTitle: "Smaller number star! ⭐", gen() {
+  let a = ri(2, 19), b = ri(2, 19); if (a === b) b = a + 1;
+  const correct = Math.min(a, b);
+  return { prompt: "Which number is SMALLER?", stage: '<div class="qbig">' + a + " &nbsp;vs&nbsp; " + b + "</div>", options: [qOpt(a, a), qOpt(b, b)], correct, speak: "Which number is smaller?" };
+}}); }
+function startNRound() { quizStart({ mode: "n-round", title: "Round to 10", hint: "Round the number to the nearest 10!", winTitle: "Rounding wizard! 🧙", gen() {
+  let n = ri(11, 89); if (n % 10 === 0) n += 1;
+  const c = Math.round(n / 10) * 10;
+  return { prompt: "Round " + n + " to the nearest 10.", stage: '<div class="qbig">' + n + "</div>", options: optsFrom(c, [10, 20, 30, 40, 50, 60, 70, 80, 90]).map((v) => qOpt(v, v)), correct: c, speak: "Round " + n + " to the nearest ten." };
+}}); }
+function startNMoney10() { quizStart({ mode: "n-money10", title: "Money 10s", hint: "Count the 10 coins!", winTitle: "Money master! 🪙", gen() {
+  const k = ri(2, 9), c = k * 10;
+  return { prompt: "How much money is this?", stage: qObjs("🪙", k, 40) + '<div class="qbig">10¢ each</div>', options: numOpts(c, 10, 90).map((o) => { o.label = o.label + "¢"; return o; }), correct: c, speak: "How much money is this?" };
+}}); }
+function startNMeasure() { quizStart({ mode: "n-measure", title: "Length Challenge", hint: "Which length is longer?", winTitle: "Measuring master! 📏", gen() {
+  let a = ri(2, 9), b = ri(2, 9); if (a === b) b = a + 1;
+  const correct = Math.max(a, b);
+  return { prompt: "Which is LONGER?", stage: '<div class="quiz-bar" style="width:' + (a * 14) + 'px"></div><div class="quiz-bar" style="width:' + (b * 14) + 'px;background:#ff8eb5"></div><div class="qbig">' + a + " cm &nbsp;vs&nbsp; " + b + " cm</div>", options: [qOpt(a + " cm", a), qOpt(b + " cm", b)], correct, speak: "Which is longer?" };
+}}); }
+function startNPattern123() { quizStart({ mode: "n-pattern123", title: "Number Pattern", hint: "Find the pattern and continue!", winTitle: "Pattern detective! 🔍", gen() {
+  const step = pick([2, 3, 4, 5]), start = ri(1, 9);
+  const seq = [start, start + step, start + 2 * step], c = start + 3 * step;
+  return { prompt: "What comes next?", stage: '<div class="qbig">' + seq.join(" → ") + " → ?</div>", options: numOpts(c, Math.max(1, c - 6), c + 6), correct: c, speak: "What comes next in the pattern?" };
+}}); }
+function startNMissing20() { quizStart({ mode: "n-missing20", title: "Missing Number 20", hint: "Find the missing number in the pattern!", winTitle: "Missing number finder! 🔎", gen() {
+  const start = ri(5, 14), step = pick([2, 3]);
+  const seq = [start, start + step, null, start + 3 * step], c = start + 2 * step;
+  return { prompt: "Which number is missing?", stage: '<div class="qbig">' + seq.map((x) => x === null ? "?" : x).join(" → ") + "</div>", options: numOpts(c, Math.max(1, c - 5), c + 5), correct: c, speak: "Which number is missing?" };
+}}); }
+function startNCompare20() { quizStart({ mode: "n-compare20", title: "Big or Small 20", hint: "Tap the bigger number!", winTitle: "Big number boss! 🐘", gen() {
+  let a = ri(11, 20), b = ri(11, 20); if (a === b) b = a === 20 ? 11 : a + 1;
+  const correct = Math.max(a, b);
+  return { prompt: "Which number is BIGGER?", stage: '<div class="qbig">' + a + " &nbsp;vs&nbsp; " + b + "</div>", options: [qOpt(a, a), qOpt(b, b)], correct, speak: "Which number is bigger?" };
+}}); }
+
+/* ============================================================
+   LETTERS & WORDS — 19 new games (l-*)
+   ============================================================ */
+function startLFirst() { quizStart({ mode: "l-first", title: "First Letter", hint: "Which letter starts the word?", winTitle: "First letter hero! 🔤", gen() {
+  const [w, e] = pick(Q_WORDS);
+  return { prompt: "Which letter starts " + w + "?", stage: '<div class="qbig">' + e + " " + w + "</div>", options: wordOpts(w[0], shuffle("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")).slice(0, 6), 3).map((o) => qOpt(o.label, o.label)), correct: w[0], speak: "Which letter starts " + w + "?" };
+}}); }
+function startLLast() { quizStart({ mode: "l-last", title: "Last Letter", hint: "Which letter ends the word?", winTitle: "Last letter star! 🌟", gen() {
+  const [w, e] = pick(Q_WORDS);
+  return { prompt: "Which letter ENDS " + w + "?", stage: '<div class="qbig">' + e + " " + w + "</div>", options: wordOpts(w[w.length - 1], shuffle("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")).slice(0, 6), 3), correct: w[w.length - 1], speak: "Which letter ends " + w + "?" };
+}}); }
+function startLVowelWord() { quizStart({ mode: "l-vowelword", title: "Vowel in Word", hint: "Find the vowel hiding in the word!", winTitle: "Vowel hunter! 🎈", gen() {
+  const [w, e] = pick(Q_WORDS.filter((x) => /[AEIOU]/.test(x[0])));
+  const vowelsIn = [...new Set(w.match(/[AEIOU]/g) || [])];
+  const correct = pick(vowelsIn);
+  return { prompt: "Which vowel is in " + w + "?", stage: '<div class="qbig">' + e + " " + w + "</div>", options: wordOpts(correct, ["A", "E", "I", "O", "U"], 3), correct, speak: "Which vowel is in " + w + "?" };
+}}); }
+function startLRhyme2() { quizStart({ mode: "l-rhyme2", title: "Rhyme Match", hint: "Which word rhymes?", winTitle: "Rhyme time champ! 🎵", gen() {
+  const pair = pick(RHYME_PAIRS); /* [emoji, word, emoji, rhymingWord] */
+  const others = shuffle(RHYME_PAIRS.filter((r) => r !== pair).map((r) => r[1])).slice(0, 2);
+  return { prompt: "Which word rhymes with " + pair[1] + "?", stage: '<div class="qbig">' + pair[0] + " " + pair[1] + "</div>", options: wordOpts(pair[3], [pair[3], ...others], 3), correct: pair[3], speak: "Which word rhymes with " + pair[1] + "?" };
+}}); }
+function startLOpposite() { quizStart({ mode: "l-opposite", title: "Opposites", hint: "Find the opposite word!", winTitle: "Opposite master! 🔄", gen() {
+  const [w, opp] = pick(Q_OPPOSITES);
+  const others = shuffle(Q_OPPOSITES.filter((x) => x[0] !== w).map((x) => x[1])).slice(0, 2);
+  return { prompt: "What is the OPPOSITE of " + w + "?", stage: '<div class="qbig">' + w + " ↔ ?</div>", options: wordOpts(opp, [opp, ...others], 3), correct: opp, speak: "What is the opposite of " + w + "?" };
+}}); }
+function startLAnimal() { quizStart({ mode: "l-animal", title: "Animal Words", hint: "Which one is an animal?", winTitle: "Animal expert! 🐾", gen() {
+  const correct = pick(Q_ANIMALS);
+  const others = pickFrom(Q_FOODS, 2);
+  return { prompt: "Which one is an ANIMAL?", stage: '<div class="qbig">🐾</div>', options: wordOpts(correct, [correct, ...others], 3), correct, speak: "Which one is an animal?" };
+}}); }
+function startLFood() { quizStart({ mode: "l-food", title: "Food Words", hint: "Which one is food?", winTitle: "Food finder! 🍽️", gen() {
+  const correct = pick(Q_FOODS);
+  const others = pickFrom(Q_ANIMALS, 2);
+  return { prompt: "Which one is FOOD?", stage: '<div class="qbig">🍽️</div>', options: wordOpts(correct, [correct, ...others], 3), correct, speak: "Which one is food?" };
+}}); }
+function startLVehicle() { quizStart({ mode: "l-vehicle", title: "Vehicles", hint: "Which one is a vehicle?", winTitle: "Vehicle expert! 🚗", gen() {
+  const correct = pick(Q_VEHICLES);
+  const others = pickFrom([...Q_ANIMALS, ...Q_FOODS], 2);
+  return { prompt: "Which one is a VEHICLE?", stage: '<div class="qbig">🚗</div>', options: wordOpts(correct, [correct, ...others], 3), correct, speak: "Which one is a vehicle?" };
+}}); }
+function startLABC2() { quizStart({ mode: "l-abc2", title: "ABC Order 2", hint: "Which letter comes next in the alphabet?", winTitle: "Alphabet ace! 🔡", gen() {
+  const idx = ri(0, 23), correct = String.fromCharCode(65 + idx + 1);
+  return { prompt: "Which letter comes AFTER " + String.fromCharCode(65 + idx) + "?", stage: '<div class="qbig">' + String.fromCharCode(65 + idx) + " → ?</div>", options: wordOpts(correct, [correct, String.fromCharCode(65 + idx), String.fromCharCode(65 + idx + 2)], 3), correct, speak: "Which letter comes after " + String.fromCharCode(65 + idx) + "?" };
+}}); }
+function startLBefore() { quizStart({ mode: "l-before", title: "Before Letter", hint: "Which letter comes just before?", winTitle: "Before letter pro! ⏮️", gen() {
+  const idx = ri(1, 25), correct = String.fromCharCode(65 + idx - 1);
+  return { prompt: "Which letter comes BEFORE " + String.fromCharCode(65 + idx) + "?", stage: '<div class="qbig">? → ' + String.fromCharCode(65 + idx) + "</div>", options: wordOpts(correct, [correct, String.fromCharCode(65 + idx), String.fromCharCode(65 + idx + 1)], 3), correct, speak: "Which letter comes before " + String.fromCharCode(65 + idx) + "?" };
+}}); }
+function startLWordLen() { quizStart({ mode: "l-wordlen", title: "Word Length", hint: "Which word has exactly 3 letters?", winTitle: "Word length wizard! 📏", gen() {
+  const correct = pick(Q_WORDS.filter((x) => x[0].length === 3))[0];
+  const others = pickFrom(Q_WORDS.filter((x) => x[0].length >= 4).map((x) => x[0]), 2);
+  return { prompt: "Which word has exactly 3 letters?", stage: '<div class="qbig">3 letters</div>', options: wordOpts(correct, [correct, ...others], 3), correct, speak: "Which word has exactly three letters?" };
+}}); }
+function startLSentence() { quizStart({ mode: "l-sentence", title: "Sentence Start", hint: "Sentences start with a capital letter!", winTitle: "Sentence star! ✍️", gen() {
+  const [w, e] = pick(Q_WORDS);
+  const others = pickFrom(Q_WORDS.filter((x) => x !== [w, e]).map((x) => x[0].toLowerCase()), 2);
+  return { prompt: "Which word can START a sentence?", stage: '<div class="qbig">' + e + "</div>", options: wordOpts(w, [w, ...others], 3), correct: w, speak: "Which word can start a sentence?" };
+}}); }
+function startLHindi2() { quizStart({ mode: "l-hindi2", title: "Hindi Vowels 2", hint: "Tap the Hindi vowel shown!", winTitle: "Hindi vowel hero! 🕉️", gen() {
+  const correct = pick(HINDI_VOWELS)[0];
+  const others = pickFrom(HINDI_VOWELS.filter((x) => x[0] !== correct).map((x) => x[0]), 2);
+  return { prompt: "Tap: " + correct, stage: '<div class="qbig">' + correct + "</div>", options: wordOpts(correct, [correct, ...others], 3), correct, speak: "Tap the vowel shown." };
+}}); }
+function startLHindiWord() { quizStart({ mode: "l-hindiword", title: "Hindi Words", hint: "Which picture matches the Hindi word?", winTitle: "Hindi word champ! 📖", gen() {
+  const [letter, word, emoji] = pick(HINDI_CONSONANTS);
+  const others = pickFrom([...new Set(HINDI_CONSONANTS.filter((x) => x[2] !== emoji).map((x) => x[2]))], 2);
+  return { prompt: "Which picture is " + word + "?", stage: '<div class="qbig">' + letter + " " + word + "</div>", options: wordOpts(emoji, [emoji, ...others], 3), correct: emoji, speak: "Which picture matches?" };
+}}); }
+function startLSound() { quizStart({ mode: "l-sound", title: "Sound Start", hint: "Which word starts with that sound?", winTitle: "Sound detective! 👂", gen() {
+  const letter = pick(["B", "C", "D", "F", "M", "S", "T"]);
+  const matches = Q_WORDS.filter((x) => x[0][0] === letter);
+  if (!matches.length) return startLSoundGen(letter);
+  const [w, e] = pick(matches);
+  const others = pickFrom(Q_WORDS.filter((x) => x[0][0] !== letter).map((x) => x[0]), 2);
+  return { prompt: "Which word starts with the sound '" + letter + "'?", stage: '<div class="qbig">/' + letter + "/</div>", options: wordOpts(w, [w, ...others], 3), correct: w, speak: "Which word starts with " + letter + "?" };
+  function startLSoundGen() { return { prompt: "Which word starts with 'B'?", stage: '<div class="qbig">/B/</div>', options: wordOpts("BALL", ["BALL", "CAT", "DOG"], 3), correct: "BALL", speak: "Which word starts with B?" }; }
+}}); }
+function startLPlural() { quizStart({ mode: "l-plural", title: "Plurals", hint: "What is the plural of the word?", winTitle: "Plural pro! 👯", gen() {
+  const [w, plural] = pick(Q_PLURALS);
+  const others = pickFrom(Q_PLURALS.filter((x) => x[0] !== w).map((x) => x[1]), 2);
+  return { prompt: "What is the plural of " + w + "?", stage: '<div class="qbig">' + w + " → ?</div>", options: wordOpts(plural, [plural, ...others], 3), correct: plural, speak: "What is the plural of " + w + "?" };
+}}); }
+function startLBigWord() { quizStart({ mode: "l-bigword", title: "Biggest Word", hint: "Which word is the longest?", winTitle: "Long word legend! 📚", gen() {
+  const byLen = {};
+  Q_WORDS.forEach((x) => { if (!byLen[x[0].length]) byLen[x[0].length] = x[0]; });
+  const pool = shuffle(Object.values(byLen)).slice(0, 3);
+  const correct = pool.reduce((a, b) => (b.length > a.length ? b : a));
+  return { prompt: "Which word is the LONGEST?", stage: '<div class="qbig">📏</div>', options: wordOpts(correct, pool, 3), correct, speak: "Which word is the longest?" };
+}}); }
+function startLColorWord() { quizStart({ mode: "l-colorword", title: "Color Words", hint: "Which word is a color?", winTitle: "Color word wizard! 🎨", gen() {
+  const correct = pick(COLORS)[0];
+  const others = pickFrom(Q_WORDS.map((x) => x[0]), 2);
+  return { prompt: "Which word is a COLOR?", stage: '<div class="qbig">🎨</div>', options: wordOpts(correct, [correct, ...others], 3), correct, speak: "Which word is a color?" };
+}}); }
+function startLBody() { quizStart({ mode: "l-body", title: "Body Parts", hint: "Which one is a body part?", winTitle: "Body part boss! 🧍", gen() {
+  const correct = pick(Q_BODY);
+  const others = pickFrom([...Q_ANIMALS, ...Q_FOODS], 2);
+  return { prompt: "Which one is a BODY PART?", stage: '<div class="qbig">🧍</div>', options: wordOpts(correct, [correct, ...others], 3), correct, speak: "Which one is a body part?" };
+}}); }
+
+/* ============================================================
+   COLOR — 16 new games (c2-*)
+   ============================================================ */
+function startC2Name() { quizStart({ mode: "c2-name", title: "Color Name", hint: "Tap the color that matches the name!", winTitle: "Color name champ! 🎨", gen() {
+  const [name, hex] = pick(COLORS);
+  const others = pickFrom(COLORS.filter((x) => x[0] !== name), 2);
+  return { prompt: "Tap the color: " + name, stage: '<div class="qbig">' + name + "</div>", options: [name, ...others.map((x) => x[0])].map((n) => qOpt(n, n, { style: "background:" + colorName(n) + ";color:#fff;font-weight:700" })), correct: name, speak: "Tap the color " + name };
+}}); }
+function startC2What() { quizStart({ mode: "c2-what", title: "What Color?", hint: "What color is the big swatch?", winTitle: "Color spotter! 👀", gen() {
+  const [name, hex] = pick(COLORS);
+  return { prompt: "What color is this?", stage: '<div class="quiz-swatch" style="background:' + hex + '"></div>', options: wordOpts(name, pickFrom(COLORS.map((x) => x[0]), 4), 3), correct: name, speak: "What color is this?" };
+}}); }
+function startC2Mix2() { quizStart({ mode: "c2-mix2", title: "Mix It Up", hint: "Which color do you get by mixing?", winTitle: "Mixing master! 🖌️", gen() {
+  const [a, b, c] = pick(Q_MIXES);
+  const others = pickFrom(COLORS.map((x) => x[0]).filter((x) => x !== c), 2);
+  return { prompt: "Mix " + a + " + " + b + " = ?", stage: '<div class="qbig">' + a + " + " + b + "</div>", options: wordOpts(c, [c, ...others], 3), correct: c, speak: "Mix " + a + " and " + b + ". What color do you get?" };
+}}); }
+function startC2Rainbow2() { quizStart({ mode: "c2-rainbow2", title: "Rainbow Colors", hint: "What color comes next in the rainbow?", winTitle: "Rainbow ranger! 🌈", gen() {
+  const idx = ri(0, 5), correct = Q_RAINBOW[idx + 1];
+  return { prompt: "After " + Q_RAINBOW[idx] + ", which color comes next?", stage: '<div class="qbig">🌈 ' + Q_RAINBOW[idx] + " → ?</div>", options: wordOpts(correct, pickFrom(Q_RAINBOW.filter((x) => x !== correct), 4), 3), correct, speak: "After " + Q_RAINBOW[idx] + ", which color comes next?" };
+}}); }
+function startCWarm() { quizStart({ mode: "c2-warm", title: "Warm Colors", hint: "Warm colors feel sunny: red, orange, yellow!", winTitle: "Warm color wizard! ☀️", gen() {
+  const correct = pick(["Red", "Orange", "Yellow"]);
+  const others = pickFrom(["Blue", "Green", "Purple"], 2);
+  return { prompt: "Tap a WARM color!", stage: '<div class="qbig">☀️</div>', options: wordOpts(correct, [correct, ...others], 3), correct, speak: "Tap a warm color." };
+}}); }
+function startCCool() { quizStart({ mode: "c2-cool", title: "Cool Colors", hint: "Cool colors feel like water and shade!", winTitle: "Cool color champ! ❄️", gen() {
+  const correct = pick(["Blue", "Green", "Purple"]);
+  const others = pickFrom(["Red", "Orange", "Yellow"], 2);
+  return { prompt: "Tap a COOL color!", stage: '<div class="qbig">❄️</div>', options: wordOpts(correct, [correct, ...others], 3), correct, speak: "Tap a cool color." };
+}}); }
+function startCBright() { quizStart({ mode: "c2-bright", title: "Bright or Dark", hint: "Tap the BRIGHT color!", winTitle: "Bright light boss! 💡", gen() {
+  const [name] = pick(COLORS.slice(0, 6));
+  return { prompt: "Tap the BRIGHT " + name + "!", stage: '<div class="qbig">💡</div>', options: [qOpt("Bright", "Bright", { style: "background:" + colorName(name) + ";color:#fff;font-weight:700" }), qOpt("Dark", "Dark", { style: "background:#3a3a3a;color:#fff;font-weight:700" }), qOpt("White", "White", { style: "background:#fff;color:#333;font-weight:700" })], correct: "Bright", speak: "Tap the bright color." };
+}}); }
+function startC2Object() { quizStart({ mode: "c2-object", title: "Object Colors", hint: "What color is the object?", winTitle: "Object color expert! 🎯", gen() {
+  const [obj, color] = pick(Q_COLOR_OBJECTS);
+  const others = pickFrom(COLORS.map((x) => x[0]).filter((x) => x !== color), 2);
+  return { prompt: "What color is a " + obj + "?", stage: '<div class="qbig">' + obj + "</div>", options: wordOpts(color, [color, ...others], 3), correct: color, speak: "What color is a " + obj + "?" };
+}}); }
+function startC2Animal() { quizStart({ mode: "c2-animal", title: "Animal Colors", hint: "What color is the animal?", winTitle: "Animal color ace! 🦁", gen() {
+  const data = [["Lion", "Orange"], ["Penguin", "Black"], ["Frog", "Green"], ["Butterfly", "Purple"], ["Panda", "Black"], ["Parrot", "Green"]];
+  const [animal, color] = pick(data);
+  const others = pickFrom(COLORS.map((x) => x[0]).filter((x) => x !== color), 2);
+  return { prompt: "What color is a " + animal + "?", stage: '<div class="qbig">' + animal + "</div>", options: wordOpts(color, [color, ...others], 3), correct: color, speak: "What color is a " + animal + "?" };
+}}); }
+function startCNature() { quizStart({ mode: "c2-nature", title: "Nature Colors", hint: "Colors you see in nature!", winTitle: "Nature color pro! 🌿", gen() {
+  const [obj, color] = pick([["Grass", "Green"], ["Sky", "Blue"], ["Sun", "Yellow"], ["Ocean", "Blue"], ["Leaf", "Green"], ["Snow", "White"]]);
+  const others = pickFrom(COLORS.map((x) => x[0]).filter((x) => x !== color), 2);
+  return { prompt: "What color is " + obj.toLowerCase() + "?", stage: '<div class="qbig">' + obj + "</div>", options: wordOpts(color, [color, ...others], 3), correct: color, speak: "What color is " + obj.toLowerCase() + "?" };
+}}); }
+function startCClothing() { quizStart({ mode: "c2-clothing", title: "Clothing Colors", hint: "What color are the clothes?", winTitle: "Fashion color star! 👕", gen() {
+  const [item, color] = pick([["Jeans", "Blue"], ["T-Shirt", "Red"], ["Shirt", "White"], ["Shorts", "Green"], ["Dress", "Pink"], ["Cap", "Orange"]]);
+  const others = pickFrom(COLORS.map((x) => x[0]).filter((x) => x !== color), 2);
+  return { prompt: "What color are " + item.toLowerCase() + "?", stage: '<div class="qbig">' + item + "</div>", options: wordOpts(color, [color, ...others], 3), correct: color, speak: "What color are " + item.toLowerCase() + "?" };
+}}); }
+function startCFoodColor() { quizStart({ mode: "c2-foodc", title: "Food Colors", hint: "What color is the food?", winTitle: "Food color finder! 🍎", gen() {
+  const [food, color] = pick([["Apple", "Red"], ["Banana", "Yellow"], ["Carrot", "Orange"], ["Grape", "Purple"], ["Lemon", "Yellow"], ["Chocolate", "Brown"]]);
+  const others = pickFrom(COLORS.map((x) => x[0]).filter((x) => x !== color), 2);
+  return { prompt: "What color is a " + food.toLowerCase() + "?", stage: '<div class="qbig">' + food + "</div>", options: wordOpts(color, [color, ...others], 3), correct: color, speak: "What color is a " + food.toLowerCase() + "?" };
+}}); }
+function startCShapeColor() { quizStart({ mode: "c2-shape", title: "Shape Colors", hint: "Which shape has the color you hear?", winTitle: "Shape color master! 🔶", gen() {
+  const names = ["Circle", "Square", "Triangle", "Star"];
+  const cols = pickFrom(COLORS.slice(0, 6), 4);
+  const target = ri(0, 3);
+  let stage = "";
+  names.forEach((n, i) => { stage += '<span style="display:inline-flex;flex-direction:column;align-items:center;gap:4px">' + qShapeHTML(n, cols[i][1], 56) + "<small>" + n + "</small></span>"; });
+  return { prompt: "Which shape is " + cols[target][0] + "?", stage, options: wordOpts(names[target], names, 3), correct: names[target], speak: "Which shape is " + cols[target][0] + "?" };
+}}); }
+function startCCountColors() { quizStart({ mode: "c2-count", title: "Count the Colors", hint: "How many dots of that color?", winTitle: "Color counter! 🔢", gen() {
+  const [name, hex] = pick(COLORS.slice(0, 6));
+  const target = ri(2, 6), other = ri(2, 5);
+  const [oName, oHex] = pick(COLORS.slice(0, 6).filter((x) => x[0] !== name));
+  const dots = shuffle([...Array(target).fill(hex), ...Array(other).fill(oHex)]);
+  const stage = dots.map((d) => '<span class="quiz-dot" style="background:' + d + '"></span>').join("");
+  return { prompt: "How many " + name + " dots?", stage, options: numOpts(target, 1, 7), correct: target, speak: "How many " + name + " dots?" };
+}}); }
+function startCSort2() { quizStart({ mode: "c2-sort2", title: "Color Sort 2", hint: "Which group is all one color?", winTitle: "Color sorter! 🗂️", gen() {
+  const [name, hex] = pick(COLORS.slice(0, 6));
+  const [o1, o2] = pickFrom(COLORS.slice(0, 6).filter((x) => x[0] !== name), 2);
+  const groups = [
+    { label: "All " + name, value: name, html: qDots(hex, 3) },
+    { label: "Mixed", value: "mixed", html: qDots(hex, 2) + qDots(o1[1], 1) },
+    { label: "All " + o2[0], value: o2[0], html: qDots(o2[1], 3) }
+  ];
+  return { prompt: "Which group is ALL " + name + "?", stage: '<div class="qbig">🗂️</div>', options: shuffle(groups).map((g) => qOpt(g.label, g.value)), correct: name, speak: "Which group is all " + name + "?" };
+}}); }
+function startCMemory2() { quizStart({ mode: "c2-memory2", title: "Color Memory 2", hint: "Remember the first color in the row!", winTitle: "Color memory master! 🧠", gen() {
+  const seq = pickFrom(COLORS.slice(0, 6), 3);
+  const correct = seq[0][0];
+  const stage = seq.map((c) => '<div class="quiz-swatch" style="background:' + c[1] + '"></div>').join("");
+  return { prompt: "Which color came FIRST?", stage, options: wordOpts(correct, seq.map((x) => x[0]), 3), correct, speak: "Which color came first?" };
+}}); }
+
+/* ============================================================
+   SHAPES & FUN — 16 new games (s-*)
+   ============================================================ */
+function huntGame(mode, title, target) {
+  return { mode, title, hint: "Find the " + target + "!", winTitle: target + " hunter! 🏆", gen() {
+    const names = ["Circle", "Square", "Triangle", "Star", "Heart", "Diamond"];
+    const others = pickFrom(names.filter((x) => x !== target), 3);
+    const all = shuffle([target, ...others]);
+    const stage = all.map((n) => qShapeHTML(n, null, 60)).join("");
+    return { prompt: "Tap the " + target + "!", stage, options: wordOpts(target, all, 4), correct: target, speak: "Find the " + target };
+  }};
+}
+function startSTri() { quizStart(huntGame("s-tri", "Triangle Hunt", "Triangle")); }
+function startSCirc() { quizStart(huntGame("s-circ", "Circle Hunt", "Circle")); }
+function startSSquare() { quizStart(huntGame("s-square", "Square Hunt", "Square")); }
+function startSStar() { quizStart(huntGame("s-star", "Star Hunt", "Star")); }
+function startSHeart() { quizStart(huntGame("s-heart", "Heart Hunt", "Heart")); }
+function startSNames() { quizStart({ mode: "s-names", title: "Shape Names", hint: "What shape is this?", winTitle: "Shape name master! 🏷️", gen() {
+  const name = pick(["Circle", "Square", "Triangle", "Star", "Heart", "Diamond"]);
+  return { prompt: "What shape is this?", stage: qShapeHTML(name, null, 110), options: wordOpts(name, ["Circle", "Square", "Triangle", "Star", "Heart", "Diamond"], 3), correct: name, speak: "What shape is this?" };
+}}); }
+function startSSides() { quizStart({ mode: "s-sides", title: "Count Sides", hint: "How many sides does the shape have?", winTitle: "Side counter! 📐", gen() {
+  const data = [["Triangle", 3, "polygon(50% 0,100% 100%,0 100%)"], ["Square", 4, ""], ["Rectangle", 4, "inset(20% 0 20% 0 round 8px)"], ["Pentagon", 5, "polygon(50% 0,100% 38%,81% 100%,19% 100%,0 38%)"], ["Hexagon", 6, "polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)"]];
+  const [name, sides, clip] = pick(data);
+  const stage = '<div style="width:110px;height:110px;background:#3aa0e8;border-radius:8px' + (clip ? ';clip-path:' + clip : "") + '"></div>';
+  return { prompt: "How many sides does a " + name + " have?", stage, options: numOpts(sides, 3, 6), correct: sides, speak: "How many sides does a " + name + " have?" };
+}}); }
+function startSCorners() { quizStart({ mode: "s-corners", title: "Count Corners", hint: "How many corners?", winTitle: "Corner counter! 🔲", gen() {
+  const data = [["Triangle", 3], ["Square", 4], ["Rectangle", 4], ["Pentagon", 5], ["Hexagon", 6]];
+  const [name, corners] = pick(data);
+  return { prompt: "How many corners does a " + name + " have?", stage: '<div class="qbig">' + name + "</div>", options: numOpts(corners, 3, 6), correct: corners, speak: "How many corners does a " + name + " have?" };
+}}); }
+function startSCount2() { quizStart({ mode: "s-count2", title: "Shape Count 2", hint: "Count the shapes in the row!", winTitle: "Shape counter! 🔢", gen() {
+  const name = pick(["Circle", "Square", "Triangle", "Star"]);
+  const n = ri(3, 8);
+  let stage = "";
+  for (let i = 0; i < n; i++) stage += qShapeHTML(name, null, 40);
+  return { prompt: "How many " + name.toLowerCase() + "s are there?", stage, options: numOpts(n, 2, 9), correct: n, speak: "How many shapes are there?" };
+}}); }
+function startSPattern2() { quizStart({ mode: "s-pattern2", title: "Pattern Shapes", hint: "What shape comes next in the pattern?", winTitle: "Pattern master! 🔁", gen() {
+  const a = pick(["Circle", "Square", "Triangle", "Star"]);
+  const b = pick(["Circle", "Square", "Triangle", "Star"].filter((x) => x !== a));
+  const seq = [a, b, a, b], correct = a;
+  const stage = seq.map((n) => qShapeHTML(n, null, 44)).join("") + '<div class="qbig">?</div>';
+  return { prompt: "What shape comes next?", stage, options: wordOpts(correct, ["Circle", "Square", "Triangle", "Star"], 3), correct, speak: "What shape comes next?" };
+}}); }
+function startSShadow() { quizStart({ mode: "s-shadow", title: "Shape Shadows", hint: "Which shape makes this shadow?", winTitle: "Shadow shape star! 👤", gen() {
+  const name = pick(["Circle", "Square", "Triangle", "Star", "Heart"]);
+  const stage = qShapeHTML(name, "rgba(0,0,0,0.35)", 110);
+  return { prompt: "Which shape makes this shadow?", stage, options: wordOpts(name, ["Circle", "Square", "Triangle", "Star", "Heart"], 3), correct: name, speak: "Which shape makes this shadow?" };
+}}); }
+function startS3D() { quizStart({ mode: "s-3d", title: "3D Shapes", hint: "Which one is a 3D shape?", winTitle: "3D shape expert! 🧊", gen() {
+  const data = [["Cube", "🧊"], ["Sphere", "⚽"], ["Cone", "🍦"], ["Pyramid", "🔺"]];
+  const [name, emoji] = pick(data);
+  return { prompt: "Which 3D shape is this?", stage: '<div class="qbig">' + emoji + "</div>", options: wordOpts(name, data.map((x) => x[0]), 3), correct: name, speak: "Which 3D shape is this?" };
+}}); }
+function startSHalf2() { quizStart({ mode: "s-half2", title: "Half Shapes", hint: "Which shape is a half?", winTitle: "Half shape hero! 🪵", gen() {
+  return { prompt: "Which is HALF of a circle?", stage: '<div class="qbig">⦿</div>', options: wordOpts("Half Circle", ["Half Circle", "Full Circle", "Square", "Triangle"], 3), correct: "Half Circle", speak: "Which is half of a circle?" };
+}}); }
+function startSHouse() { quizStart({ mode: "s-house", title: "Build a House", hint: "Which shape is the roof?", winTitle: "House builder! 🏠", gen() {
+  return { prompt: "Which shape is the ROOF of a house?", stage: '<div class="qbig">🏠</div>', options: wordOpts("Triangle", ["Triangle", "Square", "Circle", "Rectangle"], 3), correct: "Triangle", speak: "Which shape is the roof of a house?" };
+}}); }
+function startSSort2() { quizStart({ mode: "s-sort2", title: "Shape Sort 2", hint: "Which shape has that many sides?", winTitle: "Shape sorter! 📦", gen() {
+  const data = [["Triangle", 3], ["Square", 4], ["Pentagon", 5], ["Hexagon", 6]];
+  const [name, sides] = pick(data);
+  return { prompt: "Which shape has " + sides + " sides?", stage: '<div class="qbig">' + sides + " sides</div>", options: wordOpts(name, data.map((x) => x[0]), 3), correct: name, speak: "Which shape has " + sides + " sides?" };
+}}); }
+
+/* ============================================================
+   CLASS 1–3 BIG KIDS — 16 new games (b-*)
+   ============================================================ */
+function startBMul45() { quizStart({ mode: "b-mul45", title: "Times 4 & 5", hint: "Multiply 4s and 5s!", winTitle: "Times tables pro! ✖️", gen() {
+  const m = pick([4, 5]), n = ri(2, 8), c = m * n;
+  return { prompt: m + " × " + n + " = ?", stage: '<div class="qbig">' + m + " × " + n + " = ?</div>", options: numOpts(c, 8, 40), correct: c, speak: m + " times " + n + " equals?" };
+}}); }
+function startBDiv3() { quizStart({ mode: "b-div3", title: "Division by 3", hint: "Share into 3 equal groups!", winTitle: "Division champ! ➗", gen() {
+  const n = ri(2, 9), c = 3 * n;
+  return { prompt: c + " ÷ 3 = ?", stage: '<div class="qbig">' + c + " ÷ 3 = ?</div>", options: numOpts(n, 2, 9), correct: n, speak: c + " divided by 3 equals?" };
+}}); }
+function startBAdd100() { quizStart({ mode: "b-add100", title: "Add Hundreds", hint: "Add big round numbers!", winTitle: "Hundreds hero! 💯", gen() {
+  const a = ri(1, 8) * 100, b = ri(1, 8) * 100, c = a + b;
+  return { prompt: a + " + " + b + " = ?", stage: '<div class="qbig">' + a + " + " + b + " = ?</div>", options: optsFrom(c, [200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1400, 1500, 1600]).map((v) => qOpt(v, v)), correct: c, speak: a + " plus " + b + " equals?" };
+}}); }
+function startBSub100() { quizStart({ mode: "b-sub100", title: "Subtract Hundreds", hint: "Take away hundreds!", winTitle: "Hundreds subtractor! 🧮", gen() {
+  const a = ri(4, 9) * 100, b = ri(1, 3) * 100, c = a - b;
+  return { prompt: a + " − " + b + " = ?", stage: '<div class="qbig">' + a + " − " + b + " = ?</div>", options: optsFrom(c, [100, 200, 300, 400, 500, 600, 700, 800]).map((v) => qOpt(v, v)), correct: c, speak: a + " minus " + b + " equals?" };
+}}); }
+function startBMoney2() { quizStart({ mode: "b-money2", title: "Money Change", hint: "How much change do you get back?", winTitle: "Change champ! 💰", gen() {
+  const price = ri(2, 9) * 5, paid = Math.ceil((price + ri(1, 15)) / 10) * 10, c = paid - price;
+  return { prompt: "Item costs " + price + "¢. You pay " + paid + "¢. Change?", stage: '<div class="qbig">💰 ' + price + "¢ → " + paid + "¢</div>", options: numOpts(c, 1, 18), correct: c, speak: "How much change?" };
+}}); }
+function startBClock2() { quizStart({ mode: "b-clock2", title: "Clock Minutes", hint: "Half past the hour!", winTitle: "Clock minutes master! 🕐", gen() {
+  const h = ri(1, 12);
+  const correct = h + ":30";
+  return { prompt: "The hour hand is just past " + h + " and the minute hand is on 6. What time is it?", stage: '<div class="qbig">🕐</div>', options: wordOpts(correct, [correct, h + ":00", ((h % 12) + 1) + ":30", h + ":15"], 3), correct, speak: "What time is it?" };
+}}); }
+function startBFrac2() { quizStart({ mode: "b-frac2", title: "Fraction Halves", hint: "What fraction is shaded?", winTitle: "Fraction half hero! 🍰", gen() {
+  return { prompt: "What fraction of the circle is shaded?", stage: '<div style="width:120px;height:120px;border-radius:50%;background:linear-gradient(90deg,#ff8eb5 50%,#eee 50%)"></div>', options: wordOpts("1/2", ["1/2", "1/4", "1/3", "3/4"], 3), correct: "1/2", speak: "What fraction is shaded?" };
+}}); }
+function startBFrac3() { quizStart({ mode: "b-frac3", title: "Fraction Quarters", hint: "Count the equal parts!", winTitle: "Quarter fraction star! 🍕", gen() {
+  const shaded = pick([1, 2, 3]);
+  const pct = shaded * 25;
+  const frac = shaded + "/4";
+  return { prompt: "What fraction is shaded?", stage: '<div style="width:120px;height:120px;border-radius:50%;background:linear-gradient(90deg,#72c9f5 ' + pct + "%,#eee " + pct + '%)"></div>', options: wordOpts(frac, ["1/4", "2/4", "3/4", "4/4"], 3), correct: frac, speak: "What fraction is shaded?" };
+}}); }
+function startBWordProb() { quizStart({ mode: "b-word", title: "Word Problems", hint: "Read carefully, then solve!", winTitle: "Word problem wizard! 📖", gen() {
+  const a = ri(4, 12), b = ri(2, a - 2);
+  if (Math.random() < 0.5) {
+    return { prompt: "Sara has " + a + " apples and gets " + b + " more. How many now?", stage: '<div class="qbig">🍎 ' + a + " + " + b + "</div>", options: numOpts(a + b, a - 2, a + b + 3), correct: a + b, speak: "Sara has " + a + " apples and gets " + b + " more. How many now?" };
+  }
+  return { prompt: "Tom had " + a + " balloons and gave " + b + " away. How many left?", stage: '<div class="qbig">🎈 ' + a + " − " + b + "</div>", options: numOpts(a - b, Math.max(1, a - b - 3), a - b + 3), correct: a - b, speak: "Tom had " + a + " balloons and gave " + b + " away. How many left?" };
+}}); }
+function startBMeasure2() { quizStart({ mode: "b-measure2", title: "Measure cm", hint: "Compare lengths in centimetres!", winTitle: "Measure master! 📐", gen() {
+  let a = ri(8, 20), b = ri(8, 20); if (a === b) b = a + 1;
+  const correct = Math.max(a, b);
+  return { prompt: "Which length is LONGER?", stage: '<div class="quiz-bar" style="width:' + (a * 8) + 'px"></div><div class="quiz-bar" style="width:' + (b * 8) + 'px;background:#ff8eb5"></div><div class="qbig">' + a + " cm &nbsp;vs&nbsp; " + b + " cm</div>", options: [qOpt(a + " cm", a), qOpt(b + " cm", b)], correct, speak: "Which length is longer?" };
+}}); }
+function startBArea() { quizStart({ mode: "b-area", title: "Area Explorer", hint: "Area = length × width!", winTitle: "Area ace! 🟦", gen() {
+  const l = ri(2, 5), w = ri(2, 5), c = l * w;
+  return { prompt: "What is the area of a " + l + " × " + w + " rectangle?", stage: '<div class="qbig">' + l + " × " + w + "</div>", options: numOpts(c, 4, 25), correct: c, speak: "What is the area?" };
+}}); }
+function startBPerim() { quizStart({ mode: "b-perim", title: "Perimeter", hint: "Perimeter of a square = side × 4!", winTitle: "Perimeter pro! 🔲", gen() {
+  const s = ri(2, 6), c = s * 4;
+  return { prompt: "A square has sides of " + s + " cm. What is its perimeter?", stage: '<div class="qbig">⬜ ' + s + " cm</div>", options: numOpts(c, 6, 26), correct: c, speak: "What is the perimeter?" };
+}}); }
+function startBData() { quizStart({ mode: "b-data", title: "Data Chart", hint: "Which bar is the tallest?", winTitle: "Data detective! 📊", gen() {
+  const items = ["🍎 Apples", "🍌 Bananas", "🍇 Grapes"];
+  const heights = shuffle([35, 55, 75]);
+  const correct = items[heights.indexOf(Math.max(...heights))];
+  const stage = items.map((it, i) => '<div style="text-align:center"><div class="quiz-bar" style="width:44px;height:' + heights[i] + 'px;background:#82dfa3"></div>' + it + "</div>").join("");
+  return { prompt: "Which bar is the TALLEST?", stage, options: wordOpts(correct, items, 3), correct, speak: "Which bar is the tallest?" };
+}}); }
+function startBLogic2() { quizStart({ mode: "b-logic2", title: "Logic Puzzle", hint: "Think step by step!", winTitle: "Logic legend! 🧠", gen() {
+  const data = [
+    ["All cats are animals. A cat is...", "An animal", ["An animal", "A chair", "A car"]],
+    ["Which is heavier: a kilo of feathers or a kilo of bricks?", "Same weight", ["Same weight", "Feathers", "Bricks"]],
+    ["If it rains, the ground gets wet. It is raining. The ground is...", "Wet", ["Wet", "Dry", "Hot"]],
+    ["A triangle has 3 sides. A square has...", "4 sides", ["4 sides", "3 sides", "5 sides"]]
+  ];
+  const [q, correct, opts] = pick(data);
+  return { prompt: q, stage: '<div class="qbig">🧩</div>', options: wordOpts(correct, opts, 3), correct, speak: q };
+}}); }
+function startBSpell2() { quizStart({ mode: "b-spell2", title: "Spell It Right", hint: "Which spelling is correct?", winTitle: "Spelling superstar! ✏️", gen() {
+  const data = [["CAT", ["CAT", "CTA", "TAC"]], ["DOG", ["DOG", "DGO", "GOD"]], ["SUN", ["SUN", "SNU", "NSU"]], ["FISH", ["FISH", "FIHS", "SHIF"]], ["BIRD", ["BIRD", "BRID", "DBIR"]]];
+  const [correct, opts] = pick(data);
+  return { prompt: "Which word is spelled RIGHT?", stage: '<div class="qbig">✏️</div>', options: wordOpts(correct, opts, 3), correct, speak: "Which word is spelled right?" };
+}}); }
+function startBScramble2() { quizStart({ mode: "b-scramble2", title: "Scramble 2", hint: "Unscramble the letters to make a word!", winTitle: "Scramble solver! 🔤", gen() {
+  const data = [["APPLE", "🍎"], ["BANANA", "🍌"], ["TIGER", "🐯"], ["HORSE", "🐴"], ["HOUSE", "🏠"]];
+  const [word, emoji] = pick(data);
+  let scrambled = shuffle(word.split("")).join("");
+  while (scrambled === word) scrambled = shuffle(word.split("")).join("");
+  const others = pickFrom(data.filter((x) => x[0] !== word).map((x) => x[0]), 2);
+  return { prompt: "Unscramble: " + scrambled, stage: '<div class="qbig">' + emoji + " " + scrambled + "</div>", options: wordOpts(word, [word, ...others], 3), correct: word, speak: "Unscramble the letters." };
+}}); }
+
+function startSBig() { quizStart({ mode: "s-big", title: "Big or Small", hint: "Count only the BIG shapes!", winTitle: "Big shape boss! 🐘", gen() {
+  const name = pick(["Circle", "Square", "Star", "Heart"]);
+  const nBig = ri(2, 4), nSmall = ri(2, 4);
+  const items = [];
+  for (let i = 0; i < nBig; i++) items.push(90);
+  for (let i = 0; i < nSmall; i++) items.push(40);
+  const stage = shuffle(items).map((sz) => qShapeHTML(name, null, sz)).join("");
+  return { prompt: "How many BIG " + name.toLowerCase() + "s are there?", stage, options: numOpts(nBig, 1, 5), correct: nBig, speak: "How many big shapes are there?" };
+}}); }
+
+/* ---------- register quiz modes: music + category + starters ---------- */
+const QUIZ_MUSIC = {
+  "n-count20": "numbers", "n-add20": "numbers", "n-sub20": "numbers", "n-mul3": "numbers",
+  "n-div2": "numbers", "n-tens": "numbers", "n-hundreds": "numbers", "n-odd20": "numbers",
+  "n-greater": "numbers", "n-less": "numbers", "n-round": "numbers", "n-money10": "numbers",
+  "n-measure": "numbers", "n-pattern123": "numbers", "n-missing20": "numbers", "n-compare20": "numbers",
+  "l-first": "letters", "l-last": "letters", "l-vowelword": "letters", "l-rhyme2": "letters",
+  "l-opposite": "letters", "l-animal": "letters", "l-food": "letters", "l-vehicle": "letters",
+  "l-abc2": "letters", "l-before": "letters", "l-wordlen": "letters", "l-sentence": "letters",
+  "l-hindi2": "letters", "l-hindiword": "letters", "l-sound": "letters", "l-plural": "letters",
+  "l-bigword": "letters", "l-colorword": "letters", "l-body": "letters",
+  "c2-name": "fun", "c2-what": "fun", "c2-mix2": "fun", "c2-rainbow2": "fun", "c2-warm": "fun",
+  "c2-cool": "fun", "c2-bright": "fun", "c2-object": "fun", "c2-animal": "fun", "c2-nature": "fun",
+  "c2-clothing": "fun", "c2-foodc": "fun", "c2-shape": "fun", "c2-count": "fun", "c2-sort2": "fun",
+  "c2-memory2": "fun",
+  "s-tri": "fun", "s-circ": "fun", "s-square": "fun", "s-star": "fun", "s-heart": "fun",
+  "s-names": "fun", "s-sides": "fun", "s-corners": "fun", "s-count2": "fun", "s-pattern2": "fun",
+  "s-shadow": "fun", "s-3d": "fun", "s-half2": "fun", "s-house": "fun", "s-sort2": "fun", "s-big": "fun",
+  "b-mul45": "numbers", "b-div3": "numbers", "b-add100": "numbers", "b-sub100": "numbers",
+  "b-money2": "numbers", "b-clock2": "numbers", "b-frac2": "numbers", "b-frac3": "numbers",
+  "b-word": "numbers", "b-measure2": "numbers", "b-area": "numbers", "b-perim": "numbers",
+  "b-data": "fun", "b-logic2": "fun", "b-spell2": "letters", "b-scramble2": "letters"
+};
+Object.assign(MUSIC_FOR_MODE, QUIZ_MUSIC);
+Object.assign(QUIZ_CATEGORY, {
+  "n-count20": "numbers", "n-add20": "numbers", "n-sub20": "numbers", "n-mul3": "numbers",
+  "n-div2": "numbers", "n-tens": "numbers", "n-hundreds": "numbers", "n-odd20": "numbers",
+  "n-greater": "numbers", "n-less": "numbers", "n-round": "numbers", "n-money10": "numbers",
+  "n-measure": "numbers", "n-pattern123": "numbers", "n-missing20": "numbers", "n-compare20": "numbers",
+  "l-first": "letters", "l-last": "letters", "l-vowelword": "letters", "l-rhyme2": "letters",
+  "l-opposite": "letters", "l-animal": "letters", "l-food": "letters", "l-vehicle": "letters",
+  "l-abc2": "letters", "l-before": "letters", "l-wordlen": "letters", "l-sentence": "letters",
+  "l-hindi2": "letters", "l-hindiword": "letters", "l-sound": "letters", "l-plural": "letters",
+  "l-bigword": "letters", "l-colorword": "letters", "l-body": "letters",
+  "c2-name": "color", "c2-what": "color", "c2-mix2": "color", "c2-rainbow2": "color", "c2-warm": "color",
+  "c2-cool": "color", "c2-bright": "color", "c2-object": "color", "c2-animal": "color", "c2-nature": "color",
+  "c2-clothing": "color", "c2-foodc": "color", "c2-shape": "color", "c2-count": "color", "c2-sort2": "color",
+  "c2-memory2": "color",
+  "s-tri": "shapes", "s-circ": "shapes", "s-square": "shapes", "s-star": "shapes", "s-heart": "shapes",
+  "s-names": "shapes", "s-sides": "shapes", "s-corners": "shapes", "s-count2": "shapes", "s-pattern2": "shapes",
+  "s-shadow": "shapes", "s-3d": "shapes", "s-half2": "shapes", "s-house": "shapes", "s-sort2": "shapes", "s-big": "shapes",
+  "b-mul45": "bigkids", "b-div3": "bigkids", "b-add100": "bigkids", "b-sub100": "bigkids",
+  "b-money2": "bigkids", "b-clock2": "bigkids", "b-frac2": "bigkids", "b-frac3": "bigkids",
+  "b-word": "bigkids", "b-measure2": "bigkids", "b-area": "bigkids", "b-perim": "bigkids",
+  "b-data": "bigkids", "b-logic2": "bigkids", "b-spell2": "bigkids", "b-scramble2": "bigkids"
+});
+Object.assign(GAME_STARTERS, {
+  "n-count20": startNCount20, "n-add20": startNAdd20, "n-sub20": startNSub20, "n-mul3": startNMul3,
+  "n-div2": startNDiv2, "n-tens": startNTens, "n-hundreds": startNHundreds, "n-odd20": startNOdd20,
+  "n-greater": startNGreater, "n-less": startNLess, "n-round": startNRound, "n-money10": startNMoney10,
+  "n-measure": startNMeasure, "n-pattern123": startNPattern123, "n-missing20": startNMissing20, "n-compare20": startNCompare20,
+  "l-first": startLFirst, "l-last": startLLast, "l-vowelword": startLVowelWord, "l-rhyme2": startLRhyme2,
+  "l-opposite": startLOpposite, "l-animal": startLAnimal, "l-food": startLFood, "l-vehicle": startLVehicle,
+  "l-abc2": startLABC2, "l-before": startLBefore, "l-wordlen": startLWordLen, "l-sentence": startLSentence,
+  "l-hindi2": startLHindi2, "l-hindiword": startLHindiWord, "l-sound": startLSound, "l-plural": startLPlural,
+  "l-bigword": startLBigWord, "l-colorword": startLColorWord, "l-body": startLBody,
+  "c2-name": startC2Name, "c2-what": startC2What, "c2-mix2": startC2Mix2, "c2-rainbow2": startC2Rainbow2, "c2-warm": startCWarm,
+  "c2-cool": startCCool, "c2-bright": startCBright, "c2-object": startC2Object, "c2-animal": startC2Animal, "c2-nature": startCNature,
+  "c2-clothing": startCClothing, "c2-foodc": startCFoodColor, "c2-shape": startCShapeColor, "c2-count": startCCountColors, "c2-sort2": startCSort2,
+  "c2-memory2": startCMemory2,
+  "s-tri": startSTri, "s-circ": startSCirc, "s-square": startSSquare, "s-star": startSStar, "s-heart": startSHeart,
+  "s-names": startSNames, "s-sides": startSSides, "s-corners": startSCorners, "s-count2": startSCount2, "s-pattern2": startSPattern2,
+  "s-shadow": startSShadow, "s-3d": startS3D, "s-half2": startSHalf2, "s-house": startSHouse, "s-sort2": startSSort2, "s-big": startSBig,
+  "b-mul45": startBMul45, "b-div3": startBDiv3, "b-add100": startBAdd100, "b-sub100": startBSub100,
+  "b-money2": startBMoney2, "b-clock2": startBClock2, "b-frac2": startBFrac2, "b-frac3": startBFrac3,
+  "b-word": startBWordProb, "b-measure2": startBMeasure2, "b-area": startBArea, "b-perim": startBPerim,
+  "b-data": startBData, "b-logic2": startBLogic2, "b-spell2": startBSpell2, "b-scramble2": startBScramble2
+});

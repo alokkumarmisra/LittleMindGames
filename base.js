@@ -1,7 +1,7 @@
 ﻿
 "use strict";
 /* ============================================================
-   LITTLE MIND GAMES — 67 games for Nursery, Pre-School & Class 1–3.
+   LITTLE MIND GAMES — 150 games (67 dedicated screens + 83 shared-quiz games) for Nursery to Class 5.
    Single file, no internet needed. Mouse + touch friendly.
    Responsive for phones and tablets.
    ============================================================ */
@@ -86,6 +86,7 @@ let locked = false;   // block taps during animations
 let soundOn = true;   // voice (speech synthesis) toggle
 let certName = "";    // remembered name on the certificate
 let musicOn = true;   // music preference (independent of voice toggle)
+let selectedBand = null; // My Class band (0-4) chosen by the child/parent
 let gamesWon = new Set(); // which games the child has completed
 let gameProgress = {};     // game screen id -> stars earned in that game (max 10)
 const GAME_PROGRESS_MAX = 10;
@@ -115,6 +116,7 @@ function loadProgress() {
       soundOn = data.soundOn !== false;
       musicOn = data.musicOn !== false;
       certName = typeof data.certName === "string" ? data.certName.slice(0, 24) : "";
+      selectedBand = Number.isInteger(data.selectedBand) && data.selectedBand >= 0 && data.selectedBand <= 4 ? data.selectedBand : null;
     }
   } catch (e) { /* storage unavailable or corrupted — start fresh */ }
 }
@@ -128,6 +130,7 @@ function saveProgress() {
       soundOn,
       musicOn,
       certName,
+      selectedBand,
     }));
   } catch (e) { /* private mode / quota — game still works in memory */ }
 }
@@ -139,6 +142,11 @@ function resetProgress() {
   gamesWon = new Set();
   gameProgress = {};
   certName = "";
+  selectedBand = null;
+  currentBand = null;
+  currentSubject = null;
+  lastPathContext = null;
+  pathNextKey = null;
   soundOn = true;
   musicOn = true;
   locked = false;
@@ -149,6 +157,7 @@ function resetProgress() {
   if (musicGain) musicGain.gain.value = 1;
   updateMusicForScreen();
   updateStars();
+  updateMyClassBanner();
   if (mode === "cert") openCertificate();
   sndPop();
 }
@@ -304,33 +313,7 @@ function toggleMusicBtn() {
   saveProgress();
 }
 
-/* keep the right track playing whenever the screen changes.
-   Every game belongs to a "game type": Numbers & Math, Letters & Words,
-   or Colors/Shapes/Fun — each with its own slow background music. */
-/* Every key below is an actual `mode` value used by a game, and every value
-   is a real track in MUSIC_TRACKS (home / numbers / letters / fun). */
-const MUSIC_FOR_MODE = {
-  /* Numbers & Math */
-  count: "numbers", order: "numbers", moreless: "numbers", missing: "numbers",
-  add: "numbers", sub: "numbers", hundred: "numbers", logic: "numbers", teen: "numbers",
-  sprint: "numbers", tables: "numbers", compare: "numbers", clock: "numbers", money: "numbers",
-  neighbors: "numbers", evenodd: "numbers", skip: "numbers", bonds: "numbers", place: "numbers",
-  division: "numbers", measurement: "numbers", numgrid: "numbers", fraction: "numbers",
-  /* Letters & Words */
-  alphabet: "letters", words: "letters", tracing: "letters", hindi: "letters", hinditrace: "letters",
-  rhymes: "letters", fillin: "letters", abcorder: "letters", vowels: "letters",
-  hunt: "letters", case: "letters", spell: "letters", wordscramble: "letters",
-  /* Colors, Shapes & Fun */
-  colors: "fun", csplash: "fun", mmatch: "fun", shadow: "fun", rainbow: "fun",
-  csort: "fun", cmaze: "fun", cbingo: "fun", cwheel: "fun", cpattern: "fun",
-  colorguess: "fun", colormix: "fun", colormemory: "fun", colorspeed: "fun",
-  shapes: "fun", patterns: "fun", odd: "fun", memory: "fun", daysmonths: "fun",
-  shapebuild: "fun", symmetry: "fun", shapememory: "fun", buildpattern: "fun", shapesort: "fun",
-  shapetracing: "fun", shapecount: "fun", shapemaze: "fun", halveshape: "fun",
-  shapepuzzle: "fun", logicgrid: "fun", patfinder: "fun",
-  /* Certificate / menus use the calm home loop */
-  cert: "home",
-};
+/* Background-music tracks are derived from the GAMES registry (see below). */
 
 function updateMusicForScreen() {
   if (!musicOn) return;
@@ -423,6 +406,9 @@ const VIEW_HASH = {
   "screen-color-cat": "#category/color",
   "screen-shapes-cat": "#category/shapes",
   "screen-bigkids": "#category/bigkids",
+  "screen-class": "#class",
+  "screen-subject": "#subjects",
+  "screen-path": "#path",
   "screen-more": "#more",
   "screen-cert": "#certificate",
 };
@@ -445,7 +431,7 @@ function syncHistory(id) {
   else if (prev === "screen-win") replace = true;       // leaving the win screen never goes "forward" to it
   else if (id === prev) replace = true;
   const nextIdx = replace ? currentViewIndex : currentViewIndex + 1;
-  const state = { view: id, mode: mode || null, cat: lastCategory || null, idx: nextIdx };
+  const state = { view: id, mode: mode || null, cat: lastCategory || null, band: currentBand ?? selectedBand ?? null, subject: currentSubject || null, idx: nextIdx };
   if (replace) history.replaceState(state, "", viewHash(id));
   else history.pushState(state, "", viewHash(id));
   currentViewIndex = nextIdx;
@@ -477,9 +463,7 @@ function mountMusicBtn(id) {
   }
 }
 
-/* Game serial numbers: 1-30 per category section, shown on cards and in games */
-const GAME_SERIAL = {"screen-count":1,"screen-order":2,"screen-moreless":3,"screen-missing":4,"screen-add":5,"screen-sub":6,"screen-hundred":7,"screen-logic":8,"screen-teen":9,"screen-neighbors":10,"screen-evenodd":11,"screen-skip":12,"screen-bonds":13,"screen-place":14,"screen-alphabet":1,"screen-words":2,"screen-tracing":3,"screen-hindi":4,"screen-hindi-trace":5,"screen-rhymes":6,"screen-fillin":7,"screen-abcorder":8,"screen-vowels":9,"screen-hunt":10,"screen-case":11,"screen-colors":1,"screen-colorsplash":2,"screen-mixedmatch":3,"screen-shadow":4,"screen-rainbow":5,"screen-csort":6,"screen-cmaze":7,"screen-cbingo":8,"screen-cwheel":9,"screen-cpattern":10,"screen-cguess":11,"screen-cmix":12,"screen-cmemory":13,"screen-cspeed":14,"screen-shapes":1,"screen-patterns":2,"screen-odd":3,"screen-memory":4,"screen-daysmonths":5,"screen-shapebuild":6,"screen-symmetry":7,"screen-shapemem":8,"screen-buildpat":9,"screen-shapesort":10,"screen-shtracing":11,"screen-shcount":12,"screen-shmaze":13,"screen-halveshape":14,"screen-sprint":1,"screen-tables":2,"screen-compare":3,"screen-clock":4,"screen-money":5,"screen-spell":6,"screen-fraction":7,"screen-shapepuz":8,"screen-logicgrid":9,"screen-numgrid":10,"screen-division":11,"screen-measure":12,"screen-patfinder":13,"screen-wscramble":14};
-const QUIZ_SERIAL = {"n-count20":15,"n-add20":16,"n-sub20":17,"n-mul3":18,"n-div2":19,"n-tens":20,"n-hundreds":21,"n-odd20":22,"n-greater":23,"n-less":24,"n-round":25,"n-money10":26,"n-measure":27,"n-pattern123":28,"n-missing20":29,"n-compare20":30,"l-first":12,"l-last":13,"l-vowelword":14,"l-rhyme2":15,"l-opposite":16,"l-animal":17,"l-food":18,"l-vehicle":19,"l-abc2":20,"l-before":21,"l-wordlen":22,"l-sentence":23,"l-hindi2":24,"l-hindiword":25,"l-sound":26,"l-plural":27,"l-bigword":28,"l-colorword":29,"l-body":30,"c2-name":15,"c2-what":16,"c2-mix2":17,"c2-rainbow2":18,"c2-warm":19,"c2-cool":20,"c2-bright":21,"c2-object":22,"c2-animal":23,"c2-nature":24,"c2-clothing":25,"c2-foodc":26,"c2-shape":27,"c2-count":28,"c2-sort2":29,"c2-memory2":30,"s-tri":15,"s-circ":16,"s-square":17,"s-star":18,"s-heart":19,"s-names":20,"s-sides":21,"s-corners":22,"s-count2":23,"s-pattern2":24,"s-shadow":25,"s-3d":26,"s-half2":27,"s-house":28,"s-sort2":29,"s-big":30,"b-mul45":15,"b-div3":16,"b-add100":17,"b-sub100":18,"b-money2":19,"b-clock2":20,"b-frac2":21,"b-frac3":22,"b-word":23,"b-measure2":24,"b-area":25,"b-perim":26,"b-data":27,"b-logic2":28,"b-spell2":29,"b-scramble2":30};
+/* Game serials are derived from the GAMES registry (see below). */
 function updateSerialBadge(id) {
   const badge = $("serial-badge");
   if (!badge) return;
@@ -563,7 +547,8 @@ function startAdventure() {
   ensureAudio(); sndPop();
   mode = null;
   lastCategory = null;
-  show("screen-home");
+  if (selectedBand != null) showSubjectPicker();
+  else showClassPicker();
 }
 
 function openMore() {
@@ -586,45 +571,11 @@ const CATEGORY_SCREENS = {
 let lastCategory = null;    /* category most recently opened from Home */
 let lastGameCategory = null; /* category of the game that just finished (for screen-win) */
 let lastPlayedKey = null;    /* progress key (mode or screen id) of the game that just finished */
+let currentBand = null;      /* band of the subject/path currently being viewed */
+let currentSubject = null;   /* subject of the path currently being viewed */
+let lastPathContext = null;  /* {band, subject} when the last game was launched from a skill path */
 
-/* Every game screen belongs to exactly one category (its hub card). Back from a
-   game returns to that category — one level up — instead of jumping to Home. */
-const GAME_CATEGORY = {
-  "screen-count": "numbers", "screen-order": "numbers",
-  "screen-moreless": "numbers", "screen-missing": "numbers",
-  "screen-add": "numbers", "screen-sub": "numbers",
-  "screen-hundred": "numbers", "screen-logic": "numbers",
-  "screen-teen": "numbers", "screen-neighbors": "numbers",
-  "screen-evenodd": "numbers", "screen-skip": "numbers",
-  "screen-bonds": "numbers", "screen-place": "numbers",
-  "screen-alphabet": "letters", "screen-words": "letters",
-  "screen-tracing": "letters", "screen-hindi": "letters",
-  "screen-hindi-trace": "letters", "screen-rhymes": "letters",
-  "screen-fillin": "letters", "screen-abcorder": "letters",
-  "screen-vowels": "letters", "screen-hunt": "letters",
-  "screen-case": "letters",
-  "screen-colors": "color", "screen-colorsplash": "color",
-  "screen-mixedmatch": "color", "screen-shadow": "color",
-  "screen-rainbow": "color", "screen-csort": "color",
-  "screen-cmaze": "color", "screen-cbingo": "color",
-  "screen-cwheel": "color", "screen-cpattern": "color",
-  "screen-cguess": "color", "screen-cmix": "color",
-  "screen-cmemory": "color", "screen-cspeed": "color",
-  "screen-shapes": "shapes", "screen-patterns": "shapes",
-  "screen-odd": "shapes", "screen-memory": "shapes",
-  "screen-daysmonths": "shapes", "screen-shapebuild": "shapes",
-  "screen-symmetry": "shapes", "screen-shapemem": "shapes",
-  "screen-buildpat": "shapes", "screen-shapesort": "shapes",
-  "screen-shtracing": "shapes", "screen-shcount": "shapes",
-  "screen-shmaze": "shapes", "screen-halveshape": "shapes",
-  "screen-sprint": "bigkids", "screen-tables": "bigkids",
-  "screen-compare": "bigkids", "screen-clock": "bigkids",
-  "screen-money": "bigkids", "screen-spell": "bigkids",
-  "screen-fraction": "bigkids", "screen-shapepuz": "bigkids",
-  "screen-logicgrid": "bigkids", "screen-numgrid": "bigkids",
-  "screen-division": "bigkids", "screen-measure": "bigkids",
-  "screen-patfinder": "bigkids", "screen-wscramble": "bigkids"
-};
+/* Every game screen belongs to exactly one category (from the GAMES registry). */
 
 function showCategory(cat) {
   if (!CATEGORY_SCREENS[cat]) { show("screen-home"); return; }
@@ -637,8 +588,13 @@ function showCategory(cat) {
    (e.g. the app was opened directly on a view). */
 function parentView(id) {
   if (id === "screen-win") {
+    if (lastPathContext) return "screen-path";
     return lastGameCategory ? CATEGORY_SCREENS[lastGameCategory] : "screen-home";
   }
+  if (id === "screen-path") return "screen-subject";
+  if (id === "screen-subject") return "screen-class";
+  if (id === "screen-class") return "screen-welcome";
+  if (lastPathContext && (id === "screen-quiz" || GAME_CATEGORY[id])) return "screen-path";
   if (id === "screen-quiz") return mode && QUIZ_CATEGORY[mode] ? CATEGORY_SCREENS[QUIZ_CATEGORY[mode]] : "screen-home";
   if (GAME_CATEGORY[id]) return CATEGORY_SCREENS[GAME_CATEGORY[id]] || "screen-home";
   if (id === "screen-home") return "screen-welcome";
@@ -661,6 +617,7 @@ function goBack() {
   }
   const parent = parentView(id);
   mode = null;
+  if (parent === "screen-path") renderPath();
   if (parent) show(parent);
   else goHome();
 }
@@ -689,6 +646,17 @@ function restoreViewFromState(state) {
         mode = null;
         show(id, { fromHistory: true });
       }
+    } else if (id === "screen-class") {
+      renderClassCards(); show(id, { fromHistory: true });
+    } else if (id === "screen-subject") {
+      currentBand = Number.isInteger(state.band) ? state.band : selectedBand;
+      if (currentBand == null) { show("screen-class", { fromHistory: true }); }
+      else { renderSubjects(); show(id, { fromHistory: true }); }
+    } else if (id === "screen-path") {
+      currentBand = Number.isInteger(state.band) ? state.band : selectedBand;
+      currentSubject = typeof state.subject === "string" ? state.subject : null;
+      if (currentBand == null || !currentSubject) { show("screen-class", { fromHistory: true }); }
+      else { renderPath(); show(id, { fromHistory: true }); }
     } else if (id === "screen-cert") {
       openCertificate(); // sets mode = "cert" and shows the certificate
     } else {
@@ -1026,32 +994,379 @@ function shapeDiv(name, color) {
   return d;
 }
 
-/* Every game mode maps to its starter so "Play Again" works for all games. */
-const GAME_STARTERS = {
-  count: startCount, order: startOrder, moreless: startMoreLess,
-  missing: startMissing, add: startAdd, sub: startSub,
-  alphabet: startAlphabet, words: startWords, colors: startColors,
-  csplash: startColorSplash, mmatch: startMixedMatch, shadow: startShadowColors,
-  rainbow: startRainbowOrder, csort: startColorSort, cmaze: startColorMaze,
-  cbingo: startColorBingo, cwheel: startColorWheel, cpattern: startColorPattern,
-  shapes: startShapes, patterns: startPatterns, odd: startOdd, memory: startMemory,
-  hundred: startHundred, logic: startLogic, tracing: startTracing,
-  hindi: startHindi, hinditrace: startHindiTrace, teen: startTeen,
-  daysmonths: startDaysMonths, sprint: startSprint, tables: startTables,
-  compare: startCompare, clock: startClock, money: startMoney, spell: startSpell,
-  neighbors: startNeighbors, evenodd: startEvenOdd, skip: startSkip,
-  bonds: startBonds, place: startPlace, rhymes: startRhymes, fillin: startFillIn,
-  abcorder: startAbcOrder, vowels: startVowels, hunt: startHunt, case: startCaseMatch,
-  /* Shapes & Fun + Big Kids + extra Color / Numbers games */
-  shapebuild: startShapeBuilder, symmetry: startSymmetry, shapememory: startShapeMemory,
-  buildpattern: startBuildPattern, shapesort: startShapeSort, fraction: startFractionFun,
-  shapepuzzle: startShapePuzzles, logicgrid: startLogicGrid, numgrid: startNumberGrid,
-  colorguess: startColorGuess, colormix: startColorMix, colormemory: startColorMemory,
-  colorspeed: startColorSpeed, shapetracing: startShapeTracing, shapecount: startShapeCount,
-  shapemaze: startShapeMaze, halveshape: startShapeSymmetry, division: startDivisionDash,
-  measurement: startMeasurementMagic, patfinder: startPatternFinder,
-  wordscramble: startWordScramble,
-};
+/* ============================================================
+   GAMES — the single source of truth for every game.
+   One entry per playable card (150). Category grids, music,
+   serials, starters and back-navigation are all derived from
+   this list, so adding a game is one line here + one starter.
+   bands: 0 = Class 0 (Nursery), 1, 2, 3, 4 = Class 4–5.
+   ============================================================ */
+const GAMES = [
+  { key: "screen-count", mode: "count", screen: "screen-count", starter: "startCount", title: "Count Stuff", emoji: "🔢", color: "gc-pink", category: "numbers", subject: "maths", bands: [0, 1, 2], skill: "Counting & Number Sense", difficulty: 1, music: "numbers", serial: 1 },
+  { key: "screen-order", mode: "order", screen: "screen-order", starter: "startOrder", title: "Numbers in Order", emoji: "🧩", color: "gc-purple", category: "numbers", subject: "maths", bands: [0, 1, 2], skill: "Counting & Number Sense", difficulty: 1, music: "numbers", serial: 2 },
+  { key: "screen-moreless", mode: "moreless", screen: "screen-moreless", starter: "startMoreLess", title: "More or Less?", emoji: "⚖️", color: "gc-orange", category: "numbers", subject: "maths", bands: [0, 1, 2], skill: "Counting & Number Sense", difficulty: 1, music: "numbers", serial: 3 },
+  { key: "screen-missing", mode: "missing", screen: "screen-missing", starter: "startMissing", title: "Missing Number", emoji: "🔍", color: "gc-blue", category: "numbers", subject: "maths", bands: [0, 1, 2], skill: "Counting & Number Sense", difficulty: 1, music: "numbers", serial: 4 },
+  { key: "screen-add", mode: "add", screen: "screen-add", starter: "startAdd", title: "Happy Adding", emoji: "➕", color: "gc-green", category: "numbers", subject: "maths", bands: [0, 1, 2], skill: "Counting & Number Sense", difficulty: 1, music: "numbers", serial: 5 },
+  { key: "screen-sub", mode: "sub", screen: "screen-sub", starter: "startSub", title: "Take Away", emoji: "➖", color: "gc-red", category: "numbers", subject: "maths", bands: [0, 1, 2], skill: "Counting & Number Sense", difficulty: 1, music: "numbers", serial: 6 },
+  { key: "screen-hundred", mode: "hundred", screen: "screen-hundred", starter: "startHundred", title: "Count to 100", emoji: "💯", color: "gc-navy", category: "numbers", subject: "maths", bands: [0, 1, 2], skill: "Counting & Number Sense", difficulty: 1, music: "numbers", serial: 7 },
+  { key: "screen-logic", mode: "logic", screen: "screen-logic", starter: "startLogic", title: "Logic Trains", emoji: "🧠", color: "gc-mint", category: "numbers", subject: "maths", bands: [0, 1, 2], skill: "Operations & Place Value", difficulty: 1, music: "numbers", serial: 8 },
+  { key: "screen-teen", mode: "teen", screen: "screen-teen", starter: "startTeen", title: "Teen Numbers", emoji: "🔟", color: "gc-peach", category: "numbers", subject: "maths", bands: [0, 1, 2], skill: "Operations & Place Value", difficulty: 1, music: "numbers", serial: 9 },
+  { key: "screen-neighbors", mode: "neighbors", screen: "screen-neighbors", starter: "startNeighbors", title: "Number Neighbors", emoji: "🏠", color: "gc-teal", category: "numbers", subject: "maths", bands: [0, 1, 2], skill: "Operations & Place Value", difficulty: 1, music: "numbers", serial: 10 },
+  { key: "screen-evenodd", mode: "evenodd", screen: "screen-evenodd", starter: "startEvenOdd", title: "Even or Odd", emoji: "⚖️", color: "gc-gold", category: "numbers", subject: "maths", bands: [0, 1, 2], skill: "Operations & Place Value", difficulty: 1, music: "numbers", serial: 11 },
+  { key: "screen-skip", mode: "skip", screen: "screen-skip", starter: "startSkip", title: "Skip Counting", emoji: "🐸", color: "gc-lime", category: "numbers", subject: "maths", bands: [0, 1, 2], skill: "Operations & Place Value", difficulty: 1, music: "numbers", serial: 12 },
+  { key: "screen-bonds", mode: "bonds", screen: "screen-bonds", starter: "startBonds", title: "Number Bonds", emoji: "🧩", color: "gc-indigo", category: "numbers", subject: "maths", bands: [0, 1, 2], skill: "Operations & Place Value", difficulty: 1, music: "numbers", serial: 13 },
+  { key: "screen-place", mode: "place", screen: "screen-place", starter: "startPlace", title: "Place Value", emoji: "🏗️", color: "gc-navy", category: "numbers", subject: "maths", bands: [0, 1, 2], skill: "Operations & Place Value", difficulty: 1, music: "numbers", serial: 14 },
+  { key: "n-count20", mode: "n-count20", screen: "screen-quiz", starter: "startNCount20", title: "Count to 20", emoji: "🔢", color: "gc-pink", category: "numbers", subject: "maths", bands: [1, 2, 3], skill: "Operations & Place Value", difficulty: 2, music: "numbers", serial: 15 },
+  { key: "n-add20", mode: "n-add20", screen: "screen-quiz", starter: "startNAdd20", title: "Add to 20", emoji: "➕", color: "gc-purple", category: "numbers", subject: "maths", bands: [1, 2, 3], skill: "Operations & Place Value", difficulty: 2, music: "numbers", serial: 16 },
+  { key: "n-sub20", mode: "n-sub20", screen: "screen-quiz", starter: "startNSub20", title: "Take Away 20", emoji: "➖", color: "gc-orange", category: "numbers", subject: "maths", bands: [1, 2, 3], skill: "Operations & Place Value", difficulty: 2, music: "numbers", serial: 17 },
+  { key: "n-mul3", mode: "n-mul3", screen: "screen-quiz", starter: "startNMul3", title: "Times Tables 2 & 3", emoji: "✖️", color: "gc-blue", category: "numbers", subject: "maths", bands: [1, 2, 3], skill: "Operations & Place Value", difficulty: 2, music: "numbers", serial: 18 },
+  { key: "n-div2", mode: "n-div2", screen: "screen-quiz", starter: "startNDiv2", title: "Division by 2", emoji: "➗", color: "gc-green", category: "numbers", subject: "maths", bands: [1, 2, 3], skill: "Operations & Place Value", difficulty: 2, music: "numbers", serial: 19 },
+  { key: "n-tens", mode: "n-tens", screen: "screen-quiz", starter: "startNTens", title: "Tens & Ones", emoji: "🔟", color: "gc-red", category: "numbers", subject: "maths", bands: [1, 2, 3], skill: "Operations & Place Value", difficulty: 2, music: "numbers", serial: 20 },
+  { key: "n-hundreds", mode: "n-hundreds", screen: "screen-quiz", starter: "startNHundreds", title: "Count by 10s", emoji: "💯", color: "gc-navy", category: "numbers", subject: "maths", bands: [1, 2, 3], skill: "Operations & Place Value", difficulty: 2, music: "numbers", serial: 21 },
+  { key: "n-odd20", mode: "n-odd20", screen: "screen-quiz", starter: "startNOdd20", title: "Odd or Even 20", emoji: "⚖️", color: "gc-mint", category: "numbers", subject: "maths", bands: [1, 2, 3], skill: "Operations & Place Value", difficulty: 2, music: "numbers", serial: 22 },
+  { key: "n-greater", mode: "n-greater", screen: "screen-quiz", starter: "startNGreater", title: "Greater Than", emoji: "🏆", color: "gc-peach", category: "numbers", subject: "maths", bands: [1, 2, 3], skill: "Operations & Place Value", difficulty: 2, music: "numbers", serial: 23 },
+  { key: "n-less", mode: "n-less", screen: "screen-quiz", starter: "startNLess", title: "Less Than", emoji: "🐭", color: "gc-teal", category: "numbers", subject: "maths", bands: [1, 2, 3], skill: "Operations & Place Value", difficulty: 2, music: "numbers", serial: 24 },
+  { key: "n-round", mode: "n-round", screen: "screen-quiz", starter: "startNRound", title: "Round to 10", emoji: "🧙", color: "gc-gold", category: "numbers", subject: "maths", bands: [1, 2, 3], skill: "Operations & Place Value", difficulty: 2, music: "numbers", serial: 25 },
+  { key: "n-money10", mode: "n-money10", screen: "screen-quiz", starter: "startNMoney10", title: "Money 10s", emoji: "🪙", color: "gc-lime", category: "numbers", subject: "maths", bands: [1, 2, 3], skill: "Operations & Place Value", difficulty: 2, music: "numbers", serial: 26 },
+  { key: "n-measure", mode: "n-measure", screen: "screen-quiz", starter: "startNMeasure", title: "Length Challenge", emoji: "📏", color: "gc-indigo", category: "numbers", subject: "maths", bands: [1, 2, 3], skill: "Operations & Place Value", difficulty: 2, music: "numbers", serial: 27 },
+  { key: "n-pattern123", mode: "n-pattern123", screen: "screen-quiz", starter: "startNPattern123", title: "Number Pattern", emoji: "🔍", color: "gc-pink", category: "numbers", subject: "maths", bands: [1, 2, 3], skill: "Operations & Place Value", difficulty: 2, music: "numbers", serial: 28 },
+  { key: "n-missing20", mode: "n-missing20", screen: "screen-quiz", starter: "startNMissing20", title: "Missing Number 20", emoji: "🔎", color: "gc-purple", category: "numbers", subject: "maths", bands: [1, 2, 3], skill: "Operations & Place Value", difficulty: 2, music: "numbers", serial: 29 },
+  { key: "n-compare20", mode: "n-compare20", screen: "screen-quiz", starter: "startNCompare20", title: "Big or Small 20", emoji: "🐘", color: "gc-orange", category: "numbers", subject: "maths", bands: [1, 2, 3], skill: "Operations & Place Value", difficulty: 2, music: "numbers", serial: 30 },
+  { key: "screen-alphabet", mode: "alphabet", screen: "screen-alphabet", starter: "startAlphabet", title: "Alphabet ABC", emoji: "🔤", color: "gc-gold", category: "letters", subject: "english", bands: [0, 1, 2], skill: "Phonics & Alphabet", difficulty: 1, music: "letters", serial: 1 },
+  { key: "screen-words", mode: "words", screen: "screen-words", starter: "startWords", title: "Word Bug", emoji: "🍎", color: "gc-rose", category: "letters", subject: "english", bands: [0, 1, 2], skill: "Phonics & Alphabet", difficulty: 1, music: "letters", serial: 2 },
+  { key: "screen-tracing", mode: "tracing", screen: "screen-tracing", starter: "startTracing", title: "Letter Tracing", emoji: "✏️", color: "gc-peach", category: "letters", subject: "english", bands: [0, 1, 2], skill: "Phonics & Alphabet", difficulty: 1, music: "letters", serial: 3 },
+  { key: "screen-hindi", mode: "hindi", screen: "screen-hindi", starter: "startHindi", title: "हिंदी अक्षर", emoji: "🕉️", color: "gc-pink", category: "letters", subject: "hindi", bands: [0, 1, 2], skill: "Hindi Letters & Sounds", difficulty: 1, music: "letters", serial: 4 },
+  { key: "screen-hindi-trace", mode: "hinditrace", screen: "screen-hindi-trace", starter: "startHindiTrace", title: "हिंदी लेखन", emoji: "✍️", color: "gc-mint", category: "letters", subject: "hindi", bands: [0, 1, 2], skill: "Hindi Letters & Sounds", difficulty: 1, music: "letters", serial: 5 },
+  { key: "screen-rhymes", mode: "rhymes", screen: "screen-rhymes", starter: "startRhymes", title: "Rhyme Time", emoji: "🎵", color: "gc-blue", category: "letters", subject: "english", bands: [0, 1, 2], skill: "Phonics & Alphabet", difficulty: 1, music: "letters", serial: 6 },
+  { key: "screen-fillin", mode: "fillin", screen: "screen-fillin", starter: "startFillIn", title: "Missing Letter", emoji: "🧩", color: "gc-lime", category: "letters", subject: "english", bands: [0, 1, 2], skill: "Phonics & Alphabet", difficulty: 1, music: "letters", serial: 7 },
+  { key: "screen-abcorder", mode: "abcorder", screen: "screen-abcorder", starter: "startAbcOrder", title: "ABC Train", emoji: "🚂", color: "gc-rose", category: "letters", subject: "english", bands: [0, 1, 2], skill: "Words & Reading", difficulty: 1, music: "letters", serial: 8 },
+  { key: "screen-vowels", mode: "vowels", screen: "screen-vowels", starter: "startVowels", title: "Vowel Pop", emoji: "🎈", color: "gc-peach", category: "letters", subject: "english", bands: [0, 1, 2], skill: "Words & Reading", difficulty: 1, music: "letters", serial: 9 },
+  { key: "screen-hunt", mode: "hunt", screen: "screen-hunt", starter: "startHunt", title: "Letter Hunt", emoji: "🔍", color: "gc-indigo", category: "letters", subject: "english", bands: [0, 1, 2], skill: "Words & Reading", difficulty: 1, music: "letters", serial: 10 },
+  { key: "screen-case", mode: "case", screen: "screen-case", starter: "startCaseMatch", title: "Big & Small", emoji: "🔠", color: "gc-teal", category: "letters", subject: "english", bands: [0, 1, 2], skill: "Words & Reading", difficulty: 1, music: "letters", serial: 11 },
+  { key: "l-first", mode: "l-first", screen: "screen-quiz", starter: "startLFirst", title: "First Letter", emoji: "🔤", color: "gc-pink", category: "letters", subject: "english", bands: [1, 2, 3], skill: "Words & Reading", difficulty: 2, music: "letters", serial: 12 },
+  { key: "l-last", mode: "l-last", screen: "screen-quiz", starter: "startLLast", title: "Last Letter", emoji: "🔡", color: "gc-purple", category: "letters", subject: "english", bands: [1, 2, 3], skill: "Words & Reading", difficulty: 2, music: "letters", serial: 13 },
+  { key: "l-vowelword", mode: "l-vowelword", screen: "screen-quiz", starter: "startLVowelWord", title: "Vowel in Word", emoji: "🎈", color: "gc-orange", category: "letters", subject: "english", bands: [1, 2, 3], skill: "Words & Reading", difficulty: 2, music: "letters", serial: 14 },
+  { key: "l-rhyme2", mode: "l-rhyme2", screen: "screen-quiz", starter: "startLRhyme2", title: "Rhyme Match", emoji: "🎵", color: "gc-blue", category: "letters", subject: "english", bands: [1, 2, 3], skill: "Words & Reading", difficulty: 2, music: "letters", serial: 15 },
+  { key: "l-opposite", mode: "l-opposite", screen: "screen-quiz", starter: "startLOpposite", title: "Opposites", emoji: "🔄", color: "gc-green", category: "letters", subject: "english", bands: [1, 2, 3], skill: "Words & Reading", difficulty: 2, music: "letters", serial: 16 },
+  { key: "l-animal", mode: "l-animal", screen: "screen-quiz", starter: "startLAnimal", title: "Animal Words", emoji: "🐾", color: "gc-red", category: "letters", subject: "english", bands: [1, 2, 3], skill: "Words & Reading", difficulty: 2, music: "letters", serial: 17 },
+  { key: "l-food", mode: "l-food", screen: "screen-quiz", starter: "startLFood", title: "Food Words", emoji: "🍽️", color: "gc-navy", category: "letters", subject: "english", bands: [1, 2, 3], skill: "Words & Reading", difficulty: 2, music: "letters", serial: 18 },
+  { key: "l-vehicle", mode: "l-vehicle", screen: "screen-quiz", starter: "startLVehicle", title: "Vehicles", emoji: "🚗", color: "gc-mint", category: "letters", subject: "english", bands: [1, 2, 3], skill: "Words & Reading", difficulty: 2, music: "letters", serial: 19 },
+  { key: "l-abc2", mode: "l-abc2", screen: "screen-quiz", starter: "startLABC2", title: "ABC Order 2", emoji: "🔡", color: "gc-peach", category: "letters", subject: "english", bands: [1, 2, 3], skill: "Words & Reading", difficulty: 2, music: "letters", serial: 20 },
+  { key: "l-before", mode: "l-before", screen: "screen-quiz", starter: "startLBefore", title: "Before Letter", emoji: "⏮️", color: "gc-teal", category: "letters", subject: "english", bands: [1, 2, 3], skill: "Words & Reading", difficulty: 2, music: "letters", serial: 21 },
+  { key: "l-wordlen", mode: "l-wordlen", screen: "screen-quiz", starter: "startLWordLen", title: "Word Length", emoji: "📏", color: "gc-gold", category: "letters", subject: "english", bands: [1, 2, 3], skill: "Words & Reading", difficulty: 2, music: "letters", serial: 22 },
+  { key: "l-sentence", mode: "l-sentence", screen: "screen-quiz", starter: "startLSentence", title: "Sentence Start", emoji: "✍️", color: "gc-lime", category: "letters", subject: "english", bands: [1, 2, 3], skill: "Words & Reading", difficulty: 2, music: "letters", serial: 23 },
+  { key: "l-hindi2", mode: "l-hindi2", screen: "screen-quiz", starter: "startLHindi2", title: "Hindi Vowels 2", emoji: "🕉️", color: "gc-indigo", category: "letters", subject: "hindi", bands: [1, 2, 3], skill: "Hindi Letters & Sounds", difficulty: 2, music: "letters", serial: 24 },
+  { key: "l-hindiword", mode: "l-hindiword", screen: "screen-quiz", starter: "startLHindiWord", title: "Hindi Words", emoji: "📖", color: "gc-pink", category: "letters", subject: "hindi", bands: [1, 2, 3], skill: "Hindi Letters & Sounds", difficulty: 2, music: "letters", serial: 25 },
+  { key: "l-sound", mode: "l-sound", screen: "screen-quiz", starter: "startLSound", title: "Sound Start", emoji: "👂", color: "gc-purple", category: "letters", subject: "english", bands: [1, 2, 3], skill: "Words & Reading", difficulty: 2, music: "letters", serial: 26 },
+  { key: "l-plural", mode: "l-plural", screen: "screen-quiz", starter: "startLPlural", title: "Plurals", emoji: "👯", color: "gc-orange", category: "letters", subject: "english", bands: [1, 2, 3], skill: "Words & Reading", difficulty: 2, music: "letters", serial: 27 },
+  { key: "l-bigword", mode: "l-bigword", screen: "screen-quiz", starter: "startLBigWord", title: "Biggest Word", emoji: "📚", color: "gc-blue", category: "letters", subject: "english", bands: [1, 2, 3], skill: "Words & Reading", difficulty: 2, music: "letters", serial: 28 },
+  { key: "l-colorword", mode: "l-colorword", screen: "screen-quiz", starter: "startLColorWord", title: "Color Words", emoji: "🎨", color: "gc-green", category: "letters", subject: "english", bands: [1, 2, 3], skill: "Words & Reading", difficulty: 2, music: "letters", serial: 29 },
+  { key: "l-body", mode: "l-body", screen: "screen-quiz", starter: "startLBody", title: "Body Parts", emoji: "🧍", color: "gc-red", category: "letters", subject: "english", bands: [1, 2, 3], skill: "Words & Reading", difficulty: 2, music: "letters", serial: 30 },
+  { key: "screen-colors", mode: "colors", screen: "screen-colors", starter: "startColors", title: "Color Fun", emoji: "🎨", color: "gc-indigo", category: "color", subject: "art", bands: [0, 1, 2], skill: "Colours & Mixing", difficulty: 1, music: "fun", serial: 1 },
+  { key: "screen-colorsplash", mode: "csplash", screen: "screen-colorsplash", starter: "startColorSplash", title: "Color Splash", emoji: "🖌️", color: "gc-orange", category: "color", subject: "art", bands: [0, 1, 2], skill: "Colours & Mixing", difficulty: 1, music: "fun", serial: 2 },
+  { key: "screen-mixedmatch", mode: "mmatch", screen: "screen-mixedmatch", starter: "startMixedMatch", title: "Mixed Match", emoji: "🔀", color: "gc-lime", category: "color", subject: "art", bands: [0, 1, 2], skill: "Colours & Mixing", difficulty: 1, music: "fun", serial: 3 },
+  { key: "screen-shadow", mode: "shadow", screen: "screen-shadow", starter: "startShadowColors", title: "Shadow Colors", emoji: "👤", color: "gc-slate", category: "color", subject: "art", bands: [0, 1, 2], skill: "Colours & Mixing", difficulty: 1, music: "fun", serial: 4 },
+  { key: "screen-rainbow", mode: "rainbow", screen: "screen-rainbow", starter: "startRainbowOrder", title: "Rainbow Order", emoji: "🌈", color: "gc-red", category: "color", subject: "art", bands: [0, 1, 2], skill: "Colours & Mixing", difficulty: 1, music: "fun", serial: 5 },
+  { key: "screen-csort", mode: "csort", screen: "screen-csort", starter: "startColorSort", title: "Color Sort", emoji: "🗂️", color: "gc-rose", category: "color", subject: "art", bands: [0, 1, 2], skill: "Colours & Mixing", difficulty: 1, music: "fun", serial: 6 },
+  { key: "screen-cmaze", mode: "cmaze", screen: "screen-cmaze", starter: "startColorMaze", title: "Color Maze", emoji: "🔴", color: "gc-blue", category: "color", subject: "art", bands: [0, 1, 2], skill: "Colours & Mixing", difficulty: 1, music: "fun", serial: 7 },
+  { key: "screen-cbingo", mode: "cbingo", screen: "screen-cbingo", starter: "startColorBingo", title: "Color Bingo", emoji: "🎯", color: "gc-gold", category: "color", subject: "art", bands: [0, 1, 2], skill: "Colours & Mixing", difficulty: 1, music: "fun", serial: 8 },
+  { key: "screen-cwheel", mode: "cwheel", screen: "screen-cwheel", starter: "startColorWheel", title: "Color Wheel", emoji: "🎨", color: "gc-navy", category: "color", subject: "art", bands: [0, 1, 2], skill: "Colours & Mixing", difficulty: 1, music: "fun", serial: 9 },
+  { key: "screen-cpattern", mode: "cpattern", screen: "screen-cpattern", starter: "startColorPattern", title: "Color Pattern", emoji: "🔁", color: "gc-teal", category: "color", subject: "art", bands: [0, 1, 2], skill: "Colours & Mixing", difficulty: 1, music: "fun", serial: 10 },
+  { key: "screen-cguess", mode: "colorguess", screen: "screen-cguess", starter: "startColorGuess", title: "Color Guess", emoji: "🤔", color: "gc-purple", category: "color", subject: "art", bands: [0, 1, 2], skill: "Colours & Mixing", difficulty: 1, music: "fun", serial: 11 },
+  { key: "screen-cmix", mode: "colormix", screen: "screen-cmix", starter: "startColorMix", title: "Color Mix", emoji: "🎨", color: "gc-gold", category: "color", subject: "art", bands: [0, 1, 2], skill: "Colours & Mixing", difficulty: 1, music: "fun", serial: 12 },
+  { key: "screen-cmemory", mode: "colormemory", screen: "screen-cmemory", starter: "startColorMemory", title: "Color Memory", emoji: "🧠", color: "gc-lime", category: "color", subject: "art", bands: [0, 1, 2], skill: "Colours & Mixing", difficulty: 1, music: "fun", serial: 13 },
+  { key: "screen-cspeed", mode: "colorspeed", screen: "screen-cspeed", starter: "startColorSpeed", title: "Color Speed", emoji: "⚡", color: "gc-peach", category: "color", subject: "art", bands: [0, 1, 2], skill: "Colours & Mixing", difficulty: 1, music: "fun", serial: 14 },
+  { key: "c2-name", mode: "c2-name", screen: "screen-quiz", starter: "startC2Name", title: "Color Name", emoji: "🎨", color: "gc-pink", category: "color", subject: "art", bands: [1, 2, 3], skill: "Colours & Mixing", difficulty: 2, music: "fun", serial: 15 },
+  { key: "c2-what", mode: "c2-what", screen: "screen-quiz", starter: "startC2What", title: "What Color?", emoji: "👀", color: "gc-purple", category: "color", subject: "art", bands: [1, 2, 3], skill: "Colours & Mixing", difficulty: 2, music: "fun", serial: 16 },
+  { key: "c2-mix2", mode: "c2-mix2", screen: "screen-quiz", starter: "startC2Mix2", title: "Mix It Up", emoji: "🖌️", color: "gc-orange", category: "color", subject: "art", bands: [1, 2, 3], skill: "Colours & Mixing", difficulty: 2, music: "fun", serial: 17 },
+  { key: "c2-rainbow2", mode: "c2-rainbow2", screen: "screen-quiz", starter: "startC2Rainbow2", title: "Rainbow Colors", emoji: "🌈", color: "gc-blue", category: "color", subject: "art", bands: [1, 2, 3], skill: "Colours & Mixing", difficulty: 2, music: "fun", serial: 18 },
+  { key: "c2-warm", mode: "c2-warm", screen: "screen-quiz", starter: "startCWarm", title: "Warm Colors", emoji: "☀️", color: "gc-green", category: "color", subject: "art", bands: [1, 2, 3], skill: "Colours & Mixing", difficulty: 2, music: "fun", serial: 19 },
+  { key: "c2-cool", mode: "c2-cool", screen: "screen-quiz", starter: "startCCool", title: "Cool Colors", emoji: "❄️", color: "gc-red", category: "color", subject: "art", bands: [1, 2, 3], skill: "Colours & Mixing", difficulty: 2, music: "fun", serial: 20 },
+  { key: "c2-bright", mode: "c2-bright", screen: "screen-quiz", starter: "startCBright", title: "Bright or Dark", emoji: "💡", color: "gc-navy", category: "color", subject: "art", bands: [1, 2, 3], skill: "Colours & Mixing", difficulty: 2, music: "fun", serial: 21 },
+  { key: "c2-object", mode: "c2-object", screen: "screen-quiz", starter: "startC2Object", title: "Object Colors", emoji: "🎯", color: "gc-mint", category: "color", subject: "art", bands: [1, 2, 3], skill: "Colours & Mixing", difficulty: 2, music: "fun", serial: 22 },
+  { key: "c2-animal", mode: "c2-animal", screen: "screen-quiz", starter: "startC2Animal", title: "Animal Colors", emoji: "🦁", color: "gc-peach", category: "color", subject: "art", bands: [1, 2, 3], skill: "Colours & Mixing", difficulty: 2, music: "fun", serial: 23 },
+  { key: "c2-nature", mode: "c2-nature", screen: "screen-quiz", starter: "startCNature", title: "Nature Colors", emoji: "🌿", color: "gc-teal", category: "color", subject: "art", bands: [1, 2, 3], skill: "Colours & Mixing", difficulty: 2, music: "fun", serial: 24 },
+  { key: "c2-clothing", mode: "c2-clothing", screen: "screen-quiz", starter: "startCClothing", title: "Clothing Colors", emoji: "👕", color: "gc-gold", category: "color", subject: "art", bands: [1, 2, 3], skill: "Colours & Mixing", difficulty: 2, music: "fun", serial: 25 },
+  { key: "c2-foodc", mode: "c2-foodc", screen: "screen-quiz", starter: "startCFoodColor", title: "Food Colors", emoji: "🍎", color: "gc-lime", category: "color", subject: "art", bands: [1, 2, 3], skill: "Colours & Mixing", difficulty: 2, music: "fun", serial: 26 },
+  { key: "c2-shape", mode: "c2-shape", screen: "screen-quiz", starter: "startCShapeColor", title: "Shape Colors", emoji: "🔶", color: "gc-indigo", category: "color", subject: "art", bands: [1, 2, 3], skill: "Colours & Mixing", difficulty: 2, music: "fun", serial: 27 },
+  { key: "c2-count", mode: "c2-count", screen: "screen-quiz", starter: "startCCountColors", title: "Count the Colors", emoji: "🔢", color: "gc-pink", category: "color", subject: "art", bands: [1, 2, 3], skill: "Colours & Mixing", difficulty: 2, music: "fun", serial: 28 },
+  { key: "c2-sort2", mode: "c2-sort2", screen: "screen-quiz", starter: "startCSort2", title: "Color Sort 2", emoji: "🗂️", color: "gc-purple", category: "color", subject: "art", bands: [1, 2, 3], skill: "Colours & Mixing", difficulty: 2, music: "fun", serial: 29 },
+  { key: "c2-memory2", mode: "c2-memory2", screen: "screen-quiz", starter: "startCMemory2", title: "Color Memory 2", emoji: "🧠", color: "gc-orange", category: "color", subject: "art", bands: [1, 2, 3], skill: "Colours & Mixing", difficulty: 2, music: "fun", serial: 30 },
+  { key: "screen-shapes", mode: "shapes", screen: "screen-shapes", starter: "startShapes", title: "Shape Safari", emoji: "🔺", color: "gc-lime", category: "shapes", subject: "shapes", bands: [0, 1, 2], skill: "Shapes & Patterns", difficulty: 1, music: "fun", serial: 1 },
+  { key: "screen-patterns", mode: "patterns", screen: "screen-patterns", starter: "startPatterns", title: "Pattern Party", emoji: "🧵", color: "gc-teal", category: "shapes", subject: "shapes", bands: [0, 1, 2], skill: "Shapes & Patterns", difficulty: 1, music: "fun", serial: 2 },
+  { key: "screen-odd", mode: "odd", screen: "screen-odd", starter: "startOdd", title: "Odd One Out", emoji: "👀", color: "gc-slate", category: "shapes", subject: "shapes", bands: [0, 1, 2], skill: "Shapes & Patterns", difficulty: 1, music: "fun", serial: 3 },
+  { key: "screen-memory", mode: "memory", screen: "screen-memory", starter: "startMemory", title: "Memory Match", emoji: "🐾", color: "gc-teal", category: "shapes", subject: "shapes", bands: [0, 1, 2], skill: "Shapes & Patterns", difficulty: 1, music: "fun", serial: 4 },
+  { key: "screen-daysmonths", mode: "daysmonths", screen: "screen-daysmonths", starter: "startDaysMonths", title: "Days & Months", emoji: "📅", color: "gc-indigo", category: "shapes", subject: "shapes", bands: [0, 1, 2], skill: "Shapes & Patterns", difficulty: 1, music: "fun", serial: 5 },
+  { key: "screen-shapebuild", mode: "shapebuild", screen: "screen-shapebuild", starter: "startShapeBuilder", title: "Shape Builder", emoji: "🔧", color: "gc-indigo", category: "shapes", subject: "shapes", bands: [0, 1, 2], skill: "Shapes & Patterns", difficulty: 1, music: "fun", serial: 6 },
+  { key: "screen-symmetry", mode: "symmetry", screen: "screen-symmetry", starter: "startSymmetry", title: "Symmetry Match", emoji: "🪞", color: "gc-rose", category: "shapes", subject: "shapes", bands: [0, 1, 2], skill: "Shapes & Patterns", difficulty: 1, music: "fun", serial: 7 },
+  { key: "screen-shapemem", mode: "shapememory", screen: "screen-shapemem", starter: "startShapeMemory", title: "Shape Memory", emoji: "🔷", color: "gc-red", category: "shapes", subject: "shapes", bands: [0, 1, 2], skill: "Shapes & Patterns", difficulty: 1, music: "fun", serial: 8 },
+  { key: "screen-buildpat", mode: "buildpattern", screen: "screen-buildpat", starter: "startBuildPattern", title: "Build Pattern", emoji: "🔺", color: "gc-orange", category: "shapes", subject: "shapes", bands: [0, 1, 2], skill: "Shapes & Patterns", difficulty: 1, music: "fun", serial: 9 },
+  { key: "screen-shapesort", mode: "shapesort", screen: "screen-shapesort", starter: "startShapeSort", title: "Shape Sort", emoji: "📦", color: "gc-lime", category: "shapes", subject: "shapes", bands: [0, 1, 2], skill: "Shapes & Patterns", difficulty: 1, music: "fun", serial: 10 },
+  { key: "screen-shtracing", mode: "shapetracing", screen: "screen-shtracing", starter: "startShapeTracing", title: "Shape Tracing", emoji: "✏️", color: "gc-purple", category: "shapes", subject: "shapes", bands: [0, 1, 2], skill: "Shapes & Patterns", difficulty: 1, music: "fun", serial: 11 },
+  { key: "screen-shcount", mode: "shapecount", screen: "screen-shcount", starter: "startShapeCount", title: "Shape Count", emoji: "🔢", color: "gc-gold", category: "shapes", subject: "shapes", bands: [0, 1, 2], skill: "Shapes & Patterns", difficulty: 1, music: "fun", serial: 12 },
+  { key: "screen-shmaze", mode: "shapemaze", screen: "screen-shmaze", starter: "startShapeMaze", title: "Shape Maze", emoji: "🔀", color: "gc-red", category: "shapes", subject: "shapes", bands: [0, 1, 2], skill: "Shapes & Patterns", difficulty: 1, music: "fun", serial: 13 },
+  { key: "screen-halveshape", mode: "halveshape", screen: "screen-halveshape", starter: "startShapeSymmetry", title: "Half Shape", emoji: "🪞", color: "gc-teal", category: "shapes", subject: "shapes", bands: [0, 1, 2], skill: "Shapes & Patterns", difficulty: 1, music: "fun", serial: 14 },
+  { key: "s-tri", mode: "s-tri", screen: "screen-quiz", starter: "startSTri", title: "Triangle Hunt", emoji: "🔺", color: "gc-pink", category: "shapes", subject: "shapes", bands: [1, 2, 3], skill: "Shapes & Patterns", difficulty: 2, music: "fun", serial: 15 },
+  { key: "s-circ", mode: "s-circ", screen: "screen-quiz", starter: "startSCirc", title: "Circle Hunt", emoji: "⭕", color: "gc-purple", category: "shapes", subject: "shapes", bands: [1, 2, 3], skill: "Shapes & Patterns", difficulty: 2, music: "fun", serial: 16 },
+  { key: "s-square", mode: "s-square", screen: "screen-quiz", starter: "startSSquare", title: "Square Hunt", emoji: "🟦", color: "gc-orange", category: "shapes", subject: "shapes", bands: [1, 2, 3], skill: "Shapes & Patterns", difficulty: 2, music: "fun", serial: 17 },
+  { key: "s-star", mode: "s-star", screen: "screen-quiz", starter: "startSStar", title: "Star Hunt", emoji: "⭐", color: "gc-blue", category: "shapes", subject: "shapes", bands: [1, 2, 3], skill: "Shapes & Patterns", difficulty: 2, music: "fun", serial: 18 },
+  { key: "s-heart", mode: "s-heart", screen: "screen-quiz", starter: "startSHeart", title: "Heart Hunt", emoji: "❤️", color: "gc-green", category: "shapes", subject: "shapes", bands: [1, 2, 3], skill: "Shapes & Patterns", difficulty: 2, music: "fun", serial: 19 },
+  { key: "s-names", mode: "s-names", screen: "screen-quiz", starter: "startSNames", title: "Shape Names", emoji: "🏷️", color: "gc-red", category: "shapes", subject: "shapes", bands: [1, 2, 3], skill: "Shapes & Patterns", difficulty: 2, music: "fun", serial: 20 },
+  { key: "s-sides", mode: "s-sides", screen: "screen-quiz", starter: "startSSides", title: "Count Sides", emoji: "📐", color: "gc-navy", category: "shapes", subject: "shapes", bands: [1, 2, 3], skill: "Shapes & Patterns", difficulty: 2, music: "fun", serial: 21 },
+  { key: "s-corners", mode: "s-corners", screen: "screen-quiz", starter: "startSCorners", title: "Count Corners", emoji: "🔲", color: "gc-mint", category: "shapes", subject: "shapes", bands: [1, 2, 3], skill: "Shapes & Patterns", difficulty: 2, music: "fun", serial: 22 },
+  { key: "s-count2", mode: "s-count2", screen: "screen-quiz", starter: "startSCount2", title: "Shape Count 2", emoji: "🔢", color: "gc-peach", category: "shapes", subject: "shapes", bands: [1, 2, 3], skill: "Shapes & Patterns", difficulty: 2, music: "fun", serial: 23 },
+  { key: "s-pattern2", mode: "s-pattern2", screen: "screen-quiz", starter: "startSPattern2", title: "Pattern Shapes", emoji: "🔁", color: "gc-teal", category: "shapes", subject: "shapes", bands: [1, 2, 3], skill: "Shapes & Patterns", difficulty: 2, music: "fun", serial: 24 },
+  { key: "s-shadow", mode: "s-shadow", screen: "screen-quiz", starter: "startSShadow", title: "Shape Shadows", emoji: "👤", color: "gc-gold", category: "shapes", subject: "shapes", bands: [1, 2, 3], skill: "Shapes & Patterns", difficulty: 2, music: "fun", serial: 25 },
+  { key: "s-3d", mode: "s-3d", screen: "screen-quiz", starter: "startS3D", title: "3D Shapes", emoji: "🧊", color: "gc-lime", category: "shapes", subject: "shapes", bands: [1, 2, 3], skill: "Shapes & Patterns", difficulty: 2, music: "fun", serial: 26 },
+  { key: "s-half2", mode: "s-half2", screen: "screen-quiz", starter: "startSHalf2", title: "Half Shapes", emoji: "🪵", color: "gc-indigo", category: "shapes", subject: "shapes", bands: [1, 2, 3], skill: "Shapes & Patterns", difficulty: 2, music: "fun", serial: 27 },
+  { key: "s-house", mode: "s-house", screen: "screen-quiz", starter: "startSHouse", title: "Build a House", emoji: "🏠", color: "gc-pink", category: "shapes", subject: "shapes", bands: [1, 2, 3], skill: "Shapes & Patterns", difficulty: 2, music: "fun", serial: 28 },
+  { key: "s-sort2", mode: "s-sort2", screen: "screen-quiz", starter: "startSSort2", title: "Shape Sort 2", emoji: "📦", color: "gc-purple", category: "shapes", subject: "shapes", bands: [1, 2, 3], skill: "Shapes & Patterns", difficulty: 2, music: "fun", serial: 29 },
+  { key: "s-big", mode: "s-big", screen: "screen-quiz", starter: "startSBig", title: "Big or Small", emoji: "🐘", color: "gc-teal", category: "shapes", subject: "shapes", bands: [1, 2, 3], skill: "Shapes & Patterns", difficulty: 2, music: "fun", serial: 30 },
+  { key: "screen-sprint", mode: "sprint", screen: "screen-sprint", starter: "startSprint", title: "Math Sprint", emoji: "⚡", color: "gc-red", category: "bigkids", subject: "maths", bands: [2, 3, 4], skill: "Maths Challenge", difficulty: 3, music: "numbers", serial: 1 },
+  { key: "screen-tables", mode: "tables", screen: "screen-tables", starter: "startTables", title: "Table Time", emoji: "✖️", color: "gc-navy", category: "bigkids", subject: "maths", bands: [2, 3, 4], skill: "Maths Challenge", difficulty: 3, music: "numbers", serial: 2 },
+  { key: "screen-compare", mode: "compare", screen: "screen-compare", starter: "startCompare", title: "Big or Small", emoji: "🐘", color: "gc-blue", category: "bigkids", subject: "maths", bands: [2, 3, 4], skill: "Maths Challenge", difficulty: 3, music: "numbers", serial: 3 },
+  { key: "screen-clock", mode: "clock", screen: "screen-clock", starter: "startClock", title: "Clock Smart", emoji: "🕐", color: "gc-gold", category: "bigkids", subject: "maths", bands: [2, 3, 4], skill: "Maths Challenge", difficulty: 3, music: "numbers", serial: 4 },
+  { key: "screen-money", mode: "money", screen: "screen-money", starter: "startMoney", title: "Money Money", emoji: "🪙", color: "gc-mint", category: "bigkids", subject: "maths", bands: [2, 3, 4], skill: "Maths Challenge", difficulty: 3, music: "numbers", serial: 5 },
+  { key: "screen-spell", mode: "spell", screen: "screen-spell", starter: "startSpell", title: "Word Builder", emoji: "🔡", color: "gc-rose", category: "bigkids", subject: "english", bands: [2, 3, 4], skill: "Spelling & Word Play", difficulty: 3, music: "letters", serial: 6 },
+  { key: "screen-fraction", mode: "fraction", screen: "screen-fraction", starter: "startFractionFun", title: "Fraction Fun", emoji: "🍰", color: "gc-mint", category: "bigkids", subject: "maths", bands: [2, 3, 4], skill: "Maths Challenge", difficulty: 3, music: "numbers", serial: 7 },
+  { key: "screen-shapepuz", mode: "shapepuzzle", screen: "screen-shapepuz", starter: "startShapePuzzles", title: "Shape Puzzles", emoji: "🧩", color: "gc-navy", category: "bigkids", subject: "logic", bands: [2, 3, 4], skill: "Logic & Puzzles", difficulty: 3, music: "fun", serial: 8 },
+  { key: "screen-logicgrid", mode: "logicgrid", screen: "screen-logicgrid", starter: "startLogicGrid", title: "Logic Grid", emoji: "🔍", color: "gc-gold", category: "bigkids", subject: "logic", bands: [2, 3, 4], skill: "Logic & Puzzles", difficulty: 3, music: "fun", serial: 9 },
+  { key: "screen-numgrid", mode: "numgrid", screen: "screen-numgrid", starter: "startNumberGrid", title: "Number Grid", emoji: "🔢", color: "gc-red", category: "bigkids", subject: "maths", bands: [2, 3, 4], skill: "Maths Challenge", difficulty: 3, music: "numbers", serial: 10 },
+  { key: "screen-division", mode: "division", screen: "screen-division", starter: "startDivisionDash", title: "Division Dash", emoji: "➗", color: "gc-mint", category: "bigkids", subject: "maths", bands: [2, 3, 4], skill: "Maths Challenge", difficulty: 3, music: "numbers", serial: 11 },
+  { key: "screen-measure", mode: "measurement", screen: "screen-measure", starter: "startMeasurementMagic", title: "Measurement", emoji: "📏", color: "gc-indigo", category: "bigkids", subject: "maths", bands: [2, 3, 4], skill: "Maths Challenge", difficulty: 3, music: "numbers", serial: 12 },
+  { key: "screen-patfinder", mode: "patfinder", screen: "screen-patfinder", starter: "startPatternFinder", title: "Pattern Finder", emoji: "🔍", color: "gc-peach", category: "bigkids", subject: "logic", bands: [2, 3, 4], skill: "Logic & Puzzles", difficulty: 3, music: "fun", serial: 13 },
+  { key: "screen-wscramble", mode: "wordscramble", screen: "screen-wscramble", starter: "startWordScramble", title: "Word Scramble", emoji: "🔤", color: "gc-lime", category: "bigkids", subject: "english", bands: [2, 3, 4], skill: "Spelling & Word Play", difficulty: 3, music: "letters", serial: 14 },
+  { key: "b-mul45", mode: "b-mul45", screen: "screen-quiz", starter: "startBMul45", title: "Times 4 & 5", emoji: "✖️", color: "gc-pink", category: "bigkids", subject: "maths", bands: [3, 4], skill: "Maths Challenge", difficulty: 4, music: "numbers", serial: 15 },
+  { key: "b-div3", mode: "b-div3", screen: "screen-quiz", starter: "startBDiv3", title: "Division by 3", emoji: "➗", color: "gc-purple", category: "bigkids", subject: "maths", bands: [3, 4], skill: "Maths Challenge", difficulty: 4, music: "numbers", serial: 16 },
+  { key: "b-add100", mode: "b-add100", screen: "screen-quiz", starter: "startBAdd100", title: "Add Hundreds", emoji: "💯", color: "gc-orange", category: "bigkids", subject: "maths", bands: [3, 4], skill: "Maths Challenge", difficulty: 4, music: "numbers", serial: 17 },
+  { key: "b-sub100", mode: "b-sub100", screen: "screen-quiz", starter: "startBSub100", title: "Subtract Hundreds", emoji: "🧮", color: "gc-blue", category: "bigkids", subject: "maths", bands: [3, 4], skill: "Maths Challenge", difficulty: 4, music: "numbers", serial: 18 },
+  { key: "b-money2", mode: "b-money2", screen: "screen-quiz", starter: "startBMoney2", title: "Money Change", emoji: "💰", color: "gc-green", category: "bigkids", subject: "maths", bands: [3, 4], skill: "Maths Challenge", difficulty: 4, music: "numbers", serial: 19 },
+  { key: "b-clock2", mode: "b-clock2", screen: "screen-quiz", starter: "startBClock2", title: "Clock Minutes", emoji: "🕐", color: "gc-red", category: "bigkids", subject: "maths", bands: [3, 4], skill: "Maths Challenge", difficulty: 4, music: "numbers", serial: 20 },
+  { key: "b-frac2", mode: "b-frac2", screen: "screen-quiz", starter: "startBFrac2", title: "Fraction Halves", emoji: "🍰", color: "gc-navy", category: "bigkids", subject: "maths", bands: [3, 4], skill: "Maths Challenge", difficulty: 4, music: "numbers", serial: 21 },
+  { key: "b-frac3", mode: "b-frac3", screen: "screen-quiz", starter: "startBFrac3", title: "Fraction Quarters", emoji: "🍕", color: "gc-mint", category: "bigkids", subject: "maths", bands: [3, 4], skill: "Maths Challenge", difficulty: 4, music: "numbers", serial: 22 },
+  { key: "b-word", mode: "b-word", screen: "screen-quiz", starter: "startBWordProb", title: "Word Problems", emoji: "📖", color: "gc-peach", category: "bigkids", subject: "maths", bands: [3, 4], skill: "Maths Challenge", difficulty: 4, music: "numbers", serial: 23 },
+  { key: "b-measure2", mode: "b-measure2", screen: "screen-quiz", starter: "startBMeasure2", title: "Measure cm", emoji: "📐", color: "gc-teal", category: "bigkids", subject: "maths", bands: [3, 4], skill: "Maths Challenge", difficulty: 4, music: "numbers", serial: 24 },
+  { key: "b-area", mode: "b-area", screen: "screen-quiz", starter: "startBArea", title: "Area Explorer", emoji: "🟦", color: "gc-gold", category: "bigkids", subject: "maths", bands: [3, 4], skill: "Maths Challenge", difficulty: 4, music: "numbers", serial: 25 },
+  { key: "b-perim", mode: "b-perim", screen: "screen-quiz", starter: "startBPerim", title: "Perimeter", emoji: "🔲", color: "gc-lime", category: "bigkids", subject: "maths", bands: [3, 4], skill: "Maths Challenge", difficulty: 4, music: "numbers", serial: 26 },
+  { key: "b-data", mode: "b-data", screen: "screen-quiz", starter: "startBData", title: "Data Chart", emoji: "📊", color: "gc-indigo", category: "bigkids", subject: "maths", bands: [3, 4], skill: "Maths Challenge", difficulty: 4, music: "fun", serial: 27 },
+  { key: "b-logic2", mode: "b-logic2", screen: "screen-quiz", starter: "startBLogic2", title: "Logic Puzzle", emoji: "🧩", color: "gc-pink", category: "bigkids", subject: "logic", bands: [3, 4], skill: "Logic & Puzzles", difficulty: 4, music: "fun", serial: 28 },
+  { key: "b-spell2", mode: "b-spell2", screen: "screen-quiz", starter: "startBSpell2", title: "Spell It Right", emoji: "✏️", color: "gc-purple", category: "bigkids", subject: "english", bands: [3, 4], skill: "Spelling & Word Play", difficulty: 4, music: "letters", serial: 29 },
+  { key: "b-scramble2", mode: "b-scramble2", screen: "screen-quiz", starter: "startBScramble2", title: "Scramble 2", emoji: "🔤", color: "gc-orange", category: "bigkids", subject: "english", bands: [3, 4], skill: "Spelling & Word Play", difficulty: 4, music: "letters", serial: 30 },
+];
+
+/* Derived lookup maps (built once, after all starter functions
+   are hoisted — globalThis lookup works even for later defs). */
+const GAME_STARTERS = {};   /* mode -> starter function */
+const MUSIC_FOR_MODE = { cert: "home" };
+const GAME_CATEGORY = {};   /* dedicated screen id -> category */
+const QUIZ_CATEGORY = {};   /* quiz mode -> category */
+const GAME_SERIAL = {};     /* dedicated screen id -> serial */
+const QUIZ_SERIAL = {};     /* quiz mode -> serial */
+for (const g of GAMES) {
+  const fn = globalThis[g.starter];
+  if (typeof fn === "function") GAME_STARTERS[g.mode] = fn;
+  MUSIC_FOR_MODE[g.mode] = g.music;
+  if (g.screen === "screen-quiz") { QUIZ_CATEGORY[g.mode] = g.category; QUIZ_SERIAL[g.mode] = g.serial; }
+  else { GAME_CATEGORY[g.screen] = g.category; GAME_SERIAL[g.screen] = g.serial; }
+}
+
+/* Build one game card. onStart (optional) runs before the starter so
+   callers can record where the game was launched from (path vs category). */
+function makeGameCard(g, opts) {
+  opts = opts || {};
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "game-card " + g.color + (opts.next ? " next-up" : "");
+  btn.dataset.game = g.screen;
+  btn.dataset.progressFor = g.key;
+  btn.setAttribute("aria-label", g.title + (opts.next ? " (recommended next)" : ""));
+  const art = document.createElement("span"); art.className = "g-art"; art.setAttribute("aria-hidden", "true"); art.textContent = g.emoji;
+  const info = document.createElement("span"); info.className = "g-info";
+  const name = document.createElement("span"); name.className = "g-name"; name.textContent = g.title;
+  const meta = document.createElement("span"); meta.className = "g-meta";
+  const star = document.createElement("span"); star.className = "g-star"; star.setAttribute("aria-hidden", "true"); star.textContent = "⭐";
+  const prog = document.createElement("span"); prog.className = "g-progress"; prog.dataset.progressFor = g.key; prog.textContent = "0/10";
+  meta.append(star, prog); info.append(name, meta);
+  const play = document.createElement("span"); play.className = "g-play"; play.setAttribute("aria-hidden", "true"); play.textContent = "▶";
+  const serial = document.createElement("span"); serial.className = "g-serial"; serial.setAttribute("aria-hidden", "true"); serial.textContent = "#" + g.serial;
+  btn.append(art, info, play, serial);
+  if (opts.next) {
+    const badge = document.createElement("span"); badge.className = "g-next"; badge.setAttribute("aria-hidden", "true"); badge.textContent = "▶ Next";
+    btn.appendChild(badge);
+  }
+  const fn = globalThis[g.starter];
+  if (typeof fn === "function") btn.addEventListener("click", () => { if (typeof opts.onStart === "function") opts.onStart(); fn(); });
+  return btn;
+}
+
+/* Render every category grid from GAMES (free-play browse). */
+function renderGameCards() {
+  const byCategory = {};
+  for (const g of GAMES) (byCategory[g.category] ||= []).push(g);
+  for (const [cat, list] of Object.entries(byCategory)) {
+    const grid = document.querySelector('[data-grid="' + cat + '"]');
+    if (!grid) continue;
+    for (const g of list) grid.appendChild(makeGameCard(g, { onStart: () => { lastPathContext = null; } }));
+  }
+}
+renderGameCards();
+
+/* ============================================================
+   PHASE 2 — My Class -> Subject -> Skill Path (guided flow).
+   Free-play categories above are unchanged; this layer only
+   filters the same GAMES by class band + subject and orders
+   them Easy -> Challenge. No game engine code is touched.
+   ============================================================ */
+const CLASSES = [
+  { band: 0, label: "Class 0", name: "Nursery", emoji: "🌱", desc: "First steps: counting, colours & letters" },
+  { band: 1, label: "Class 1", name: "Class 1", emoji: "🧒", desc: "Numbers to 20, first words & tracing" },
+  { band: 2, label: "Class 2", name: "Class 2", emoji: "🚀", desc: "Tens & hundreds, reading & patterns" },
+  { band: 3, label: "Class 3", name: "Class 3", emoji: "⭐", desc: "Multiplication, money, time & fractions" },
+  { band: 4, label: "Class 4–5", name: "Class 4–5", emoji: "🏆", desc: "Challenge: hundreds, area, word problems" },
+];
+const SUBJECTS = [
+  { key: "maths", name: "Maths", emoji: "🔢", css: "subj-maths" },
+  { key: "english", name: "English", emoji: "🔤", css: "subj-english" },
+  { key: "hindi", name: "Hindi", emoji: "🕉️", css: "subj-hindi" },
+  { key: "art", name: "Colours & Art", emoji: "🎨", css: "subj-art" },
+  { key: "shapes", name: "Shapes & Space", emoji: "🔺", css: "subj-shapes" },
+  { key: "logic", name: "Logic & Puzzles", emoji: "🧩", css: "subj-logic" },
+];
+const DIFF_LABELS = { 1: "Easy 🌟", 2: "Getting Tricky", 3: "Harder", 4: "Challenge 🏆" };
+let pathNextKey = null;
+
+function gamesForBand(band) { return GAMES.filter(g => g.bands.includes(band)); }
+function gamesForSubject(band, subject) {
+  return gamesForBand(band).filter(g => g.subject === subject)
+    .sort((a, b) => a.difficulty - b.difficulty || GAMES.indexOf(a) - GAMES.indexOf(b));
+}
+function subjectsForBand(band) {
+  return SUBJECTS.map(s => ({ ...s, count: gamesForBand(band).filter(g => g.subject === s.key).length }))
+    .filter(s => s.count > 0);
+}
+function classInfo(band) { return CLASSES.find(c => c.band === band) || null; }
+function subjectInfo(key) { return SUBJECTS.find(s => s.key === key) || null; }
+
+function showClassPicker() { renderClassCards(); show("screen-class"); }
+function chooseClass(band) {
+  if (!classInfo(band)) return;
+  selectedBand = band; currentBand = band; currentSubject = null;
+  saveProgress(); updateMyClassBanner(); sndPop();
+  showSubjectPicker();
+}
+function showSubjectPicker() {
+  if (selectedBand == null) { showClassPicker(); return; }
+  currentBand = selectedBand; renderSubjects(); show("screen-subject");
+}
+function openSubject(subject) {
+  if (selectedBand == null || !subjectInfo(subject) || !gamesForBand(selectedBand).some(g => g.subject === subject)) return;
+  currentBand = selectedBand; currentSubject = subject;
+  renderPath(); show("screen-path");
+}
+function launchPathNext() {
+  const g = GAMES.find(x => x.key === pathNextKey);
+  if (g && typeof globalThis[g.starter] === "function") {
+    lastPathContext = { band: currentBand, subject: currentSubject };
+    globalThis[g.starter]();
+  }
+}
+
+function renderClassCards() {
+  const grid = $("class-grid"); if (!grid) return;
+  grid.innerHTML = "";
+  for (const c of CLASSES) {
+    const count = gamesForBand(c.band).length;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "class-card" + (c.band === selectedBand ? " selected" : "");
+    btn.setAttribute("aria-label", c.label + " " + c.name + ", " + count + " games");
+    const emoji = document.createElement("span"); emoji.className = "class-emoji"; emoji.setAttribute("aria-hidden", "true"); emoji.textContent = c.emoji;
+    const label = document.createElement("span"); label.className = "class-label"; label.textContent = c.label;
+    const name = document.createElement("span"); name.className = "class-name"; name.textContent = c.name;
+    const desc = document.createElement("span"); desc.className = "class-desc"; desc.textContent = c.desc;
+    const countEl = document.createElement("span"); countEl.className = "class-count"; countEl.textContent = "🎮 " + count + " games";
+    btn.append(emoji, label, name, desc, countEl);
+    btn.addEventListener("click", () => chooseClass(c.band));
+    grid.appendChild(btn);
+  }
+}
+
+function renderSubjects() {
+  const grid = $("subject-grid"); if (!grid) return;
+  const label = $("subject-class-label");
+  const info = classInfo(currentBand);
+  if (label) label.textContent = info ? info.label + " • " + info.name : "";
+  grid.innerHTML = "";
+  for (const s of subjectsForBand(currentBand)) {
+    const games = gamesForBand(currentBand).filter(g => g.subject === s.key);
+    const done = games.filter(g => (gameProgress[g.key] || 0) >= GAME_PROGRESS_MAX).length;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "subject-card " + s.css;
+    btn.setAttribute("aria-label", s.name + ", " + s.count + " games, " + done + " finished");
+    const emoji = document.createElement("span"); emoji.className = "subject-emoji"; emoji.setAttribute("aria-hidden", "true"); emoji.textContent = s.emoji;
+    const name = document.createElement("span"); name.className = "subject-name"; name.textContent = s.name;
+    const meta = document.createElement("span"); meta.className = "subject-meta"; meta.textContent = "🎮 " + s.count + " games" + (done ? " • ⭐ " + done + " finished" : "");
+    btn.append(emoji, name, meta);
+    btn.addEventListener("click", () => openSubject(s.key));
+    grid.appendChild(btn);
+  }
+}
+
+function renderPath() {
+  const body = $("path-body"), head = $("path-head");
+  if (!body || !head || currentBand == null || !currentSubject) return;
+  const info = classInfo(currentBand), subj = subjectInfo(currentSubject);
+  const list = gamesForSubject(currentBand, currentSubject);
+  const next = list.find(g => (gameProgress[g.key] || 0) < GAME_PROGRESS_MAX) || list[0] || null;
+  pathNextKey = next ? next.key : null;
+  head.innerHTML = "";
+  const title = document.createElement("h2"); title.className = "path-title";
+  title.textContent = (info ? info.label : "") + " • " + (subj ? subj.name : "");
+  const count = document.createElement("span"); count.className = "path-count";
+  count.textContent = "🎮 " + list.length + " games • Easy → Challenge";
+  head.append(title, count);
+  if (next) {
+    const nb = document.createElement("button");
+    nb.type = "button"; nb.className = "path-next-btn";
+    nb.textContent = (gameProgress[next.key] || 0) >= GAME_PROGRESS_MAX ? "🎉 All done! Replay: " + next.title : "▶ Next: " + next.title;
+    nb.addEventListener("click", launchPathNext);
+    head.appendChild(nb);
+  }
+  body.innerHTML = "";
+  let lastSkill = null;
+  for (const g of list) {
+    if (g.skill !== lastSkill) {
+      lastSkill = g.skill;
+      const sec = document.createElement("section"); sec.className = "path-section";
+      const h = document.createElement("h3"); h.className = "path-skill";
+      h.textContent = g.skill + "  •  " + (DIFF_LABELS[g.difficulty] || "");
+      const grid = document.createElement("div"); grid.className = "hub-grid path-grid";
+      sec.append(h, grid); body.appendChild(sec);
+    }
+    body.lastElementChild.lastElementChild.appendChild(makeGameCard(g, {
+      next: next && g.key === next.key,
+      onStart: () => { lastPathContext = { band: currentBand, subject: currentSubject }; },
+    }));
+  }
+}
+
+function updateMyClassBanner() {
+  const title = $("myclass-title"), desc = $("myclass-desc"), cont = $("myclass-continue");
+  if (!title || !desc) return;
+  if (selectedBand == null) {
+    title.textContent = "🎓 My Class";
+    desc.textContent = "Pick your class to follow an Easy → Challenge skill path.";
+    if (cont) cont.textContent = "Choose class ▶";
+    return;
+  }
+  const info = classInfo(selectedBand);
+  const games = gamesForBand(selectedBand);
+  const done = games.filter(g => (gameProgress[g.key] || 0) >= GAME_PROGRESS_MAX).length;
+  title.textContent = "🎓 My Class: " + (info ? info.label : "");
+  desc.textContent = games.length + " games • " + done + " finished • Easy → Challenge";
+  if (cont) cont.textContent = "Continue ▶";
+}
 
 function replay() {
   if (mode && GAME_STARTERS[mode]) GAME_STARTERS[mode]();
@@ -1062,6 +1377,14 @@ function replay() {
    finished (wraps to the first card). Shown on the win screen, which is
    only reached after completing a game (10/10). */
 function nextGameCard() {
+  if (lastPathContext && lastPlayedKey) {
+    const list = gamesForSubject(lastPathContext.band, lastPathContext.subject);
+    const idx = list.findIndex(g => g.key === lastPlayedKey);
+    if (idx >= 0 && list.length >= 2) {
+      const nextEl = document.querySelector('#path-body .game-card[data-progress-for="' + list[(idx + 1) % list.length].key + '"]');
+      if (nextEl) return nextEl;
+    }
+  }
   if (!lastPlayedKey || !lastGameCategory || !CATEGORY_SCREENS[lastGameCategory]) return null;
   const catEl = $(CATEGORY_SCREENS[lastGameCategory]);
   if (!catEl) return null;
@@ -6107,6 +6430,7 @@ loadProgress();
 syncSoundBtns();
 syncMusicBtns();
 initHistory();
+updateMyClassBanner();
 updateStars();
 const musicBtn = $("music-btn");
 if (musicBtn) {
@@ -6222,7 +6546,6 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
    strictly equals one option's value.
    ============================================================ */
 const QUIZ_ROUNDS = 10;
-const QUIZ_CATEGORY = {}; /* mode -> category key, filled below */
 let quizCfg = null, quizRound = 0, quizQ = null;
 
 function quizStart(cfg) {
@@ -6474,11 +6797,10 @@ function startLHindiWord() { quizStart({ mode: "l-hindiword", title: "Hindi Word
 function startLSound() { quizStart({ mode: "l-sound", title: "Sound Start", hint: "Which word starts with that sound?", winTitle: "Sound detective! 👂", gen() {
   const letter = pick(["B", "C", "D", "F", "M", "S", "T"]);
   const matches = Q_WORDS.filter((x) => x[0][0] === letter);
-  if (!matches.length) return startLSoundGen(letter);
+  if (!matches.length) return { prompt: "Which word starts with 'B'?", stage: '<div class="qbig">/B/</div>', options: wordOpts("BALL", ["BALL", "CAT", "DOG"], 3), correct: "BALL", speak: "Which word starts with B?" };
   const [w, e] = pick(matches);
   const others = pickFrom(Q_WORDS.filter((x) => x[0][0] !== letter).map((x) => x[0]), 2);
   return { prompt: "Which word starts with the sound '" + letter + "'?", stage: '<div class="qbig">/' + letter + "/</div>", options: wordOpts(w, [w, ...others], 3), correct: w, speak: "Which word starts with " + letter + "?" };
-  function startLSoundGen() { return { prompt: "Which word starts with 'B'?", stage: '<div class="qbig">/B/</div>', options: wordOpts("BALL", ["BALL", "CAT", "DOG"], 3), correct: "BALL", speak: "Which word starts with B?" }; }
 }}); }
 function startLPlural() { quizStart({ mode: "l-plural", title: "Plurals", hint: "What is the plural of the word?", winTitle: "Plural pro! 👯", gen() {
   const [w, plural] = pick(Q_PLURALS);
@@ -6762,72 +7084,3 @@ function startSBig() { quizStart({ mode: "s-big", title: "Big or Small", hint: "
   const stage = shuffle(items).map((sz) => qShapeHTML(name, null, sz)).join("");
   return { prompt: "How many BIG " + name.toLowerCase() + "s are there?", stage, options: numOpts(nBig, 1, 5), correct: nBig, speak: "How many big shapes are there?" };
 }}); }
-
-/* ---------- register quiz modes: music + category + starters ---------- */
-const QUIZ_MUSIC = {
-  "n-count20": "numbers", "n-add20": "numbers", "n-sub20": "numbers", "n-mul3": "numbers",
-  "n-div2": "numbers", "n-tens": "numbers", "n-hundreds": "numbers", "n-odd20": "numbers",
-  "n-greater": "numbers", "n-less": "numbers", "n-round": "numbers", "n-money10": "numbers",
-  "n-measure": "numbers", "n-pattern123": "numbers", "n-missing20": "numbers", "n-compare20": "numbers",
-  "l-first": "letters", "l-last": "letters", "l-vowelword": "letters", "l-rhyme2": "letters",
-  "l-opposite": "letters", "l-animal": "letters", "l-food": "letters", "l-vehicle": "letters",
-  "l-abc2": "letters", "l-before": "letters", "l-wordlen": "letters", "l-sentence": "letters",
-  "l-hindi2": "letters", "l-hindiword": "letters", "l-sound": "letters", "l-plural": "letters",
-  "l-bigword": "letters", "l-colorword": "letters", "l-body": "letters",
-  "c2-name": "fun", "c2-what": "fun", "c2-mix2": "fun", "c2-rainbow2": "fun", "c2-warm": "fun",
-  "c2-cool": "fun", "c2-bright": "fun", "c2-object": "fun", "c2-animal": "fun", "c2-nature": "fun",
-  "c2-clothing": "fun", "c2-foodc": "fun", "c2-shape": "fun", "c2-count": "fun", "c2-sort2": "fun",
-  "c2-memory2": "fun",
-  "s-tri": "fun", "s-circ": "fun", "s-square": "fun", "s-star": "fun", "s-heart": "fun",
-  "s-names": "fun", "s-sides": "fun", "s-corners": "fun", "s-count2": "fun", "s-pattern2": "fun",
-  "s-shadow": "fun", "s-3d": "fun", "s-half2": "fun", "s-house": "fun", "s-sort2": "fun", "s-big": "fun",
-  "b-mul45": "numbers", "b-div3": "numbers", "b-add100": "numbers", "b-sub100": "numbers",
-  "b-money2": "numbers", "b-clock2": "numbers", "b-frac2": "numbers", "b-frac3": "numbers",
-  "b-word": "numbers", "b-measure2": "numbers", "b-area": "numbers", "b-perim": "numbers",
-  "b-data": "fun", "b-logic2": "fun", "b-spell2": "letters", "b-scramble2": "letters"
-};
-Object.assign(MUSIC_FOR_MODE, QUIZ_MUSIC);
-Object.assign(QUIZ_CATEGORY, {
-  "n-count20": "numbers", "n-add20": "numbers", "n-sub20": "numbers", "n-mul3": "numbers",
-  "n-div2": "numbers", "n-tens": "numbers", "n-hundreds": "numbers", "n-odd20": "numbers",
-  "n-greater": "numbers", "n-less": "numbers", "n-round": "numbers", "n-money10": "numbers",
-  "n-measure": "numbers", "n-pattern123": "numbers", "n-missing20": "numbers", "n-compare20": "numbers",
-  "l-first": "letters", "l-last": "letters", "l-vowelword": "letters", "l-rhyme2": "letters",
-  "l-opposite": "letters", "l-animal": "letters", "l-food": "letters", "l-vehicle": "letters",
-  "l-abc2": "letters", "l-before": "letters", "l-wordlen": "letters", "l-sentence": "letters",
-  "l-hindi2": "letters", "l-hindiword": "letters", "l-sound": "letters", "l-plural": "letters",
-  "l-bigword": "letters", "l-colorword": "letters", "l-body": "letters",
-  "c2-name": "color", "c2-what": "color", "c2-mix2": "color", "c2-rainbow2": "color", "c2-warm": "color",
-  "c2-cool": "color", "c2-bright": "color", "c2-object": "color", "c2-animal": "color", "c2-nature": "color",
-  "c2-clothing": "color", "c2-foodc": "color", "c2-shape": "color", "c2-count": "color", "c2-sort2": "color",
-  "c2-memory2": "color",
-  "s-tri": "shapes", "s-circ": "shapes", "s-square": "shapes", "s-star": "shapes", "s-heart": "shapes",
-  "s-names": "shapes", "s-sides": "shapes", "s-corners": "shapes", "s-count2": "shapes", "s-pattern2": "shapes",
-  "s-shadow": "shapes", "s-3d": "shapes", "s-half2": "shapes", "s-house": "shapes", "s-sort2": "shapes", "s-big": "shapes",
-  "b-mul45": "bigkids", "b-div3": "bigkids", "b-add100": "bigkids", "b-sub100": "bigkids",
-  "b-money2": "bigkids", "b-clock2": "bigkids", "b-frac2": "bigkids", "b-frac3": "bigkids",
-  "b-word": "bigkids", "b-measure2": "bigkids", "b-area": "bigkids", "b-perim": "bigkids",
-  "b-data": "bigkids", "b-logic2": "bigkids", "b-spell2": "bigkids", "b-scramble2": "bigkids"
-});
-Object.assign(GAME_STARTERS, {
-  "n-count20": startNCount20, "n-add20": startNAdd20, "n-sub20": startNSub20, "n-mul3": startNMul3,
-  "n-div2": startNDiv2, "n-tens": startNTens, "n-hundreds": startNHundreds, "n-odd20": startNOdd20,
-  "n-greater": startNGreater, "n-less": startNLess, "n-round": startNRound, "n-money10": startNMoney10,
-  "n-measure": startNMeasure, "n-pattern123": startNPattern123, "n-missing20": startNMissing20, "n-compare20": startNCompare20,
-  "l-first": startLFirst, "l-last": startLLast, "l-vowelword": startLVowelWord, "l-rhyme2": startLRhyme2,
-  "l-opposite": startLOpposite, "l-animal": startLAnimal, "l-food": startLFood, "l-vehicle": startLVehicle,
-  "l-abc2": startLABC2, "l-before": startLBefore, "l-wordlen": startLWordLen, "l-sentence": startLSentence,
-  "l-hindi2": startLHindi2, "l-hindiword": startLHindiWord, "l-sound": startLSound, "l-plural": startLPlural,
-  "l-bigword": startLBigWord, "l-colorword": startLColorWord, "l-body": startLBody,
-  "c2-name": startC2Name, "c2-what": startC2What, "c2-mix2": startC2Mix2, "c2-rainbow2": startC2Rainbow2, "c2-warm": startCWarm,
-  "c2-cool": startCCool, "c2-bright": startCBright, "c2-object": startC2Object, "c2-animal": startC2Animal, "c2-nature": startCNature,
-  "c2-clothing": startCClothing, "c2-foodc": startCFoodColor, "c2-shape": startCShapeColor, "c2-count": startCCountColors, "c2-sort2": startCSort2,
-  "c2-memory2": startCMemory2,
-  "s-tri": startSTri, "s-circ": startSCirc, "s-square": startSSquare, "s-star": startSStar, "s-heart": startSHeart,
-  "s-names": startSNames, "s-sides": startSSides, "s-corners": startSCorners, "s-count2": startSCount2, "s-pattern2": startSPattern2,
-  "s-shadow": startSShadow, "s-3d": startS3D, "s-half2": startSHalf2, "s-house": startSHouse, "s-sort2": startSSort2, "s-big": startSBig,
-  "b-mul45": startBMul45, "b-div3": startBDiv3, "b-add100": startBAdd100, "b-sub100": startBSub100,
-  "b-money2": startBMoney2, "b-clock2": startBClock2, "b-frac2": startBFrac2, "b-frac3": startBFrac3,
-  "b-word": startBWordProb, "b-measure2": startBMeasure2, "b-area": startBArea, "b-perim": startBPerim,
-  "b-data": startBData, "b-logic2": startBLogic2, "b-spell2": startBSpell2, "b-scramble2": startBScramble2
-});

@@ -4890,3 +4890,43 @@ button:active, .opt:active, .tile:active, .shape-btn:active, .eo-btn:active,
   animation: cta-pulse 1.9s ease-out infinite;
 }
 #screen-win .btn-next[hidden] { display: none; }
+
+/* Phase 2: My Class -> Subject -> Skill Path */
+.myclass-banner { display:flex; align-items:center; gap:12px; width:100%; max-width:860px; margin:12px auto; padding:14px 16px; border-radius:22px; background:linear-gradient(135deg,#FFF3C4,#FFD9A0); box-shadow:var(--shadow-soft, 0 10px 24px rgba(52,75,115,.12)); font-family:var(--font-body, Nunito, sans-serif); }
+.mc-emoji { font-size: clamp(26px,6vw,36px); }
+.mc-text { display:flex; flex-direction:column; flex:1; min-width:0; }
+.mc-text b { font-family:var(--font-display, Fredoka, Nunito, sans-serif); color:#2F4B7C; font-size:clamp(16px,4vw,20px); }
+.mc-text span { color:#5E7AA6; font-weight:700; font-size:clamp(12px,3vw,14px); }
+.mc-btn { border:0; border-radius:999px; padding:10px 16px; font-family:var(--font-display, Fredoka, Nunito, sans-serif); font-weight:700; background:#FF8B2A; color:#fff; box-shadow:0 4px 0 rgba(0,0,0,.16); cursor:pointer; white-space:nowrap; }
+.mc-btn-alt { background:#fff; color:#2F4B7C; }
+.class-grid, .subject-grid { width:100%; max-width:860px; }
+.class-card, .subject-card { display:flex; flex-direction:column; align-items:center; gap:6px; padding:20px 14px; border:0; border-radius:26px; cursor:pointer; font-family:var(--font-body, Nunito, sans-serif); color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.18); box-shadow:var(--shadow-soft, 0 10px 24px rgba(52,75,115,.12)); transition:transform .15s ease; }
+.class-card:hover, .subject-card:hover { transform:translateY(-4px) scale(1.02); }
+.class-card.selected { outline:4px solid #FFD23F; outline-offset:2px; }
+.class-emoji, .subject-emoji { font-size:clamp(34px,8vw,48px); }
+.class-label { font-family:var(--font-display, Fredoka, Nunito, sans-serif); font-size:clamp(20px,5vw,26px); font-weight:700; }
+.class-name, .subject-name { font-family:var(--font-display, Fredoka, Nunito, sans-serif); font-size:clamp(17px,4vw,22px); font-weight:700; }
+.class-desc { font-size:clamp(12px,3vw,14px); font-weight:700; opacity:.95; text-align:center; }
+.class-count, .subject-meta { font-size:clamp(12px,3vw,14px); font-weight:800; background:rgba(255,255,255,.85); color:#2F4B7C; padding:4px 12px; border-radius:999px; text-shadow:none; }
+.class-grid .class-card:nth-child(1) { background:linear-gradient(160deg,#BFF0CF,#3DBB6B); }
+.class-grid .class-card:nth-child(2) { background:linear-gradient(160deg,#FFE3B3,#FF8B2A); }
+.class-grid .class-card:nth-child(3) { background:linear-gradient(160deg,#D9C6FF,#8B5CF0); }
+.class-grid .class-card:nth-child(4) { background:linear-gradient(160deg,#BFE6FF,#3AA0E8); }
+.class-grid .class-card:nth-child(5) { background:linear-gradient(160deg,#FFC4D9,#F15B8A); }
+.subj-maths { background:linear-gradient(160deg,#FFE3B3,#FF8B2A); }
+.subj-english { background:linear-gradient(160deg,#D9C6FF,#8B5CF0); }
+.subj-hindi { background:linear-gradient(160deg,#FFD9A0,#E8730C); }
+.subj-art { background:linear-gradient(160deg,#FFC4D9,#F15B8A); }
+.subj-shapes { background:linear-gradient(160deg,#BFE6FF,#3AA0E8); }
+.subj-logic { background:linear-gradient(160deg,#BFF0CF,#3DBB6B); }
+.path-head { display:flex; flex-direction:column; align-items:center; gap:8px; width:100%; max-width:860px; margin:0 auto 14px; text-align:center; }
+.path-title { font-family:var(--font-display, Fredoka, Nunito, sans-serif); color:#2F4B7C; margin:0; font-size:clamp(22px,6vw,32px); }
+.path-count { font-weight:800; color:#5E7AA6; }
+.path-next-btn { border:0; border-radius:999px; padding:12px 22px; font-family:var(--font-display, Fredoka, Nunito, sans-serif); font-weight:700; font-size:clamp(15px,4vw,18px); background:#FF8B2A; color:#fff; box-shadow:0 4px 0 rgba(0,0,0,.16); cursor:pointer; }
+.path-section { width:100%; max-width:860px; margin:0 auto 18px; }
+.path-skill { font-family:var(--font-display, Fredoka, Nunito, sans-serif); color:#2F4B7C; margin:14px 0 10px; font-size:clamp(17px,4.5vw,22px); }
+.path-note { text-align:center; }
+.text-link { border:0; background:none; color:#3AA0E8; font-family:var(--font-body, Nunito, sans-serif); font-weight:800; font-size:15px; cursor:pointer; text-decoration:underline; }
+.game-card.next-up { outline:4px solid #FFD23F; outline-offset:2px; }
+.g-next { position:absolute; top:8px; right:8px; background:#FFD23F; color:#2F4B7C; font-weight:800; font-size:12px; padding:3px 9px; border-radius:999px; z-index:2; }
+.game-card { position:relative; }

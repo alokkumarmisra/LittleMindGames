@@ -1593,7 +1593,7 @@
   @media print {
     body { background: #fff !important; }
     body > *:not(.screen) { display: none !important; }
-    .screen { display: none !important; min-height: 0 !important; padding: 0 !important; }
+    .screen { display: none !important; height: auto !important; max-height: none !important; overflow: visible !important; padding: 0 !important; }
     .screen#screen-cert.active { display: flex !important; }
     #screen-cert .no-print { display: none !important; }
     .certificate {

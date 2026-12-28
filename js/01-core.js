@@ -96,3 +96,39 @@ let gamesWon = new Set(); // which games the child has completed
 let gameProgress = {};     // game screen id -> stars earned in that game (max 10)
 const GAME_PROGRESS_MAX = 10;
 
+/* Pull-to-refresh guard (belt-and-braces for browsers where
+   overscroll-behavior alone is ignored, e.g. older Safari): block a
+   vertical drag only when it would scroll past the edge of the
+   nearest scrollable screen, or when no screen can scroll at all.
+   Drags that can still scroll inside a screen, and touch-action:none
+   game drags (tracing, shape building), are left untouched. */
+let ptrStartY = null;
+document.addEventListener("touchstart", (e) => {
+  ptrStartY = e.touches[0] ? e.touches[0].clientY : null;
+}, { passive: true });
+document.addEventListener("touchmove", (e) => {
+  if (ptrStartY === null || e.touches.length !== 1) return;
+  const deltaY = e.touches[0].clientY - ptrStartY;
+  if (Math.abs(deltaY) < 4) return;
+  let el = e.target instanceof Element ? e.target : null;
+  while (el && el !== document.body) {
+    if (getComputedStyle(el).touchAction === "none") return; // game drag
+    if (el.scrollHeight > el.clientHeight + 1) {
+      const overflowY = getComputedStyle(el).overflowY;
+      if (overflowY === "auto" || overflowY === "scroll") {
+        const atTop = el.scrollTop <= 0;
+        const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+        if (deltaY > 0 && !atTop) return;  // finger down, can scroll up
+        if (deltaY < 0 && !atBottom) return; // finger up, can scroll down
+        e.preventDefault(); // at an edge: no pull-to-refresh
+        return;
+      }
+    }
+    el = el.parentElement;
+  }
+  e.preventDefault(); // no scrollable screen: never scroll the document
+}, { passive: false });
+const ptrReset = () => { ptrStartY = null; };
+document.addEventListener("touchend", ptrReset, { passive: true });
+document.addEventListener("touchcancel", ptrReset, { passive: true });
+

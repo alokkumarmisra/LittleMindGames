@@ -355,7 +355,12 @@ check("All 30 Superstars starters are adaptive quiz games",
 check("Adaptive quiz keeps the 10-round no-fail-retry model",
   /const QUIZ_ROUNDS = 10/.test(js) && /Try again!/.test(js) && !/quizLevel/.test(js.match(/function quizAnswer[\s\S]*?\n\}/)?.[0] || "") === false);
 check("service worker cache bumped for scroll + update prompt",
-  /CACHE_NAME\s*=\s*"littlemindgames-v29"/.test(sw));
+  /CACHE_NAME\s*=\s*"littlemindgames-v30"/.test(sw));
+check("document locked against pull-to-refresh; every screen scrolls internally",
+  /html \{ height: 100dvh; overflow: hidden; overscroll-behavior: none; \}/.test(css) &&
+  /body \{[\s\S]*?height: 100dvh;\s*overflow: hidden;\s*overscroll-behavior: none;/.test(css) &&
+  /\.screen \{[\s\S]*?height: 100dvh;\s*max-height: 100dvh;\s*overflow-y: auto;\s*overflow-x: hidden;\s*overscroll-behavior: contain;\s*touch-action: pan-y;/.test(css) &&
+  /ptrStartY/.test(js) && /touchmove/.test(js) && /\{ passive: false \}/.test(js));
 check("welcome levels pill uses a larger font size",
   /\.welcome-levels \{[\s\S]*?font-size: clamp\(12\.5px, 3\.6vw, 15px\);/.test(css));
 check("master shell: header chrome, main with all screens, footer overlays",

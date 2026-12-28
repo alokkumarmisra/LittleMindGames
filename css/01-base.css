@@ -2,11 +2,16 @@
 
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-  html { height: 100%; }
+  /* Lock the document: no document scroll at all, so a top-to-bottom
+     drag can never chain into the browser's pull-to-refresh. Every
+     screen scrolls internally instead (see .screen below). */
+  html { height: 100dvh; overflow: hidden; overscroll-behavior: none; }
 
   /* ---------- animated dreamy sky (base + moving hue glow) ---------- */
   body {
-    min-height: 100dvh;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
     font-family: "Comic Sans MS", "Chalkboard SE", "Comic Neue", "Segoe UI", sans-serif;
     touch-action: manipulation;
     user-select: none;
@@ -61,7 +66,18 @@
     align-items: center;
     justify-content: center;
     width: 100%;
-    min-height: 100dvh;
+    /* Every screen is a fixed-height internal scroller (same treatment
+       as .scrollable): content taller than the viewport scrolls inside
+       the screen and overscroll is contained, never reaching the
+       document / pull-to-refresh. Game screens override with
+       overflow: hidden in 04-layout-responsive.css. */
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
     padding: calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
     position: relative;
     z-index: 1;

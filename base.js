@@ -89,6 +89,7 @@ let musicOn = true;   // music preference (independent of voice toggle)
 let selectedBand = null; // My Class band (0-4) chosen by the child/parent
 let dailyDone = {};      // "YYYY-MM-DD" -> number of Daily Adventure games finished that day
 let dailyLaunchedKey = null; // date key of the Daily Adventure game currently playing
+let dailyLaunchedGame = null; // GAMES key of the Daily Adventure game launched (only this game's win counts)
 const dailyRecorded = new Set(); // "date|gameKey" already counted, so replays do not double-count
 let gamesWon = new Set(); // which games the child has completed
 let gameProgress = {};     // game screen id -> stars earned in that game (max 10)
@@ -154,6 +155,7 @@ function resetProgress() {
   pathNextKey = null;
   dailyDone = {};
   dailyLaunchedKey = null;
+  dailyLaunchedGame = null;
   dailyRecorded.clear();
   soundOn = true;
   musicOn = true;
@@ -415,6 +417,8 @@ const VIEW_HASH = {
   "screen-color-cat": "#category/color",
   "screen-shapes-cat": "#category/shapes",
   "screen-bigkids": "#category/bigkids",
+  "screen-superstars": "#category/superstars",
+  "screen-daily": "#daily",
   "screen-class": "#class",
   "screen-subject": "#subjects",
   "screen-path": "#path",
@@ -645,6 +649,7 @@ function restoreViewFromState(state) {
     if (id === "screen-win") {
       mode = state.mode || null;
       show("screen-win", { fromHistory: true });
+      startStarPop(); // re-open the pop-the-stars mini game on Forward navigation
     } else if (id === "screen-quiz") {
       const m = state.mode;
       if (m && GAME_STARTERS[m]) GAME_STARTERS[m]();
@@ -668,6 +673,10 @@ function restoreViewFromState(state) {
       currentSubject = typeof state.subject === "string" ? state.subject : null;
       if (currentBand == null || !currentSubject) { show("screen-class", { fromHistory: true }); }
       else { renderPath(); show(id, { fromHistory: true }); }
+    } else if (id === "screen-daily") {
+      mode = null;
+      renderDaily(); // re-render for the current band, not the stale launch state
+      show(id, { fromHistory: true });
     } else if (id === "screen-cert") {
       openCertificate(); // sets mode = "cert" and shows the certificate
     } else {
@@ -1247,7 +1256,7 @@ function renderGameCards() {
   for (const [cat, list] of Object.entries(byCategory)) {
     const grid = document.querySelector('[data-grid="' + cat + '"]');
     if (!grid) continue;
-    for (const g of list) grid.appendChild(makeGameCard(g, { onStart: () => { lastPathContext = null; } }));
+    for (const g of list) grid.appendChild(makeGameCard(g, { onStart: () => { lastPathContext = null; dailyLaunchedKey = null; dailyLaunchedGame = null; } }));
   }
 }
 renderGameCards();
@@ -1288,7 +1297,7 @@ function subjectsForBand(band) {
 function classInfo(band) { return CLASSES.find(c => c.band === band) || null; }
 function subjectInfo(key) { return SUBJECTS.find(s => s.key === key) || null; }
 
-function showClassPicker() { renderClassCards(); show("screen-class"); }
+function showClassPicker() { mode = null; renderClassCards(); show("screen-class"); }
 function chooseClass(band) {
   if (!classInfo(band)) return;
   selectedBand = band; currentBand = band; currentSubject = null;
@@ -1297,10 +1306,12 @@ function chooseClass(band) {
 }
 function showSubjectPicker() {
   if (selectedBand == null) { showClassPicker(); return; }
+  mode = null;
   currentBand = selectedBand; renderSubjects(); show("screen-subject");
 }
 function openSubject(subject) {
   if (selectedBand == null || !subjectInfo(subject) || !gamesForBand(selectedBand).some(g => g.subject === subject)) return;
+  mode = null;
   currentBand = selectedBand; currentSubject = subject;
   renderPath(); show("screen-path");
 }
@@ -1308,6 +1319,7 @@ function launchPathNext() {
   const g = GAMES.find(x => x.key === pathNextKey);
   if (g && typeof globalThis[g.starter] === "function") {
     lastPathContext = { band: currentBand, subject: currentSubject };
+    dailyLaunchedKey = null; dailyLaunchedGame = null;
     globalThis[g.starter]();
   }
 }
@@ -1387,7 +1399,7 @@ function renderPath() {
     }
     body.lastElementChild.lastElementChild.appendChild(makeGameCard(g, {
       next: next && g.key === next.key,
-      onStart: () => { lastPathContext = { band: currentBand, subject: currentSubject }; },
+      onStart: () => { lastPathContext = { band: currentBand, subject: currentSubject }; dailyLaunchedKey = null; dailyLaunchedGame = null; },
     }));
   }
 }
@@ -1434,7 +1446,7 @@ function dailyStreak() {
   while (dailyDone[dailyKey(d)]) { streak++; d.setDate(d.getDate() - 1); }
   return streak;
 }
-function startDaily() { renderDaily(); show("screen-daily"); }
+function startDaily() { mode = null; renderDaily(); show("screen-daily"); }
 function renderDaily() {
   const body = $("daily-body"), info = $("daily-info");
   if (!body) return;
@@ -1442,16 +1454,21 @@ function renderDaily() {
   const streak = dailyStreak();
   if (info) info.textContent = "Today's 3 games for " + (classInfo(selectedBand == null ? 4 : selectedBand) || {}).label + (streak ? "  •  \u{1F525} " + streak + "-day streak" : "  •  Start your streak today!");
   body.innerHTML = "";
-  for (const g of list) body.appendChild(makeGameCard(g, { onStart: () => { dailyLaunchedKey = dailyKey(); lastPathContext = null; } }));
+  for (const g of list) body.appendChild(makeGameCard(g, { onStart: () => { dailyLaunchedKey = dailyKey(); dailyLaunchedGame = g.key; lastPathContext = null; } }));
 }
 function recordDailyCompletion() {
-  if (!dailyLaunchedKey || dailyLaunchedKey !== dailyKey() || !lastPlayedKey) return;
-  if (!dailyGames().some((g) => g.key === lastPlayedKey || g.mode === lastPlayedKey || g.screen === lastPlayedKey)) return;
+  if (!dailyLaunchedKey || dailyLaunchedKey !== dailyKey() || !lastPlayedKey || !dailyLaunchedGame) return;
+  /* Only the exact game launched from Daily counts — winning another of
+     today's seeded games from the category grid or a skill path must not
+     leak credit. lastPlayedKey is the mode (quiz) or screen id (dedicated). */
+  const launched = GAMES.find((g) => g.key === dailyLaunchedGame);
+  if (!launched || ![launched.key, launched.mode, launched.screen].includes(lastPlayedKey)) return;
   const key = dailyLaunchedKey + "|" + lastPlayedKey;
   if (dailyRecorded.has(key)) return;
   dailyRecorded.add(key);
   dailyDone[dailyLaunchedKey] = Math.min(3, (dailyDone[dailyLaunchedKey] || 0) + 1);
   saveProgress();
+  dailyLaunchedKey = null; dailyLaunchedGame = null;
 }
 function updateDailyBanner() {
   const streakEl = $("daily-streak-label");
@@ -6838,7 +6855,10 @@ function startLVowelWord() { quizStart({ mode: "l-vowelword", title: "Vowel in W
   const [w, e] = pick(Q_WORDS.filter((x) => /[AEIOU]/.test(x[0])));
   const vowelsIn = [...new Set(w.match(/[AEIOU]/g) || [])];
   const correct = pick(vowelsIn);
-  return { prompt: "Which vowel is in " + w + "?", stage: '<div class="qbig">' + e + " " + w + "</div>", options: wordOpts(correct, ["A", "E", "I", "O", "U"], 3), correct, speak: "Which vowel is in " + w + "?" };
+  /* Distractors must be vowels NOT in the word — otherwise a second
+     correct vowel (e.g. E in CAKE) would be marked wrong. */
+  const notIn = ["A", "E", "I", "O", "U"].filter((v) => !vowelsIn.includes(v));
+  return { prompt: "Which vowel is in " + w + "?", stage: '<div class="qbig">' + e + " " + w + "</div>", options: wordOpts(correct, notIn, 3), correct, speak: "Which vowel is in " + w + "?" };
 }}); }
 function startLRhyme2() { quizStart({ mode: "l-rhyme2", title: "Rhyme Match", hint: "Which word rhymes?", winTitle: "Rhyme time champ! 🎵", gen() {
   const pair = pick(RHYME_PAIRS); /* [emoji, word, emoji, rhymingWord] */
@@ -6870,7 +6890,8 @@ function startLABC2() { quizStart({ mode: "l-abc2", title: "ABC Order 2", hint: 
   return { prompt: "Which letter comes AFTER " + String.fromCharCode(65 + idx) + "?", stage: '<div class="qbig">' + String.fromCharCode(65 + idx) + " → ?</div>", options: wordOpts(correct, [correct, String.fromCharCode(65 + idx), String.fromCharCode(65 + idx + 2)], 3), correct, speak: "Which letter comes after " + String.fromCharCode(65 + idx) + "?" };
 }}); }
 function startLBefore() { quizStart({ mode: "l-before", title: "Before Letter", hint: "Which letter comes just before?", winTitle: "Before letter pro! ⏮️", gen() {
-  const idx = ri(1, 25), correct = String.fromCharCode(65 + idx - 1);
+  /* Cap at 24 so the "next letter" distractor stays a letter (idx 25 gave "["). */
+  const idx = ri(1, 24), correct = String.fromCharCode(65 + idx - 1);
   return { prompt: "Which letter comes BEFORE " + String.fromCharCode(65 + idx) + "?", stage: '<div class="qbig">? → ' + String.fromCharCode(65 + idx) + "</div>", options: wordOpts(correct, [correct, String.fromCharCode(65 + idx), String.fromCharCode(65 + idx + 1)], 3), correct, speak: "Which letter comes before " + String.fromCharCode(65 + idx) + "?" };
 }}); }
 function startLWordLen() { quizStart({ mode: "l-wordlen", title: "Word Length", hint: "Which word has exactly 3 letters?", winTitle: "Word length wizard! 📏", gen() {
@@ -6930,7 +6951,7 @@ function startLBody() { quizStart({ mode: "l-body", title: "Body Parts", hint: "
 function startC2Name() { quizStart({ mode: "c2-name", title: "Color Name", hint: "Tap the color that matches the name!", winTitle: "Color name champ! 🎨", gen() {
   const [name, hex] = pick(COLORS);
   const others = pickFrom(COLORS.filter((x) => x[0] !== name), 2);
-  return { prompt: "Tap the color: " + name, stage: '<div class="qbig">' + name + "</div>", options: [name, ...others.map((x) => x[0])].map((n) => qOpt(n, n, { style: "background:" + colorName(n) + ";color:#fff;font-weight:700" })), correct: name, speak: "Tap the color " + name };
+  return { prompt: "Tap the color: " + name, stage: '<div class="qbig">' + name + "</div>", options: shuffle([name, ...others.map((x) => x[0])]).map((n) => qOpt(n, n, { style: "background:" + colorName(n) + ";color:#fff;font-weight:700" })), correct: name, speak: "Tap the color " + name };
 }}); }
 function startC2What() { quizStart({ mode: "c2-what", title: "What Color?", hint: "What color is the big swatch?", winTitle: "Color spotter! 👀", gen() {
   const [name, hex] = pick(COLORS);
@@ -6957,7 +6978,7 @@ function startCCool() { quizStart({ mode: "c2-cool", title: "Cool Colors", hint:
 }}); }
 function startCBright() { quizStart({ mode: "c2-bright", title: "Bright or Dark", hint: "Tap the BRIGHT color!", winTitle: "Bright light boss! 💡", gen() {
   const [name] = pick(COLORS.slice(0, 6));
-  return { prompt: "Tap the BRIGHT " + name + "!", stage: '<div class="qbig">💡</div>', options: [qOpt("Bright", "Bright", { style: "background:" + colorName(name) + ";color:#fff;font-weight:700" }), qOpt("Dark", "Dark", { style: "background:#3a3a3a;color:#fff;font-weight:700" }), qOpt("White", "White", { style: "background:#fff;color:#333;font-weight:700" })], correct: "Bright", speak: "Tap the bright color." };
+  return { prompt: "Tap the BRIGHT " + name + "!", stage: '<div class="qbig">💡</div>', options: shuffle([qOpt("Bright", "Bright", { style: "background:" + colorName(name) + ";color:#fff;font-weight:700" }), qOpt("Dark", "Dark", { style: "background:#3a3a3a;color:#fff;font-weight:700" }), qOpt("White", "White", { style: "background:#fff;color:#333;font-weight:700" })]), correct: "Bright", speak: "Tap the bright color." };
 }}); }
 function startC2Object() { quizStart({ mode: "c2-object", title: "Object Colors", hint: "What color is the object?", winTitle: "Object color expert! 🎯", gen() {
   const [obj, color] = pick(Q_COLOR_OBJECTS);
@@ -7161,7 +7182,7 @@ function startBLogic2() { quizStart({ mode: "b-logic2", title: "Logic Puzzle", h
   return { prompt: q, stage: '<div class="qbig">🧩</div>', options: wordOpts(correct, opts, 3), correct, speak: q };
 }}); }
 function startBSpell2() { quizStart({ mode: "b-spell2", title: "Spell It Right", hint: "Which spelling is correct?", winTitle: "Spelling superstar! ✏️", gen() {
-  const data = [["CAT", ["CAT", "CTA", "TAC"]], ["DOG", ["DOG", "DGO", "GOD"]], ["SUN", ["SUN", "SNU", "NSU"]], ["FISH", ["FISH", "FIHS", "SHIF"]], ["BIRD", ["BIRD", "BRID", "DBIR"]]];
+  const data = [["CAT", ["CAT", "CTA", "TAC"]], ["DOG", ["DOG", "DGO", "OGD"]], ["SUN", ["SUN", "SNU", "NSU"]], ["FISH", ["FISH", "FIHS", "SHIF"]], ["BIRD", ["BIRD", "BRID", "DBIR"]]];
   const [correct, opts] = pick(data);
   return { prompt: "Which word is spelled RIGHT?", stage: '<div class="qbig">✏️</div>', options: wordOpts(correct, opts, 3), correct, speak: "Which word is spelled right?" };
 }}); }

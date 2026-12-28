@@ -2101,17 +2101,24 @@
 
 <!-- ========== WIN ========== -->
 <div class="screen" id="screen-win">
-  <div class="trophy">🏆</div>
-  <h1 id="win-title">Hooray! You did it!</h1>
-  <p class="subtitle" id="win-sub">You are a superstar! 🌟</p>
-  <div class="win-actions">
-    <button class="btn btn-green" onclick="replay()">🔁 Play Again</button>
-    <button class="btn btn-orange" onclick="goBack()">↩ More Games</button>
-    <button class="btn btn-blue"  onclick="goHome()">🏠 Home</button>
+  <div class="win-hero">
+    <div class="win-topbar">
+      <button class="btn btn-blue win-side-btn" type="button" onclick="goHome()">🏠 Home</button>
+      <div class="trophy">🏆</div>
+      <button class="btn btn-orange win-side-btn" type="button" onclick="goBack()">↩ More Games</button>
+    </div>
+    <h1 id="win-title">Hooray! You did it!</h1>
+    <p class="subtitle" id="win-sub">You are a superstar! 🌟</p>
   </div>
   <!-- mini celebration game: pop the floating stars -->
-  <p class="subtitle" id="star-pop-score">⭐ Pop the stars! ⭐</p>
-  <div id="star-pop-area" aria-label="Pop the floating stars"></div>
+  <div class="win-pop">
+    <p class="subtitle" id="star-pop-score">⭐ Pop the stars! ⭐</p>
+    <div id="star-pop-area" aria-label="Pop the floating stars"></div>
+  </div>
+  <div class="win-actions">
+    <button id="win-next" class="btn btn-next" type="button" onclick="playNext()" hidden>▶ Play Next</button>
+    <button class="btn btn-green" onclick="replay()">🔁 Play Again</button>
+  </div>
 </div>
 
 </main>

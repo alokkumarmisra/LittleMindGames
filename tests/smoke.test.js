@@ -141,6 +141,13 @@ check("guess/stage objects are sized larger than answer buttons",
   && /\.word-row \.w-emoji \{ font-size: clamp\(64px, 20vw, 140px\)/.test(css)
   && /\.fill-chip \{ width: clamp\(60px, 14vw, 104px\); height: clamp\(70px, 16vw, 124px\)/.test(css));
 check("win screen offers More Games (back to category)", /onclick="goBack\(\)"[^>]*>\s*↩ More Games/.test(html));
+check("win screen flanks the trophy with Home (left) and More Games (right)",
+  /<div class="win-topbar">[\s\S]*?onclick="goHome\(\)"[^>]*>🏠 Home[\s\S]*?<div class="trophy">[\s\S]*?onclick="goBack\(\)"[^>]*>↩ More Games/.test(html));
+check("win screen is full-page with Play Next pinned to the bottom",
+  /id="win-next"[^>]*onclick="playNext\(\)"[^>]*hidden/.test(html) &&
+  /function playNext\(\)[\s\S]*?nextGameCard\(\)[\s\S]*?\.click\(\)/.test(js) &&
+  /#screen-win \.win-actions[\s\S]*?margin-top: auto/.test(css) &&
+  /\.btn-next\[hidden\] \{ display: none/.test(css));
 
 /* 11. Regression: Symmetry / Half Shape halves must preserve each shape's
       own geometry (wrapper + shapeDiv), not overwrite clip-path, which

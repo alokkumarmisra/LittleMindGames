@@ -4689,3 +4689,204 @@ button { -webkit-tap-highlight-color: transparent; }
   pointer-events: none; user-select: none;
   backdrop-filter: blur(2px);
 }
+
+/* ============================================================
+   KID-FRIENDLY POLISH v4 — candy colours, rounded display type,
+   springy buttons and playful entrance/hover/press animations.
+   Appended last so it wins over the earlier layers; it only
+   restyles surfaces, type and motion — layout and no-scroll
+   rules above stay authoritative.
+   ============================================================ */
+:root {
+  --font-display: "Fredoka", "Nunito", "Segoe UI Rounded", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Nunito", "Segoe UI Rounded", "Segoe UI", system-ui, sans-serif;
+  --candy-pink: #FF5D93; --candy-purple: #8B5CF0; --candy-blue: #3AA0E8;
+  --candy-green: #3DBB6B; --candy-orange: #FF8B2A; --candy-sun: #FFD75E;
+}
+body {
+  font-family: var(--font-body);
+  background: linear-gradient(180deg, #7ED6FF 0%, #B8F0FF 32%, #FFF3C4 62%, #D8FFD8 100%);
+  background-attachment: fixed;
+}
+body::before { animation: aurora 14s ease-in-out infinite alternate; opacity: .5; }
+h1, h2, h3, .cat-title, .cat-name, .prompt, .hub-heading, .welcome-title,
+.brand-logo, .hero-wordmark, .g-name, .feedback {
+  font-family: var(--font-display);
+  letter-spacing: .4px;
+}
+.prompt { font-weight: 600; }
+button, input, select, textarea {
+  font-family: var(--font-display);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .18s cubic-bezier(.34, 1.56, .64, 1), box-shadow .18s ease, filter .18s ease, background-color .18s ease;
+}
+:focus-visible { outline: 4px solid var(--candy-pink); outline-offset: 3px; border-radius: 16px; }
+
+/* --- Playful keyframes --- */
+@keyframes kid-in {
+  0%   { opacity: 0; transform: translateY(18px) scale(.97); }
+  60%  { opacity: 1; transform: translateY(-2px) scale(1.01); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes kid-pop {
+  0%   { opacity: 0; transform: scale(.4) rotate(-6deg); }
+  60%  { opacity: 1; transform: scale(1.12) rotate(2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+@keyframes kid-wiggle {
+  0%, 100% { transform: rotate(-4deg); }
+  50%      { transform: rotate(4deg) scale(1.1); }
+}
+@keyframes kid-jelly {
+  0% { transform: scale(1); } 30% { transform: scale(1.12, .88); }
+  55% { transform: scale(.92, 1.1); } 75% { transform: scale(1.05, .97); }
+  100% { transform: scale(1); }
+}
+@keyframes cta-pulse {
+  0%   { transform: scale(1);    box-shadow: 0 6px 0 rgba(52,75,115,.25), 0 0 0 0 rgba(255,93,147,.55), 0 12px 24px rgba(255,93,147,.35); }
+  50%  { transform: scale(1.04); box-shadow: 0 6px 0 rgba(52,75,115,.25), 0 0 0 12px rgba(255,93,147,0), 0 12px 24px rgba(255,93,147,.35); }
+  100% { transform: scale(1);    box-shadow: 0 6px 0 rgba(52,75,115,.25), 0 0 0 0 rgba(255,93,147,0), 0 12px 24px rgba(255,93,147,.35); }
+}
+
+/* --- Screen entrance: direct children cascade in, top to bottom --- */
+.screen.active > * { animation: kid-in .55s cubic-bezier(.22, 1, .36, 1) both; }
+.screen.active > *:nth-child(2) { animation-delay: .06s; }
+.screen.active > *:nth-child(3) { animation-delay: .12s; }
+.screen.active > *:nth-child(4) { animation-delay: .18s; }
+.screen.active > *:nth-child(5) { animation-delay: .24s; }
+.screen.active > *:nth-child(6) { animation-delay: .30s; }
+.screen.active > *:nth-child(7) { animation-delay: .36s; }
+.screen.active > *:nth-child(8) { animation-delay: .42s; }
+
+/* --- Cards pop in one after another --- */
+.hub-grid .cat-card, .hub-grid .game-card, .game-grid .game-card {
+  animation: kid-pop .55s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+.hub-grid .cat-card:nth-child(2), .hub-grid .game-card:nth-child(2), .game-grid .game-card:nth-child(2) { animation-delay: .05s; }
+.hub-grid .cat-card:nth-child(3), .hub-grid .game-card:nth-child(3), .game-grid .game-card:nth-child(3) { animation-delay: .10s; }
+.hub-grid .cat-card:nth-child(4), .hub-grid .game-card:nth-child(4), .game-grid .game-card:nth-child(4) { animation-delay: .15s; }
+.hub-grid .cat-card:nth-child(5), .hub-grid .game-card:nth-child(5), .game-grid .game-card:nth-child(5) { animation-delay: .20s; }
+.hub-grid .cat-card:nth-child(6), .hub-grid .game-card:nth-child(6), .game-grid .game-card:nth-child(6) { animation-delay: .25s; }
+.hub-grid .cat-card:nth-child(7), .hub-grid .game-card:nth-child(7), .game-grid .game-card:nth-child(7) { animation-delay: .30s; }
+.hub-grid .cat-card:nth-child(8), .hub-grid .game-card:nth-child(8), .game-grid .game-card:nth-child(8) { animation-delay: .35s; }
+.hub-grid .cat-card:nth-child(9), .hub-grid .game-card:nth-child(9), .game-grid .game-card:nth-child(9) { animation-delay: .40s; }
+.hub-grid .cat-card:nth-child(10), .hub-grid .game-card:nth-child(10), .game-grid .game-card:nth-child(10) { animation-delay: .45s; }
+
+/* --- Answer tiles: pop in, then keep bobbing --- */
+.options .opt { animation: kid-pop .5s cubic-bezier(.34, 1.56, .64, 1) both, opt-float 2.8s ease-in-out infinite; }
+.options .opt:nth-child(2) { animation-delay: .07s, 0s; }
+.options .opt:nth-child(3) { animation-delay: .14s, 0s; }
+.options .opt:nth-child(4) { animation-delay: .21s, 0s; }
+.options .opt:nth-child(5) { animation-delay: .28s, 0s; }
+.options .opt:nth-child(6) { animation-delay: .35s, 0s; }
+.tile-grid .tile { animation: kid-pop .5s cubic-bezier(.34, 1.56, .64, 1) both; }
+.tile-grid .tile:nth-child(2) { animation-delay: .05s; }
+.tile-grid .tile:nth-child(3) { animation-delay: .10s; }
+.tile-grid .tile:nth-child(4) { animation-delay: .15s; }
+.tile-grid .tile:nth-child(5) { animation-delay: .20s; }
+.tile-grid .tile:nth-child(6) { animation-delay: .25s; }
+.tile-grid .tile:nth-child(7) { animation-delay: .30s; }
+.tile-grid .tile:nth-child(8) { animation-delay: .35s; }
+.tile-grid .tile:nth-child(9) { animation-delay: .40s; }
+.tile-grid .tile:nth-child(10) { animation-delay: .45s; }
+
+/* --- Vivid candy buttons --- */
+.btn-orange { background: linear-gradient(180deg, #FFC06B, #FF8B2A 55%, #F26D00); }
+.btn-green  { background: linear-gradient(180deg, #A8EFC2, #3DBB6B 55%, #219E4F); }
+.btn-blue   { background: linear-gradient(180deg, #9BDCFF, #3AA0E8 55%, #1E7FC4); }
+.btn-purple { background: linear-gradient(180deg, #D9C6FF, #8B5CF0 55%, #6D3BD1); }
+.btn-yellow { background: linear-gradient(180deg, #FFE58A, #FFD75E 55%, #E8A90C); color: var(--ink); }
+.back-btn   { background: linear-gradient(180deg, #6EC6FF, #3AA0E8 60%, #1E7FC4); }
+.home-btn   { background: linear-gradient(180deg, #7EE081, #3DBB6B 60%, #219E4F); }
+.sound-btn  { background: linear-gradient(180deg, #B98BFF, #8B5CF0 60%, #6D3BD1); }
+.opt.c0 { background: linear-gradient(180deg, #FF9AD5, #FF5D93 60%, #E23A72); }
+.opt.c1 { background: linear-gradient(180deg, #7ED6FF, #3AA0E8 60%, #1E7FC4); }
+.opt.c2 { background: linear-gradient(180deg, #FFE58A, #FFAB2E 60%, #E8860C); }
+.opt.letter { background: linear-gradient(180deg, #C9A3FF, #8B5CF0 60%, #6D3BD1); }
+.back-chip { background: linear-gradient(180deg, #6EC6FF, #3AA0E8 60%, #1E7FC4); color: #fff; }
+.more-chip { background: linear-gradient(180deg, #B98BFF, #8B5CF0 60%, #6D3BD1); color: #fff; }
+.cta-start { animation: cta-pulse 1.9s ease-out infinite; }
+.hub-heading .ray { display: inline-block; animation: kid-wiggle 2.4s ease-in-out infinite; }
+.cat-card:hover .cat-emoji, .game-card:hover .g-art { animation: kid-jelly .5s ease; }
+#music-btn:hover { animation: kid-wiggle .5s ease; }
+
+/* --- Hover: lift and lean; Press: squash (every tappable thing) --- */
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover, .opt:hover, .nav-btn:hover, .back-chip:hover, .more-chip:hover,
+  .tile:hover, .shape-btn:hover, .eo-btn:hover, .cta-start:hover {
+    transform: translateY(-3px) scale(1.04);
+  }
+  .cat-card:hover, .game-card:hover { transform: translateY(-6px) scale(1.03) rotate(-1deg); }
+}
+button:active, .opt:active, .tile:active, .shape-btn:active, .eo-btn:active,
+.cat-card:active, .game-card:active, .nav-btn:active, .back-chip:active, .more-chip:active {
+  transform: translateY(3px) scale(.95) !important;
+}
+
+/* --- Reduced motion: keep the fun, drop the movement --- */
+@media (prefers-reduced-motion: reduce) {
+  .screen.active > *, .hub-grid .cat-card, .hub-grid .game-card, .game-grid .game-card,
+  .options .opt, .tile-grid .tile, .cta-start, .hub-heading .ray, #music-btn {
+    animation: none !important;
+  }
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}
+
+/* ============================================================
+   WIN SCREEN v5 — full-page layout: hero at the top, Pop the
+   Stars filling the middle, and every action button pinned to
+   the bottom (Play Next first, shown after a 10/10 finish).
+   ============================================================ */
+#screen-win {
+  justify-content: flex-start;
+  gap: 12px;
+  box-sizing: border-box;
+}
+#screen-win .win-hero { text-align: center; }
+#screen-win .win-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: min(560px, 100%);
+  margin: 0 auto;
+}
+#screen-win .win-topbar .trophy { flex: 0 0 auto; }
+#screen-win .win-side-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 12px 8px;
+  min-height: 52px;
+  font-size: clamp(14px, 4vw, 20px);
+  white-space: nowrap;
+}
+#screen-win .win-pop {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 0;
+}
+#screen-win #star-pop-area {
+  width: min(92vw, 560px);
+  height: min(42vh, 340px);
+  min-height: 190px;
+}
+#screen-win .win-actions {
+  margin-top: auto;
+  width: min(560px, 100%);
+  align-items: stretch;
+}
+#screen-win .win-actions .btn { flex: 1 1 0; }
+#screen-win .btn-next {
+  flex: 1 1 100%;
+  min-height: 64px;
+  font-size: clamp(20px, 5vw, 26px);
+  background: linear-gradient(180deg, #FF9AD5, #FF5D93 55%, #E23A72);
+  color: #fff;
+  animation: cta-pulse 1.9s ease-out infinite;
+}
+#screen-win .btn-next[hidden] { display: none; }

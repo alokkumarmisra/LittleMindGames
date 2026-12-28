@@ -585,6 +585,7 @@ const CATEGORY_SCREENS = {
 };
 let lastCategory = null;    /* category most recently opened from Home */
 let lastGameCategory = null; /* category of the game that just finished (for screen-win) */
+let lastPlayedKey = null;    /* progress key (mode or screen id) of the game that just finished */
 
 /* Every game screen belongs to exactly one category (its hub card). Back from a
    game returns to that category — one level up — instead of jumping to Home. */
@@ -1057,9 +1058,36 @@ function replay() {
   else goHome();
 }
 
+/* Play Next: the next game card in the same category as the one just
+   finished (wraps to the first card). Shown on the win screen, which is
+   only reached after completing a game (10/10). */
+function nextGameCard() {
+  if (!lastPlayedKey || !lastGameCategory || !CATEGORY_SCREENS[lastGameCategory]) return null;
+  const catEl = $(CATEGORY_SCREENS[lastGameCategory]);
+  if (!catEl) return null;
+  const cards = [...catEl.querySelectorAll(".game-card")];
+  const idx = cards.findIndex(c => c.getAttribute("data-progress-for") === lastPlayedKey);
+  if (idx < 0 || cards.length < 2) return null;
+  return cards[(idx + 1) % cards.length];
+}
+function updateWinNext() {
+  const btn = $("win-next");
+  if (btn) btn.hidden = !nextGameCard();
+}
+function playNext() {
+  const next = nextGameCard();
+  if (!next) return;
+  ensureAudio(); sndPop();
+  next.click(); /* runs the card's inline starter for the next game */
+}
+
 function winGame(title, sub) {
   const active = document.querySelector(".screen.active");
   lastGameCategory = (mode && typeof QUIZ_CATEGORY !== "undefined" && QUIZ_CATEGORY[mode]) || (active && GAME_CATEGORY[active.id]) || lastCategory || null;
+  /* Progress key for the finished game: quiz modes track by mode, dedicated
+     games by screen id — the same key the category cards use. */
+  lastPlayedKey = (mode && typeof QUIZ_CATEGORY !== "undefined" && QUIZ_CATEGORY[mode]) ? mode : (active ? active.id : null);
+  updateWinNext();
   if (mode) { gamesWon.add(mode); saveProgress(); }
   sndFanfare();
   burstConfetti(160);

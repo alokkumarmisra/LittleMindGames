@@ -202,6 +202,7 @@
   .cat-card.cat-color    { background: linear-gradient(160deg, #ff9ad5, #ff5d8f 55%, #e84578); }
   .cat-card.cat-shapes   { background: linear-gradient(160deg, #a8dcff, #3aa0e8 55%, #2b86cc); }
   .cat-card.cat-bigkids  { background: linear-gradient(160deg, #7ee081, #4cc85a 55%, #38ab48); }
+  .cat-card.cat-superstars { background: linear-gradient(160deg, #ffe58a, #f5c518 55%, #e8a90c); }
 
   /* Category card animated rainbow ring */
   @property --ring { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
@@ -211,6 +212,7 @@
   .cat-card.cat-color    { background-image: linear-gradient(160deg, #ffc4d9, #ff5d8f 55%, #e84578), conic-gradient(from var(--ring), #ff5d8f, #ff9532, #f5c518, #4cc85a, #9457e8, #ff5d8f); }
   .cat-card.cat-shapes   { background-image: linear-gradient(160deg, #a8dcff, #3aa0e8 55%, #2b86cc), conic-gradient(from var(--ring), #3aa0e8, #4cc85a, #f5c518, #ff9532, #9457e8, #3aa0e8); }
   .cat-card.cat-bigkids  { background-image: linear-gradient(160deg, #b3f0b6, #4cc85a 55%, #38ab48), conic-gradient(from var(--ring), #4cc85a, #3aa0e8, #ff5d8f, #f5c518, #9457e8, #4cc85a); }
+  .cat-card.cat-superstars { background-image: linear-gradient(160deg, #ffe58a, #f5c518 55%, #e8a90c), conic-gradient(from var(--ring), #f5c518, #ff5d8f, #3aa0e8, #4cc85a, #9457e8, #f5c518); }
   .cat-card { animation: cat-card-breathe 3.4s ease-in-out infinite, ring-spin 5s linear infinite; }
   @keyframes rainbow-slide {
     0%   { background-position: 0% 50%; }
@@ -3097,6 +3099,7 @@ button, input { font-family: var(--font-body); }
 .cat-card.cat-color   { background: linear-gradient(160deg, #FFC4D9, #FF8EB5 55%, #F15B8A); }
 .cat-card.cat-shapes  { background: linear-gradient(160deg, #BFE6FF, #72C9F5 55%, #3AA0E8); }
 .cat-card.cat-bigkids { background: linear-gradient(160deg, #BFF0CF, #82DFA3 55%, #3DBB6B); }
+.cat-card.cat-superstars { background: linear-gradient(160deg, #FFF3C4, #FFD75E 55%, #F0B429); }
 @media (max-width: 420px) {
   .hub-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .cat-card { min-height: 158px; padding: 14px 8px; }
@@ -3976,6 +3979,8 @@ button { -webkit-tap-highlight-color: transparent; }
 .cat-theme-color   { --cat-accent: #DE3E7C; --cat-tint: #FFD8E8; --cat-soft: #FFF5FA; }
 .cat-theme-shapes  { --cat-accent: #2280D2; --cat-tint: #D4EBFF; --cat-soft: #F1FAFF; }
 .cat-theme-bigkids { --cat-accent: #1D9656; --cat-tint: #D0F3DE; --cat-soft: #F2FCF6; }
+.cat-theme-superstars { --cat-accent: #B8860B; --cat-tint: #FFF3C4; --cat-soft: #FFFBEB; }
+.daily-banner { background: linear-gradient(135deg, #FFF3C4, #FFE58A); }
 .cat-header .cat-icon {
   width: clamp(38px, 9vw, 50px);
   height: clamp(38px, 9vw, 50px);

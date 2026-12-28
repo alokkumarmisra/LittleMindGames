@@ -94,7 +94,7 @@
     <div class="welcome-levels"><span aria-hidden="true">🌈</span> Nursery • Preschool • Class 1–5 <span aria-hidden="true">🌈</span></div>
 
     <div class="welcome-games-pill">
-      <span class="games-num">150</span> Fun Games
+      <span class="games-num">180</span> Fun Games
     </div>
 
     <div class="welcome-stars-card">
@@ -123,6 +123,11 @@
       <div class="mc-text"><b id="myclass-title">My Class</b><span id="myclass-desc">Pick your class to follow an Easy → Challenge skill path.</span></div>
       <button type="button" class="mc-btn" id="myclass-continue" onclick="showSubjectPicker()">Choose class ▶</button>
       <button type="button" class="mc-btn mc-btn-alt" onclick="showClassPicker()">Change class</button>
+    </div>
+    <div class="myclass-banner daily-banner">
+      <span class="mc-emoji" aria-hidden="true">🌟</span>
+      <div class="mc-text"><b>Daily Adventure</b><span id="daily-done-label">0/3 done today</span> <span id="daily-streak-label">Start your streak!</span></div>
+      <button type="button" class="mc-btn" onclick="startDaily()">Play today's games ▶</button>
     </div>
 
     <header class="hero-header">
@@ -161,6 +166,11 @@
       <button type="button" class="cat-card cat-bigkids" onclick="showCategory('bigkids')" aria-label="Class 2 to 5, Big Kids, 30 games">
         <span class="cat-art cat-art-books" aria-hidden="true"><span class="books">📚</span><span class="apple">🍎</span></span>
         <span class="cat-name">Class 2-5 Big Kids</span>
+        <span class="cat-count-label">30 Games</span>
+      </button>
+      <button type="button" class="cat-card cat-superstars" onclick="showCategory('superstars')" aria-label="Class 4 to 5, Superstars, 30 games">
+        <span class="cat-art cat-art-books" aria-hidden="true"><span class="books">🏆</span><span class="apple">⭐</span></span>
+        <span class="cat-name">Class 4-5 Superstars</span>
         <span class="cat-count-label">30 Games</span>
       </button>
       <div class="cat-decor" aria-hidden="true">
@@ -206,7 +216,7 @@
       <span class="cat-mascot" aria-hidden="true">🌈</span>
     </header>
     <div class="hub-grid class-grid" id="class-grid"></div>
-    <p class="path-note"><button type="button" class="text-link" onclick="show('screen-home')">🎮 Skip — browse all 150 games (Free Play)</button></p>
+    <p class="path-note"><button type="button" class="text-link" onclick="show('screen-home')">🎮 Skip — browse all 180 games (Free Play)</button></p>
   </div>
 </div>
 
@@ -531,6 +541,56 @@
     
     
     </div>
+  </div>
+</div>
+
+<!-- ========== CATEGORY: CLASS 4-5 — SUPERSTARS ========== -->
+<div class="screen cat-screen scrollable" id="screen-superstars" data-category="superstars">
+  <div class="cat-inner">
+    <div class="topbar cat-topbar">
+      <span class="topbar-left">
+        <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back to categories"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+        <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+      </span>
+      <span class="topbar-right">
+        <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+        <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+      </span>
+    </div>
+    <header class="cat-header cat-theme-superstars">
+      <span class="cat-icon" aria-hidden="true">🏆</span>
+      <div class="cat-head-text">
+        <h2 class="cat-title">Class 4-5 - Superstars</h2>
+        <span class="cat-count">🎮 30 Games</span>
+      </div>
+      <span class="cat-mascot" aria-hidden="true">⭐</span>
+    </header>
+    <div class="hub-grid game-grid" data-grid="superstars"></div>
+  </div>
+</div>
+
+<!-- ========== DAILY ADVENTURE ========== -->
+<div class="screen scrollable" id="screen-daily">
+  <div class="cat-inner">
+    <div class="topbar cat-topbar">
+      <span class="topbar-left">
+        <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back to home"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+        <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+      </span>
+      <span class="topbar-right">
+        <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+        <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+      </span>
+    </div>
+    <header class="cat-header cat-theme-superstars">
+      <span class="cat-icon" aria-hidden="true">🌟</span>
+      <div class="cat-head-text">
+        <h2 class="cat-title">Daily Adventure</h2>
+        <span class="cat-count" id="daily-info">Today's 3 games</span>
+      </div>
+      <span class="cat-mascot" aria-hidden="true">🗓️</span>
+    </header>
+    <div class="hub-grid game-grid" id="daily-body"></div>
   </div>
 </div>
 
@@ -2126,7 +2186,7 @@
 
     <footer class="app-footer">
       <div class="total-stars">⭐ Total Stars: <span class="star-count">0</span></div>
-      <div class="footer-chips"><span>🎮 150 Games</span><span>📴 Works Offline</span><span>🆓 No Sign-Up</span></div>
+      <div class="footer-chips"><span>🎮 180 Games</span><span>📴 Works Offline</span><span>🆓 No Sign-Up</span></div>
       <button type="button" class="parent-reset" onclick="resetProgress()">🔒 Parent: Reset Progress</button>
       <p class="footer-tagline">Made with 💖 for little learners.</p>
     </footer>

@@ -1766,8 +1766,14 @@ button { -webkit-tap-highlight-color: transparent; }
   .cat-name { font-size: clamp(16px, 2.2vw, 20px); }
   .cat-count-label { font-size: 13px; }
   .cat-screen .hub-grid.game-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-  .game-card .g-art { width: 44px; height: 44px; font-size: 26px; }
-  .game-card .g-name { font-size: 15px; }
+  /* One card design on EVERY screen (v40 doctrine): these two lines are
+     legacy leftovers from the old monolith — the 44px/26px art + 15px name
+     made Path/Daily/Superstars labels tiny next to a big icon while the
+     category screens kept 24px names (id-scoped clamp in 01-base.css).
+     The art comes down to 40px/23px and the name override is REMOVED so
+     every screen follows the single base rule (.game-card .g-name in
+     01-base.css: clamp(16px, 3.8vw, 24px)) — one icon+label balance. */
+  .game-card .g-art { width: 40px; height: 40px; font-size: 23px; }
   .game-card .g-play { width: 28px; height: 28px; }
   #screen-home .hub-heading { font-size: clamp(26px, 3.6vw, 34px); }
 }
@@ -2479,4 +2485,123 @@ button:active, .opt:active, .tile:active, .shape-btn:active, .eo-btn:active,
   z-index: 40;
   pointer-events: none;
   text-align: center;
+}
+
+/* ================== LANDSCAPE / SHORT-SCREEN POLISH (v62) ==================
+   Headless-CDP audit at 844x390, 740x360 and 1280x600 (entrance animations
+   settled): the scrollable menus (home / class / categories / more / daily)
+   scroll by design, but every game screen is exactly one viewport tall with
+   overflow:hidden — and the vw-keyed stage sizes blow up when width >>
+   height, pushing the answer tray off-screen. Worst case: Color Fun's
+   480px word pills stacked four-deep = 434px of tray on a 390px screen.
+   These rules re-key the offenders to dvh so stage and guess tray always
+   share the short viewport. Only short + landscape matches: portrait phones,
+   tablets (768x1024) and tall tablet-landscape (1180x820) are untouched.
+   The tracing letter row stays an intentional overflow-x scroller (its
+   26 letters fit no phone width in one row; touch panning works). */
+@media (orientation: landscape) and (max-height: 620px) {
+  /* Color Fun / Colour Splash: blob + name must fit the shrunk stage box,
+     otherwise the name renders underneath the options tray */
+  .color-blob { width: clamp(64px, 20dvh, 110px); height: clamp(64px, 20dvh, 110px); margin: 4px auto; }
+  .color-name { font-size: clamp(20px, 6dvh, 34px); }
+
+  /* Word-answer pills: compact bars, two per row instead of a full-width
+     vertical stack (min-height:0 lets them hug their single line of text) */
+  .screen.game .opt.opt-word,
+  .opt.opt-word {
+    width: min(46%, 340px);
+    min-height: 0;
+    padding: 8px 14px;
+    font-size: clamp(15px, 3.6dvh, 22px) !important;
+  }
+  .opt.opt-word.opt-w4 { font-size: clamp(13px, 3.2dvh, 19px) !important; }
+
+  /* Shapes: the stage shape, its label and the guess buttons all shrink
+     with the viewport height (they were 170-180px each at any width) */
+  .shape-stage { min-height: 0; }
+  .shape-stage .shape { width: min(clamp(100px, 24vw, 170px), 26dvh); height: min(clamp(100px, 24vw, 170px), 26dvh); }
+  .shape-name { font-size: min(clamp(26px, 6vw, 44px), 9dvh); }
+  .shape-btn { width: min(clamp(84px, 19vw, 140px), 26dvh); height: min(clamp(84px, 19vw, 140px), 26dvh); padding: 10px; }
+
+  /* Color Sort: smaller items + bins keep the bins on ONE row (six 110px
+     bins + gaps wrapped to two rows at 740px and overflowed by 63px) */
+  .sort-area { padding: 4px; gap: 6px; }
+  .sort-items { min-height: 0; padding: 4px; }
+  .sort-item { font-size: min(clamp(32px, 8vw, 50px), 12dvh); }
+  .sort-bin { width: min(clamp(72px, 18vw, 110px), 24dvh); height: min(clamp(72px, 18vw, 110px), 24dvh); }
+
+  /* Rhyme Time + Missing Letter chips: dvh caps shave the last few px.
+     The width cap matters most: a 10-letter word (Watermelon) at the
+     104px chip width wrapped to two rows and overflowed the 390px screen. */
+  .rhyme-card .r-emoji { font-size: min(clamp(24px, 7vw, 46px), 9dvh); }
+  .fill-row { gap: clamp(4px, 1vw, 10px); }
+  .fill-chip {
+    width: min(clamp(60px, 14vw, 104px), 8vw);
+    height: min(clamp(70px, 16vw, 124px), 24dvh);
+    font-size: min(clamp(30px, 7vw, 52px), 11dvh);
+  }
+}
+
+/* Welcome on short landscape — REDESIGN (v62). The old two-column grid let
+   the hero's 1/-1 row span inflate row 1 to the castle's full 180px, which
+   orphaned the logo ~100px above the title and shoved the whole text stack
+   (down to LET'S START) into the bottom half of the screen. New approach:
+   the castle becomes an absolutely-positioned centrepiece in the left lane
+   (with a soft radial spotlight behind it), and the logo → title → tagline →
+   levels → pill → stars → CTA form ONE flex column that is truly vertically
+   centred in the remaining right lane: equal air above the logo and below
+   the button, dvh-scaled rhythm, nothing hugging the bottom edge. */
+@media (orientation: landscape) and (max-height: 620px) and (min-width: 640px) {
+  #screen-welcome { padding-top: 6px; padding-bottom: 6px; }
+  .welcome-inner {
+    position: relative;
+    width: min(100%, 880px);
+    max-width: 880px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(4px, 1.3dvh, 10px);
+    padding-left: 44%;              /* the hero's lane — text centres in what remains */
+    text-align: center;
+  }
+  .welcome-inner > .welcome-hero {
+    position: absolute;
+    left: 1%;
+    top: 50%;
+    translate: 0 -50%;
+    width: min(42%, 372px);
+    margin: 0;
+    padding: 5% 4%;
+    border-radius: 40%;
+    background: radial-gradient(closest-side, rgba(255, 255, 255, .66), rgba(255, 255, 255, 0) 80%);
+  }
+  .welcome-inner .brand-logo { font-size: clamp(20px, 5.6dvh, 30px); }
+  .welcome-inner .welcome-title { font-size: clamp(16px, 4.4dvh, 26px); }
+  .welcome-inner .welcome-tagline { font-size: clamp(11px, 3dvh, 14px); }
+  .welcome-inner .welcome-levels { font-size: 10.5px; }
+  .welcome-inner .welcome-games-pill { padding: 3px 10px; font-size: 11px; }
+  .welcome-inner .welcome-stars-card { width: min(100%, 320px); }
+  .welcome-inner .cta-start {
+    min-height: 44px;
+    margin-top: clamp(4px, 1.2dvh, 10px);
+    width: min(100%, 300px);
+    letter-spacing: .4px;
+  }
+}
+
+/* Very short / narrow landscape (old 568x320 phones): keep one column but
+   tighten everything so the CTA stays above the fold. */
+@media (orientation: landscape) and (max-height: 620px) and (max-width: 639px) {
+  #screen-welcome { padding-top: 4px; padding-bottom: 4px; }
+  .welcome-inner { gap: 4px; }
+  .welcome-inner .welcome-hero { width: min(46vw, 170px); margin-top: 0; }
+  .welcome-inner .welcome-levels { display: none; }
+  .welcome-inner .brand-logo { font-size: 22px; }
+  .welcome-inner .welcome-title { font-size: 19px; }
+  .welcome-inner .welcome-tagline { font-size: 11.5px; }
+  .welcome-inner .welcome-games-pill { padding: 3px 10px; font-size: 11px; }
+  .welcome-inner .welcome-stars-card { width: min(100%, 280px); }
+  .welcome-inner .cta-start { min-height: 42px; margin-top: 4px; }
 }

@@ -358,8 +358,8 @@ check("All 30 Superstars starters are adaptive quiz games",
   games.filter((g) => g.category === "superstars").every((g) => new RegExp(`function ${g.starter}\(\).*?adaptive: true`, "s").test(js)));
 check("Adaptive quiz keeps the 10-round no-fail-retry model",
   /const QUIZ_ROUNDS = 10/.test(js) && /Try again!/.test(js) && !/quizLevel/.test(js.match(/function quizAnswer[\s\S]*?\n\}/)?.[0] || "") === false);
-check("service worker cache bumped (v61: app-wide ink contrast guarantee)",
-  /CACHE_NAME\s*=\s*"littlemindgames-v61"/.test(sw));
+check("service worker cache bumped (v62: landscape / short-screen polish)",
+  /CACHE_NAME\s*=\s*"littlemindgames-v62"/.test(sw));
 check("feedback is an out-of-flow overlay centred via the translate property (v54)",
   /FEEDBACK OVERLAY \(v54/.test(css)
   && /\.screen\.game \.feedback,\s*\.screen\.game \.fb \{[^}]*position: absolute;[^}]*translate: -50% -50%;[^}]*pointer-events: none;/.test(css));
@@ -474,6 +474,10 @@ check("game-card labels on EVERY menu screen (categories, path, daily, superstar
   && /#screen-superstars \.game-card \.g-serial \{[^}]*color: #fff;/.test(css));
 check("category pages share the gradient card design — the white-tile override is gone for good",
   !/:is\(#screen-numbers[^{]*\{/.test(css) && !/puffy white tiles/.test(css));
+check("game-card icon+label stay balanced on every screen (no stray 15px-label / 44px-icon override)",
+  /\.game-card \.g-art \{ width: 40px; height: 40px; font-size: 23px; \}/.test(css)
+  && !/\.game-card \.g-name \{[^}]*font-size: 15px/.test(css)
+  && /\.game-card \.g-name\s*\{ font-size: clamp\(16px, 3\.8vw, 24px\)/.test(css));
 check("Data Chart bars are slim vertical rectangles on a common baseline (never pills)",
   /quiz-barchart/.test(js) && /\.quiz-vbar \{[^}]*border-radius: 10px 10px 3px 3px;/.test(css)
   && !/class="quiz-bar" style="width:44px/.test(js));
@@ -548,6 +552,11 @@ check("service worker caches every js/css module and no stale monoliths",
   [...jsFiles, ...cssFiles].every((f) => sw.includes('"./' + f + '"'))
   && !/"\.\/(base\.js|styles\.css)"/.test(sw),
   [...jsFiles, ...cssFiles].filter((f) => !sw.includes('"./' + f + '"')).join(","));
+check("short landscape re-keys stage/answer sizes to dvh (v62, no vw blow-ups)",
+  /@media \(orientation: landscape\) and \(max-height: 620px\) \{[\s\S]*?\.color-blob \{ width: clamp\(64px, 20dvh, 110px\)/.test(css)
+  && /@media \(orientation: landscape\) and \(max-height: 620px\) \{[\s\S]*?\.opt\.opt-word \{[\s\S]*?width: min\(46%, 340px\)/.test(css)
+  && /@media \(orientation: landscape\) and \(max-height: 620px\) \{[\s\S]*?\.sort-bin \{ width: min\(clamp\(72px, 18vw, 110px\), 24dvh\)/.test(css)
+  && /@media \(orientation: landscape\) and \(max-height: 620px\) and \(min-width: 640px\) \{[\s\S]*?\.welcome-inner \{[\s\S]*?justify-content: center;[\s\S]*?padding-left: 44%;[\s\S]*?\.welcome-inner > \.welcome-hero \{[\s\S]*?position: absolute;[\s\S]*?translate: 0 -50%;/.test(css));
 
 console.log(failures ? `\n${failures} FAILURE(S)` : "\nAll checks passed.");
 process.exit(failures ? 1 : 0);

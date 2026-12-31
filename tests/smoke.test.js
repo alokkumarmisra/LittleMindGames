@@ -150,12 +150,18 @@ const missingManifest = manifest.icons
 check("manifest icons exist", missingManifest.length === 0, missingManifest.join(","));
 check("manifest has PNG maskable icons",
   manifest.icons.some((i) => i.purpose === "maskable" && i.type === "image/png"));
+check("manifest never locks the screen to portrait — the app rotates with the device",
+  manifest.orientation === "any");
 
 /* 7. Service worker caches only existing files */
 const swAssets = [...sw.matchAll(/"\.\/(.+?)"/g)].map((m) => m[1]);
 const missingSw = swAssets.filter((a) => a !== "" && !fs.existsSync(path.join(root, a)));
 check("service worker assets exist", missingSw.length === 0, missingSw.join(","));
 check("service worker has cache version", /CACHE_NAME\s*=\s*"littlemindgames-v\d+"/.test(sw));
+/* The manifest orientation fix (portrait→any) requires a cache bump so the
+   old locked manifest is purged. v62 is the minimum version with this fix. */
+const swVersion = Number(sw.match(/CACHE_NAME\s*=\s*"littlemindgames-v(\d+)"/)?.[1] || 0);
+check("service worker cache is v62+ (manifest orientation fix requires cache purge)", swVersion >= 62);
 
 /* 8. No analytics/tracking in the shipped HTML */
 check("no Google Tag Manager", !/googletagmanager|gtag\(/.test(html));
@@ -358,8 +364,8 @@ check("All 30 Superstars starters are adaptive quiz games",
   games.filter((g) => g.category === "superstars").every((g) => new RegExp(`function ${g.starter}\(\).*?adaptive: true`, "s").test(js)));
 check("Adaptive quiz keeps the 10-round no-fail-retry model",
   /const QUIZ_ROUNDS = 10/.test(js) && /Try again!/.test(js) && !/quizLevel/.test(js.match(/function quizAnswer[\s\S]*?\n\}/)?.[0] || "") === false);
-check("service worker cache bumped (v61: app-wide ink contrast guarantee)",
-  /CACHE_NAME\s*=\s*"littlemindgames-v61"/.test(sw));
+check("service worker cache bumped (v62: manifest orientation fix + landscape polish)",
+  /CACHE_NAME\s*=\s*"littlemindgames-v62"/.test(sw));
 check("feedback is an out-of-flow overlay centred via the translate property (v54)",
   /FEEDBACK OVERLAY \(v54/.test(css)
   && /\.screen\.game \.feedback,\s*\.screen\.game \.fb \{[^}]*position: absolute;[^}]*translate: -50% -50%;[^}]*pointer-events: none;/.test(css));

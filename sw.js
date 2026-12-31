@@ -2,7 +2,7 @@
    Only same-origin static assets are cached; external requests are ignored
    so they can never break offline loading. Bump CACHE_NAME on any
    asset change so stale caches are purged on activate. */
-const CACHE_NAME = "littlemindgames-v30";
+const CACHE_NAME = "littlemindgames-v61";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -10,6 +10,7 @@ const CORE_ASSETS = [
   "./css/02-components.css",
   "./css/03-games.css",
   "./css/04-layout-responsive.css",
+  "./css/05-candy-carnival.css",
   "./js/01-core.js",
   "./js/02-progress.js",
   "./js/03-audio.js",
@@ -54,8 +55,17 @@ self.addEventListener("install", (event) => {
      can prompt the user to update first (see 23-init.js). The page
      sends SKIP_WAITING only after the user taps "Update now". */
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      /* cache: "reload" bypasses the browser's HTTP cache. Dev servers like
+         `python -m http.server` send no Cache-Control, and Chrome's heuristic
+         HTTP cache can otherwise feed stale bytes into the precache. */
+      Promise.all(CORE_ASSETS.map((url) =>
+        fetch(url, { cache: "reload" }).then((res) => {
+          if (!res || !res.ok) throw new Error("precache failed: " + url + " (" + (res && res.status) + ")");
+          return cache.put(url, res);
+        })
+      ))
+    )
   );
 });
 
@@ -87,7 +97,7 @@ self.addEventListener("fetch", (event) => {
   // falling back to the cached app shell when offline.
   if (req.mode === "navigate") {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: "reload" })
         .then((res) => {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
@@ -109,10 +119,11 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Static assets: stale-while-revalidate.
+  // Static assets: stale-while-revalidate. The revalidation fetch also uses
+  // cache: "reload" so a heuristic HTTP cache can never re-poison the SW cache.
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {
-      const network = fetch(req)
+      const network = fetch(req, { cache: "reload" })
         .then((res) => {
           if (res && res.status === 200) {
             const copy = res.clone();

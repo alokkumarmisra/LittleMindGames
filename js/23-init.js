@@ -20,6 +20,10 @@ if (musicBtn) {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && window.speechSynthesis) {
     try { window.speechSynthesis.cancel(); } catch (e) {}
+  } else if (!document.hidden) {
+    /* The app may have been left open across midnight — refresh the daily
+       banner/streak so it doesn't keep showing yesterday's "X/3 done". */
+    updateDailyBanner();
   }
 });
 
@@ -121,6 +125,14 @@ function dismissSwUpdate() {
 }
 function applySwUpdate() {
   if (!swWaitingWorker) { dismissSwUpdate(); return; }
+  if (swWaitingWorker.state !== "installed") {
+    /* The worker already moved past "installed" — e.g. another tab applied
+       the update and this page was taken over by the new build (or it is
+       mid-activation). Posting SKIP_WAITING now would be a no-op with no
+       controllerchange to reload on, leaving a dead banner. Just dismiss. */
+    dismissSwUpdate();
+    return;
+  }
   swUpdateAccepted = true; /* controllerchange below reloads only after this */
   dismissSwUpdate();
   swWaitingWorker.postMessage({ type: "SKIP_WAITING" });

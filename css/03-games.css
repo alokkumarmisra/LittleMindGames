@@ -21,7 +21,7 @@
   }
   .splash-part {
     cursor: pointer;
-    transition: fill 0.3s;
+    transition: fill 0.3s, stroke 0.3s;
   }
 
   /* === Shadow === */
@@ -55,9 +55,14 @@
     width: clamp(60px, 14vw, 90px);
     height: clamp(60px, 14vw, 90px);
     border-radius: 50%;
-    /* darkened "shadow" of the colour — still distinguishable by hue */
-    filter: brightness(0.35) saturate(1.3) opacity(0.9);
-    border: 3px dashed #999;
+    /* Darkened "shadow" of the colour — but clearly visible. The old
+       near-black filter made every option look black (worst for
+       black/brown/purple) so kids couldn't tell them apart. 0.6 keeps a
+       shadow feel while hues stay readable; the white ring + soft drop
+       shadow lift each circle off the background. */
+    filter: brightness(0.6) saturate(1.2);
+    border: 3px solid rgba(255,255,255,0.85);
+    box-shadow: 0 6px 0 rgba(58,75,115,0.18), 0 0 0 3px rgba(58,75,115,0.10);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -613,6 +618,11 @@
     background: linear-gradient(180deg, #ff9ad5, #ff5d8f);
     font-family: "Noto Sans Devanagari", "Mangal", "Kohinoor Devanagari", sans-serif;
     font-size: clamp(34px, 8vw, 60px) !important;
+  }
+  /* Hero tile showing a Devanagari letter needs the Devanagari face too */
+  .letter-hero.hindi-hero {
+    font-family: "Noto Sans Devanagari", "Mangal", "Kohinoor Devanagari", sans-serif;
+    text-transform: none;
   }
   .hindi-word .w-text {
     font-family: "Noto Sans Devanagari", "Mangal", "Kohinoor Devanagari", sans-serif;

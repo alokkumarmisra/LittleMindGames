@@ -58,9 +58,11 @@ function startBPerim() { quizStart({ mode: "b-perim", title: "Perimeter", hint: 
 }}); }
 function startBData() { quizStart({ mode: "b-data", title: "Data Chart", hint: "Which bar is the tallest?", winTitle: "Data detective! 📊", gen() {
   const items = ["🍎 Apples", "🍌 Bananas", "🍇 Grapes"];
-  const heights = shuffle([35, 55, 75]);
+  const heights = shuffle([45, 70, 95]);
   const correct = items[heights.indexOf(Math.max(...heights))];
-  const stage = items.map((it, i) => '<div style="text-align:center"><div class="quiz-bar" style="width:44px;height:' + heights[i] + 'px;background:#82dfa3"></div>' + it + "</div>").join("");
+  /* Slim vertical bars (quiz-vbar) bottom-aligned on one baseline by the
+     quiz-barchart flex container — never the 999px-radius .quiz-bar pill. */
+  const stage = '<div class="quiz-barchart">' + items.map((it, i) => '<div class="quiz-bcol"><div class="quiz-vbar" style="height:' + heights[i] + 'px"></div><span class="quiz-blabel">' + it + "</span></div>").join("") + "</div>";
   return { prompt: "Which bar is the TALLEST?", stage, options: wordOpts(correct, items, 3), correct, speak: "Which bar is the tallest?" };
 }}); }
 function startBLogic2() { quizStart({ mode: "b-logic2", title: "Logic Puzzle", hint: "Think step by step!", winTitle: "Logic legend! 🧠", gen() {

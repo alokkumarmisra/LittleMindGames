@@ -27,6 +27,9 @@ function nextAlphabet() {
   if (abMode === "recognize") {
     $("ab-prompt").textContent = `Tap the letter ${abLetter}! 👆`;
     speak(`Find the letter ${abLetter}`);
+    /* Golden hero tile with the target letter — never leave the screen
+       blank between the prompt and the letter buttons. */
+    slot.innerHTML = `<div class="letter-hero">${abLetter}</div>`;
   } else {
     $("ab-prompt").textContent = `Which word starts with ${abLetter}? 👇`;
     const word = pickWordStartingWith(abLetter);

@@ -33,6 +33,9 @@ function nextHindi() {
   if (hiMode === "recognize") {
     $("hi-prompt").textContent = `Tap the letter ${hiLetter[0] }! 👆`;
     speakHindi(`वर्ण ${hiLetter[0]} ढूँढो`);
+    /* Golden hero tile with the target अक्षर (Devanagari face) — the
+       screen must never be blank between prompt and the letter buttons. */
+    slot.innerHTML = `<div class="letter-hero hindi-hero">${hiLetter[0]}</div>`;
   } else {
     $("hi-prompt").textContent = `Which letter is for ${hiLetter[1]}? 👇`;
     slot.innerHTML =
@@ -113,7 +116,7 @@ function nextTeen() {
   $("tn-round").textContent = `Round ${tnRound} / ${TN_ROUNDS}`;
   $("tn-prompt").textContent = "One full box means 10! How many in all? 👇";
 
-  // extra = 1..9  →  total = 11..20
+  // extra = 1..10  →  total = 11..20
   const extra = 1 + ((Math.random() * 10) | 0); /* 1..10 → totals 11..20 */
   tnTotal = 10 + extra;
   const kind = pick(OBJECTS);

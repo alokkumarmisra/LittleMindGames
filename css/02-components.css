@@ -112,6 +112,9 @@
     height: clamp(72px, 17vw, 128px);
     border-radius: 50%;
     border: none;
+    /* safety net: every option button gets a candy background, so a builder
+       that forgets its c0/c1/c2/c3 class can never render white-on-white */
+    background: linear-gradient(180deg, #a9e88f, #58c878 60%, #3da84e);
     font-family: inherit;
     font-size: clamp(30px, 7.5vw, 56px);
     font-weight: bold;
@@ -148,6 +151,7 @@
   .opt.c0 { background: linear-gradient(180deg, #ff9ad5, #f76ab8 60%, #e0559f); }
   .opt.c1 { background: linear-gradient(180deg, #7ed6ff, #3aa0e8 60%, #2f8bd0); }
   .opt.c2 { background: linear-gradient(180deg, #ffd76e, #ffab2e 60%, #f09a1f); }
+  .opt.c3 { background: linear-gradient(180deg, #a9e88f, #58c878 60%, #3da84e); }
   .opt.letter {
     border-radius: 24px;
     background: linear-gradient(180deg, #b98bff, #9457e8);

@@ -60,7 +60,10 @@ function startLWordLen() { quizStart({ mode: "l-wordlen", title: "Word Length", 
 }}); }
 function startLSentence() { quizStart({ mode: "l-sentence", title: "Sentence Start", hint: "Sentences start with a capital letter!", winTitle: "Sentence star! ✍️", gen() {
   const [w, e] = pick(Q_WORDS);
-  const others = pickFrom(Q_WORDS.filter((x) => x !== [w, e]).map((x) => x[0].toLowerCase()), 2);
+  /* Exclude the same word by name — comparing x !== [w, e] against a fresh
+     array literal is always true, which let a lowercase twin of w (e.g.
+     "cat" next to "CAT") become a distractor that is marked wrong. */
+  const others = pickFrom(Q_WORDS.filter((x) => x[0] !== w).map((x) => x[0].toLowerCase()), 2);
   return { prompt: "Which word can START a sentence?", stage: '<div class="qbig">' + e + "</div>", options: wordOpts(w, [w, ...others], 3), correct: w, speak: "Which word can start a sentence?" };
 }}); }
 function startLHindi2() { quizStart({ mode: "l-hindi2", title: "Hindi Vowels 2", hint: "Tap the Hindi vowel shown!", winTitle: "Hindi vowel hero! 🕉️", gen() {

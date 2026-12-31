@@ -5,7 +5,7 @@
 function startC2Name() { quizStart({ mode: "c2-name", title: "Color Name", hint: "Tap the color that matches the name!", winTitle: "Color name champ! 🎨", gen() {
   const [name, hex] = pick(COLORS);
   const others = pickFrom(COLORS.filter((x) => x[0] !== name), 2);
-  return { prompt: "Tap the color: " + name, stage: '<div class="qbig">' + name + "</div>", options: shuffle([name, ...others.map((x) => x[0])]).map((n) => qOpt(n, n, { style: "background:" + colorName(n) + ";color:#fff;font-weight:700" })), correct: name, speak: "Tap the color " + name };
+  return { prompt: "Tap the color: " + name, stage: '<div class="qbig">' + name + "</div>", options: shuffle([name, ...others.map((x) => x[0])]).map((n) => qOpt(n, n, { style: "background:" + colorName(n) + ";font-weight:700" })), correct: name, speak: "Tap the color " + name };
 }}); }
 function startC2What() { quizStart({ mode: "c2-what", title: "What Color?", hint: "What color is the big swatch?", winTitle: "Color spotter! 👀", gen() {
   const [name, hex] = pick(COLORS);
@@ -32,7 +32,7 @@ function startCCool() { quizStart({ mode: "c2-cool", title: "Cool Colors", hint:
 }}); }
 function startCBright() { quizStart({ mode: "c2-bright", title: "Bright or Dark", hint: "Tap the BRIGHT color!", winTitle: "Bright light boss! 💡", gen() {
   const [name] = pick(COLORS.slice(0, 6));
-  return { prompt: "Tap the BRIGHT " + name + "!", stage: '<div class="qbig">💡</div>', options: shuffle([qOpt("Bright", "Bright", { style: "background:" + colorName(name) + ";color:#fff;font-weight:700" }), qOpt("Dark", "Dark", { style: "background:#3a3a3a;color:#fff;font-weight:700" }), qOpt("White", "White", { style: "background:#fff;color:#333;font-weight:700" })]), correct: "Bright", speak: "Tap the bright color." };
+  return { prompt: "Tap the BRIGHT " + name + "!", stage: '<div class="qbig">💡</div>', options: shuffle([qOpt("Bright", "Bright", { style: "background:" + colorName(name) + ";font-weight:700" }), qOpt("Dark", "Dark", { style: "background:#3a3a3a;font-weight:700" }), qOpt("White", "White", { style: "background:#fff;font-weight:700" })]), correct: "Bright", speak: "Tap the bright color." };
 }}); }
 function startC2Object() { quizStart({ mode: "c2-object", title: "Object Colors", hint: "What color is the object?", winTitle: "Object color expert! 🎯", gen() {
   const [obj, color] = pick(Q_COLOR_OBJECTS);

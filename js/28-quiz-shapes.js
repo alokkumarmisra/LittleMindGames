@@ -23,7 +23,7 @@ function startSNames() { quizStart({ mode: "s-names", title: "Shape Names", hint
 function startSSides() { quizStart({ mode: "s-sides", title: "Count Sides", hint: "How many sides does the shape have?", winTitle: "Side counter! 📐", gen() {
   const data = [["Triangle", 3, "polygon(50% 0,100% 100%,0 100%)"], ["Square", 4, ""], ["Rectangle", 4, "inset(20% 0 20% 0 round 8px)"], ["Pentagon", 5, "polygon(50% 0,100% 38%,81% 100%,19% 100%,0 38%)"], ["Hexagon", 6, "polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)"]];
   const [name, sides, clip] = pick(data);
-  const stage = '<div style="width:110px;height:110px;background:#3aa0e8;border-radius:8px' + (clip ? ';clip-path:' + clip : "") + '"></div>';
+  const stage = '<div style="width:110px;height:110px;background:#3aa0e8;border-radius:10px' + (clip ? ';clip-path:' + clip : "") + '"></div>';
   return { prompt: "How many sides does a " + name + " have?", stage, options: numOpts(sides, 3, 6), correct: sides, speak: "How many sides does a " + name + " have?" };
 }}); }
 function startSCorners() { quizStart({ mode: "s-corners", title: "Count Corners", hint: "How many corners?", winTitle: "Corner counter! 🔲", gen() {

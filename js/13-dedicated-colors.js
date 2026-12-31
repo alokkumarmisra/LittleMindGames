@@ -40,6 +40,13 @@ function nextColor() {
   } else {
     $("cf-prompt").textContent = `Tap the ${cfColor[0]} one! 👆`;
     speak(`Find the color ${cfColor[0]}`);
+    /* Visual anchor for the word: the same wobbly blob the "name" rounds
+       show, painted in the target colour — the screen must never be blank
+       between the prompt and the swatch buttons. */
+    const blob = document.createElement("div");
+    blob.className = "color-blob";
+    blob.style.background = cfColor[1];
+    stage.appendChild(blob);
     const others = shuffle(COLORS.filter(c => c[0] !== cfColor[0]).map(c => c[0])).slice(0, 2);
     renderOptions("cf-options", shuffle([cfColor[0], ...others]), answerColorFind, colorFindOpt());
   }
@@ -164,7 +171,7 @@ function nextColorSplash() {
     const b = document.createElement("button");
     b.className = "opt";
     b.style.background = v;
-    b.style.color = "#fff";
+    optTextOn(b, (COLORS.find((c) => c[0] === v) || [null, "#fff"])[1]);
     b.style.textTransform = "capitalize";
     b.style.fontSize = "clamp(16px,4vw,24px)";
     return b;
@@ -180,7 +187,10 @@ function answerCs(name, btn, e) {
     yayFb("cs-fb", `${csTarget}! ${pick(PRAISE)}`);
     speak(`Yes! ${csTarget}!`);
     const hex = COLORS.find(c => c[0] === csTarget)[1];
-    qsa("#cs-stage .splash-part").forEach(p => { p.style.fill = hex; p.style.stroke = "none"; });
+    /* Paint every part: fill for shapes AND stroke for <line> parts (rays,
+       legs, antennae, stems) — lines render only via stroke, so blanking it
+       would make them vanish instead of getting painted. */
+    qsa("#cs-stage .splash-part").forEach(p => { p.style.fill = hex; p.style.stroke = hex; });
     later(() => {
       csRound++;
       if (csRound > CFS_ROUNDS) {
@@ -402,7 +412,7 @@ function onRainbow(btn) {
     const slot = $("rm-slots").children[rmTapped];
     slot.style.background = expected.hex;
     slot.style.borderColor = "none";
-    slot.style.color = "#fff";
+    optTextOn(slot, expected.hex);
     slot.textContent = expected.name;
     btn.classList.add("used");
     rmTapped++;
@@ -547,7 +557,11 @@ function nextColorMaze() {
   if (cmPrompt) cmPrompt.textContent = `Follow the ${cmTargetColor.toLowerCase()} path! Tap only ${cmTargetColor.toLowerCase()}! 🔴`;
   const gridSize = 25;
   const cellColors = [];
-  for (let i = 0; i < gridSize; i++) cellColors.push(pick(allNames));
+  /* Fill with NON-target colors first: otherwise random cells can already
+     be the target, inflating cmTotal beyond the intended 3-4 and scattering
+     "path" squares far from each other. */
+  const fillNames = allNames.filter(n => n !== cmTargetColor);
+  for (let i = 0; i < gridSize; i++) cellColors.push(pick(fillNames));
   const targetCount = 3 + ((Math.random() * 2) | 0);
   const spots = shuffle(Array.from({ length: gridSize }, (_, i) => i)).slice(0, targetCount);
   spots.forEach(idx => { cellColors[idx] = cmTargetColor; });
@@ -614,12 +628,13 @@ function nextColorBingo() {
   cbMarked = 0;
   const grid = $("cb-grid");
   grid.innerHTML = "";
-  const numColors = 6;
-  const usedColors = shuffle([...COLORS]).slice(0, numColors).map(c => c[0]);
+  /* 9 distinct colors for 9 cells: every called color maps to exactly one
+     cell, so "Bingo" never requires marking two identical squares. */
+  const usedColors = shuffle([...COLORS]).slice(0, 9).map(c => c[0]);
   for (let i = 0; i < 9; i++) {
     const cell = document.createElement("div");
     cell.className = "bingo-cell";
-    cell.dataset.color = usedColors[i % numColors];
+    cell.dataset.color = usedColors[i];
     cell.style.background = COLORS.find(x => x[0] === cell.dataset.color)[1];
     cell.addEventListener("click", () => onBingo(cell));
     grid.appendChild(cell);
@@ -631,7 +646,7 @@ function nextColorBingo() {
   cbCalled = usedColors[Math.floor(Math.random() * usedColors.length)];
   caller.textContent = `Called: ${cbCalled}`;
   caller.style.background = COLORS.find(x => x[0] === cbCalled)[1];
-  caller.style.color = "#fff";
+  optTextOn(caller, caller.style.background);
   grid.parentNode.insertBefore(caller, grid);
   speak(`Find all the ${cbCalled} cells!`);
 }
@@ -643,7 +658,7 @@ function onBingo(cell) {
     sndPop();
     cell.classList.add("marked");
     cell.textContent = "✓";
-    cell.style.color = "#fff";
+    optTextOn(cell, cell.style.background);
     cell.style.fontSize = "clamp(24px,6vw,36px)";
     cbMarked++;
     const realNeeded = [...$("cb-grid").children].filter(c => c.dataset.color === cbCalled).length;
@@ -711,7 +726,7 @@ function nextColorWheel() {
     const b = document.createElement("button");
     b.className = "opt";
     b.style.background = MIX_HEX[v];
-    b.style.color = "#fff";
+    optTextOn(b, MIX_HEX[v]);
     b.style.textTransform = "capitalize";
     b.style.fontSize = "clamp(16px,4vw,24px)";
     return b;
@@ -790,7 +805,7 @@ function nextColorPattern() {
     const b = document.createElement("button");
     b.className = "opt";
     b.style.background = MIX_HEX[v];
-    b.style.color = "#fff";
+    optTextOn(b, MIX_HEX[v]);
     b.style.textTransform = "capitalize";
     b.style.fontSize = "clamp(16px,4vw,24px)";
     return b;

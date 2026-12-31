@@ -29,7 +29,7 @@ function nextColorGuess() {
   renderOptions("cg-options", shuffle([cgAnswer, ...shuffle(CG_COLORS.filter(c=>c.name!==cgAnswer).map(c=>c.name)).slice(0,3)]), answerColorGuess, colorOpt);
   speak(`What color is the ${label}?`);
 }
-function colorOpt(v, i) { const b = document.createElement("button"); b.className = "opt"; b.textContent = v; return b; }
+function colorOpt(v, i) { const b = document.createElement("button"); b.className = "opt c" + i; b.textContent = v; return b; }
 function answerColorGuess(name, btn, e) {
   if (locked) return;
   if (name === cgAnswer) { locked = true; sndYay(); addStar(e); yayFb("cg-fb", `${name}! 🤔`); speak(name);
@@ -127,7 +127,7 @@ function nextColorSpeed() {
     if (c.name === csdAnswer.name) { locked = true; sndYay(); addStar(e); yayFb("csd-fb", `${c.name}! ⚡`); speak(c.name);
       later(() => { csdRound++; csdRound > 10 ? winGame("Speed Racer! ⚡", `You earned ${stars} star${stars===1?'s':''}!`) : nextColorSpeed(); }, 1000); }
     else { sndBoop(); ohFb("csd-fb", "Wrong color!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
-  }, (c) => { const b = document.createElement("button"); b.className = "opt c0"; b.style.background = c.hex; b.style.color = c.name === "White" ? "#333" : "#fff"; b.style.textShadow = "1px 1px 2px rgba(0,0,0,0.3)"; b.textContent = c.name; return b; });
+  }, (c) => { const b = document.createElement("button"); b.className = "opt c0"; b.style.background = c.hex; optTextOn(b, c.hex); b.textContent = c.name; return b; });
 }
 
 /* ============================================================

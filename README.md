@@ -5,8 +5,8 @@ An offline-first PWA of **180 educational games** (67 dedicated screens +
 and Class 1–5: numbers, letters, Hindi, colours, shapes, tracing, clock,
 money, fractions and more. Pure vanilla HTML / CSS / JavaScript — no build
 step, no framework, no server-side code. All 180 games are defined once in
-the `GAMES` registry in `base.js`; category grids, music, serials and
-back-navigation are derived from it.
+the `GAMES` registry in `js/08-games-data.js`; category grids, music, serials
+and back-navigation are derived from it.
 
 Kids can play free (six category grids) or follow a guided **My Class →
 Subject → Skill Path** flow: pick Class 0–5, then a subject, then work
@@ -20,9 +20,15 @@ with a streak, and the Class 4–5 **Superstars** games adapt their difficulty
 ## Run locally
 
 ```bash
-python -m http.server 8000   # then open http://localhost:8000
+python dev-server.py 8000   # then open http://localhost:8000
 # or: npm run serve
 ```
+
+Use `dev-server.py` rather than plain `python -m http.server`: it sends
+`Cache-Control: no-store`, so edits are always picked up. Plain http.server
+sends no cache headers, Chrome caches the files heuristically, and the
+service-worker update check can then keep seeing the *old* `sw.js` — updated
+builds stay invisible until caches are cleared by hand.
 
 The app is a static site; any static host works. The service worker
 registers automatically on `https://` (or `localhost`) and caches the
@@ -33,8 +39,8 @@ app shell for offline play.
 | File | Purpose |
 | --- | --- |
 | `index.html` | App shell: all screens and inline `onclick` handlers |
-| `base.js` | All game logic, sounds (Web Audio), speech, progress storage |
-| `styles.css` | All styling |
+| `js/01…30-*.js` | App logic, one numbered module each (core, progress, audio, voice, navigation, effects, helpers, GAMES registry, paths, daily, init, quiz engine + generators, dedicated games). Load order = file order; classic scripts share one global scope |
+| `css/01…04-*.css` | All styling (base, components, games, responsive) |
 | `sw.js` | Offline cache (bump `CACHE_NAME` when assets change) |
 | `manifest.json` | PWA manifest |
 | `icon-*.png` / `icon-*.svg` | App icons (PNG for install, SVG fallback) |
@@ -56,3 +62,11 @@ worker reference real files, and the game count matches the UI claims.
 - Progress (stars, completed games, certificate name) is stored only in
   `localStorage` under `littlemindgames-progress-v1`.
 - No analytics or tracking is loaded; the app works fully offline.
+- **Script load order matters.** Classic scripts run in `<script>` order and
+  share one global scope, but `const`/`let` bindings are *not* visible to
+  earlier scripts, and function declarations only land on `globalThis` when
+  their own file runs. `js/08-games-data.js` therefore cannot resolve the
+  starter functions defined in files 11–30 at load time — `GAME_STARTERS`
+  uses lazy getters (`get() { return globalThis[g.starter]; }`) so "Play
+  Again" and history restore resolve each starter on first access. Any new
+  cross-file lookup table must do the same.

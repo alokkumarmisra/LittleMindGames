@@ -101,11 +101,12 @@ function winGame(title, sub) {
   recordDailyCompletion(); updateDailyBanner();
   sndFanfare();
   burstConfetti(160);
-  speak("Hooray! You did it!");
   $("win-title").textContent = title;
   $("win-sub").textContent = sub;
   const gen = navGeneration;
-  later(() => { if (gen === navGeneration) { show("screen-win"); startStarPop(); } }, 500);
+  /* Speak AFTER show() — show() calls speechSynthesis.cancel(), so an
+     utterance fired here would be cut off ~500ms in, every single win. */
+  later(() => { if (gen === navGeneration) { show("screen-win"); startStarPop(); speak("Hooray! You did it!"); } }, 500);
 }
 
 /* ---------- win-screen mini game: Pop the Stars! ---------- */

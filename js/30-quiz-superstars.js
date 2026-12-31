@@ -68,7 +68,10 @@ function startSSentence() { quizStart({ mode: "s-sentence", title: "Punctuation 
   const data = [
     ["What is your name?", ["What is your name?", "What is your name", "What is your name!"]],
     ["I love reading books.", ["I love reading books.", "I love reading books", "i love reading books."]],
-    ["Wow, that was amazing!", ["Wow, that was amazing!", "Wow that was amazing", "Wow, that was amazing."]],
+    /* Third option must be UNAMBIGUOUSLY wrong: "Wow, that was amazing."
+       (period instead of !) is defensible punctuation, so a child tapping
+       it was marked wrong unfairly. A missing comma after "Wow" is not. */
+    ["Wow, that was amazing!", ["Wow, that was amazing!", "Wow that was amazing", "Wow that was amazing!"]],
     ["She runs every morning.", ["She runs every morning.", "She runs every morning", "she runs every morning."]]
   ];
   const [correct, opts] = pick(data);
@@ -161,7 +164,10 @@ function startSOdd2() { quizStart({ mode: "s-odd2", title: "Odd One Out Pro", hi
   const data = [
     ["🍎 🍎 🍎 🍇", "🍇", ["🍎", "🍇", "🍌"]],
     ["🐶 🐶 🐱 🐶", "🐱", ["🐶", "🐱", "🐘"]],
-    ["1 2 3 5", "5", ["1", "3", "5"]],
+    /* 2/4/6 are even, 7 is odd — one unambiguous odd-one-out. (The old
+       "1 2 3 5" row had TWO defensible answers: 5 breaks the run, but 1/3/5
+       are all odd and 2 the only even — a child tapping 2 was marked wrong.) */
+    ["2 4 6 7", "7", ["2", "4", "7"]],
     ["🚗 🚗 🛫 🚗", "🛫", ["🚗", "🛫", "🚂"]]
   ];
   const [stage, correct, pool] = pick(data);

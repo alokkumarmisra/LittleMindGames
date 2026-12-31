@@ -181,15 +181,16 @@ function nextLogic() {
   $("lg-round").textContent = `Round ${lgRound} / ${LG_ROUNDS}`;
 
   // difficulty ramps: +1 → +2 → +5 → +10 → countdown
-  let step, start, len;
-  if (lgRound <= 2)      { step = 1;  start = 1 + ((Math.random() * 8) | 0);  len = 4; }
-  else if (lgRound <= 4) { step = 2;  start = 1 + ((Math.random() * 6) | 0);  len = 4; }
-  else if (lgRound <= 6) { step = 5;  start = ((Math.random() * 4) | 0);      len = 4; }
-  else                   { step = 10; start = 10 + ((Math.random() * 5) | 0); len = 4; }
+  let step, start, len, down = false;
+  if (lgRound <= 2)      { step = 1;  start = 1 + ((Math.random() * 8) | 0);   len = 4; }
+  else if (lgRound <= 4) { step = 2;  start = 1 + ((Math.random() * 6) | 0);   len = 4; }
+  else if (lgRound <= 6) { step = 5;  start = ((Math.random() * 4) | 0);       len = 4; }
+  else if (lgRound <= 8) { step = 10; start = 10 + ((Math.random() * 5) | 0);  len = 4; }
+  else                   { step = 5;  start = 25 + ((Math.random() * 20) | 0); len = 4; down = true; }
 
   const seq = [];
-  for (let i = 0; i < len; i++) seq.push(start + i * step);
-  lgAnswer = start + len * step;
+  for (let i = 0; i < len; i++) seq.push(down ? start - i * step : start + i * step);
+  lgAnswer = down ? start - len * step : start + len * step;
 
   const row = $("lg-row");
   row.innerHTML = "";
@@ -205,9 +206,11 @@ function nextLogic() {
   q.textContent = "?";
   row.appendChild(q);
 
-  $("lg-prompt").textContent = lgRound >= 7
-    ? "The train is going UP. What comes next? 🚂"
-    : "What comes next in the train? 🚂";
+  $("lg-prompt").textContent = down
+    ? "The train is going DOWN. What comes next? 🚂"
+    : lgRound >= 7
+      ? "The train is going UP. What comes next? 🚂"
+      : "What comes next in the train? 🚂";
 
   // distractors: nearby numbers that are NOT already on the train and
   // NOT the answer (a distractor equal to a train number confuses kids)

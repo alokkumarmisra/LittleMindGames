@@ -1372,51 +1372,12 @@ button { -webkit-tap-highlight-color: transparent; }
   align-items: stretch;
   margin: 0;
 }
-/* Game cards: puffy white tiles matching the category cards */
-:is(#screen-numbers, #screen-letters, #screen-color-cat, #screen-shapes-cat, #screen-bigkids) .game-card {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-rows: auto 1fr;
-  grid-template-areas: "art play" "info info";
-  align-items: start;
-  justify-content: stretch;
-  justify-items: stretch;
-  text-align: left;
-  gap: 5px 6px;
-  min-height: clamp(94px, 12.2dvh, 114px);
-  height: 100%;
-  padding: 9px 10px 8px;
-  border: 2px solid #fff;
-  border-radius: 22px;
-  color: var(--ink);
-  font-family: var(--font-body);
-  background-color: #fff;
-  background-image: linear-gradient(160deg, #FFFFFF 0%, var(--gc-soft, #F3F8FF) 100%);
-  background-origin: border-box;
-  background-clip: border-box;
-  box-shadow: 0 5px 0 rgba(52, 75, 115, .09), 0 10px 18px rgba(52, 75, 115, .11), inset 0 2px 0 rgba(255, 255, 255, .95);
-  transition: transform .14s ease, box-shadow .14s ease, filter .14s ease;
-  animation: none;
-  transform: none;
-  overflow: hidden;
-  cursor: pointer;
-}
-:is(#screen-numbers, #screen-letters, #screen-color-cat, #screen-shapes-cat, #screen-bigkids) .game-card::before,
-:is(#screen-numbers, #screen-letters, #screen-color-cat, #screen-shapes-cat, #screen-bigkids) .game-card::after {
-  content: none;
-  display: none;
-}
-:is(#screen-numbers, #screen-letters, #screen-color-cat, #screen-shapes-cat, #screen-bigkids) .game-card:hover {
-  transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 8px 0 rgba(52, 75, 115, .08), 0 16px 26px rgba(52, 75, 115, .16), inset 0 2px 0 rgba(255, 255, 255, .95);
-  filter: saturate(1.04);
-  z-index: 2;
-}
-:is(#screen-numbers, #screen-letters, #screen-color-cat, #screen-shapes-cat, #screen-bigkids) .game-card:active {
-  transform: translateY(2px) scale(.98);
-  box-shadow: 0 2px 0 rgba(52, 75, 115, .10), 0 5px 10px rgba(52, 75, 115, .10), inset 0 2px 0 rgba(255, 255, 255, .8);
-  filter: none;
-}
+/* Category pages share the ONE game-card design with the main menu and the
+   path / daily / superstars sub-menus: saturated candy gradients with the
+   glossy dome + shine and clay shadow (01-base.css), white labels (the
+   scoped rules in 05-candy-carnival.css). No tile overrides here — one
+   design everywhere. The unscoped .g-art / .g-info / .g-meta / .g-play
+   rules below style the card innards on every screen alike. */
 .game-card .g-art {
   grid-area: art;
   display: flex;
@@ -1441,22 +1402,6 @@ button { -webkit-tap-highlight-color: transparent; }
   gap: 3px;
   min-width: 0;
   width: 100%;
-}
-:is(#screen-numbers, #screen-letters, #screen-color-cat, #screen-shapes-cat, #screen-bigkids) .game-card .g-name {
-  font-family: var(--font-display);
-  font-size: clamp(12.2px, 3.2vw, 15px);
-  font-weight: 600;
-  line-height: 1.14;
-  color: #2F4B7C;
-  text-align: left;
-  text-shadow: none;
-  margin: 0;
-  width: 100%;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  word-break: break-word;
 }
 .game-card .g-meta {
   display: inline-flex;
@@ -1535,7 +1480,7 @@ button { -webkit-tap-highlight-color: transparent; }
   max-width: 100%;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(12.5px, 3.3vw, 16px);
+  font-size: clamp(15px, 4.1vw, 19px);
   color: #2F4B7C;
   white-space: nowrap;
   overflow: hidden;
@@ -1773,12 +1718,30 @@ button { -webkit-tap-highlight-color: transparent; }
   .nav-btn { min-height: 34px; padding: 0 7px; }
   .back-btn, .home-btn { min-height: 36px; padding: 0 10px; }
   .back-btn .nav-ic, .home-btn .nav-ic { width: 20px; height: 20px; font-size: 13px; }
+  /* Phone game topbars: Back / Home go icon-only (← and 🏠 plus aria-labels
+     keep them unmistakable, and Sound was already icon-only) so the grape
+     title nameplate gets room to be the hero of the bar. Wider screens
+     keep the labelled pills. */
+  .game-topbar .nav-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
   .text-link { font-size: 14px; padding: 9px 16px; }
   .topbar .stars, .hub-topbar .stars { padding: 4px 7px; font-size: 11.5px; }
   .topbar-right #music-btn.in-bar, .hub-topbar #music-btn.in-bar { width: 30px; height: 30px; font-size: 13px; }
   #screen-welcome, #screen-home, .cat-screen, #screen-more { padding-left: 8px; padding-right: 8px; }
-  .game-name { font-size: clamp(12px, 3.25vw, 13.5px); }
-  .game-round { font-size: 9.5px; }
+  /* badge sizing lives in 05 (.game-topbar .game-name wins on specificity);
+     kept in sync here so the two files never disagree */
+  .game-name { font-size: clamp(15px, 4.1vw, 19px); }
+  .game-round { font-size: clamp(10px, 2.7vw, 12px); }
 }
 @media (min-width: 768px) {
   .nav-btn { padding: 0 12px; min-height: 36px; font-size: 13px; gap: 5px; }
@@ -1966,13 +1929,30 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .shape-sort-area .shape-btn { flex: 0 0 auto; }
 
-/* Word answers inside round option tiles (colors, shapes, …):
-   shorter words stay big, longer labels step down and wrap neatly. */
-.opt:not(.dm-opt):not(.clock-opt) { padding: 2px 3px; }
-.opt.opt-word { line-height: 1.05; white-space: normal; overflow-wrap: anywhere; }
-.opt.opt-w2 { font-size: clamp(14px, 3.9vw, 24px) !important; }
-.opt.opt-w3 { font-size: clamp(11px, 3.1vw, 19px) !important; }
-.opt.opt-w4 { font-size: clamp(9.5px, 2.75vw, 17px) !important; }
+/* Word answers (plurals, shape names, colour names, Data Chart labels, …):
+   full-width candy pills stacked one per row so long labels are ALWAYS
+   100% visible — kids read the word first, then tap. width:100% forces one
+   pill per flex row (vertical stack with the .options gap as margin); the
+   .screen.game prefix outspecs the fixed .opt width/height at every
+   breakpoint, and height:auto lets the pill grow with wrapped text instead
+   of clipping it (.opt is overflow:hidden). */
+.opt:not(.dm-opt):not(.clock-opt):not(.opt-word) { padding: 2px 3px; }
+.screen.game .opt.opt-word,
+.opt.opt-word {
+  width: 100%;
+  height: auto;
+  min-height: clamp(56px, 13vw, 84px);
+  padding: clamp(12px, 3vw, 18px) clamp(16px, 4.2vw, 30px);
+  border-radius: clamp(22px, 6vw, 34px);
+  box-sizing: border-box;
+  font-size: clamp(22px, 6vw, 32px) !important;
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-align: center;
+}
+/* Very long labels (9+ letters) step down slightly but stay readable */
+.opt.opt-word.opt-w4 { font-size: clamp(18px, 5vw, 27px) !important; }
 
 /* Rhyme Time answer cards keep their natural height and centre vertically */
 .rhyme-row { align-items: flex-start; align-content: center; }
@@ -2048,12 +2028,29 @@ button { -webkit-tap-highlight-color: transparent; }
   height: 26px; border-radius: 999px; background: #3aa0e8;
   border: 2px solid rgba(0, 0, 0, 0.1);
 }
+/* Data Chart: vertical bars are slim rectangles standing on a common
+   baseline — never pills (the 999px radius above belongs to the horizontal
+   length-comparison strips only). Columns are bottom-aligned, so every bar
+   sits on the same ground line with its fruit label underneath. */
+.quiz-barchart {
+  display: flex; align-items: flex-end; justify-content: center;
+  gap: clamp(14px, 4.5vw, 32px);
+}
+.quiz-bcol { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.quiz-vbar {
+  width: clamp(34px, 9vw, 46px);
+  border-radius: 10px 10px 3px 3px;
+  background: linear-gradient(180deg, #9be8b4, #58c878);
+  border: 2px solid rgba(31, 122, 60, 0.35);
+  box-shadow: 0 4px 0 rgba(31, 122, 60, 0.18), inset 0 2px 0 rgba(255, 255, 255, 0.5);
+}
+.quiz-blabel {
+  font-size: clamp(12px, 3.2vw, 15px); font-weight: 700; color: var(--ink);
+  white-space: nowrap;
+}
 .quiz-stage small { font-size: 13px; font-weight: 700; color: var(--ink); }
 
 /* ================== GAME SERIAL NUMBERS (1-30 per category) ================== */
-:is(#screen-numbers, #screen-letters, #screen-color-cat, #screen-shapes-cat, #screen-bigkids) .game-card {
-  position: relative;
-}
 .g-serial {
   position: absolute; right: 8px; bottom: 7px; z-index: 3;
   font-size: 11px; font-weight: 800; line-height: 1;
@@ -2191,6 +2188,7 @@ button, input, select, textarea {
 .opt.c0 { background: linear-gradient(180deg, #FF9AD5, #FF5D93 60%, #E23A72); }
 .opt.c1 { background: linear-gradient(180deg, #7ED6FF, #3AA0E8 60%, #1E7FC4); }
 .opt.c2 { background: linear-gradient(180deg, #FFE58A, #FFAB2E 60%, #E8860C); }
+.opt.c3 { background: linear-gradient(180deg, #B9E88F, #63BE4A 60%, #47923A); }
 .opt.letter { background: linear-gradient(180deg, #C9A3FF, #8B5CF0 60%, #6D3BD1); }
 .back-chip { background: linear-gradient(180deg, #6EC6FF, #3AA0E8 60%, #1E7FC4); color: #fff; }
 .more-chip { background: linear-gradient(180deg, #B98BFF, #8B5CF0 60%, #6D3BD1); color: #fff; }
@@ -2297,7 +2295,7 @@ button:active, .opt:active, .tile:active, .shape-btn:active, .eo-btn:active,
 .mc-btn:hover { transform:translateY(-1px); }
 .mc-btn:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.16); }
 .mc-btn-alt { background:#fff; color:#2F4B7C; }
-.class-grid, .subject-grid { width:100%; max-width:860px; }
+.class-grid, .subject-grid { width:100%; max-width:860px; margin-inline: auto; }
 .subject-grid { gap: 8px; }
 .class-card, .subject-card { display:flex; flex-direction:column; align-items:center; gap:6px; padding:20px 14px; border:0; border-radius:26px; cursor:pointer; font-family:var(--font-body, Nunito, sans-serif); color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.18); box-shadow:var(--shadow-soft, 0 10px 24px rgba(52,75,115,.12)); transition:transform .15s ease; }
 /* Subject cards are taller (roomier emoji/name/meta) for a beautified
@@ -2388,3 +2386,97 @@ button:active, .opt:active, .tile:active, .shape-btn:active, .eo-btn:active,
 .game-card.next-up { outline:4px solid #FFD23F; outline-offset:2px; }
 .g-next { position:absolute; top:8px; right:8px; background:#FFD23F; color:#2F4B7C; font-weight:800; font-size:12px; padding:3px 9px; border-radius:999px; z-index:2; }
 .game-card { position:relative; }
+
+/* ================== QUESTION + STAGE DEAD-CENTRE (all game screens) ==================
+   Before: the prompt hugged the topbar and any stage NOT in the "absorb the
+   free space" list (Color Mix circles, the shared quiz stage, most dedicated
+   stages) sat right under it — leaving a big empty hole above the guess bar.
+   Now the prompt carries an auto top margin, so the free space between the
+   topbar and the bottom guess bar splits evenly above the prompt and above
+   the options: the question and the thing you're guessing sit dead-centre on
+   every game screen. Auto margins resolve before flex-grow, so the listed
+   stages simply keep their natural height inside the centred group. Placed
+   at the end of the file so the short-viewport compact rules can't reset it. */
+.screen.game > .prompt { margin-top: auto; }
+/* The shared quiz screen wraps its content in .game-body (no CSS of its own):
+   make it fill the screen as a flex column so the same centring applies there
+   and the options tray keeps its bottom pin. align-items:center is essential:
+   a new flex context defaults to stretch, which pinned the max-width tray to
+   the LEFT edge on desktop (buttons hanging off the window's left side). */
+.screen.game > .game-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-height: 0;
+}
+.game-body > .prompt { margin-top: auto; }
+
+/* ================== WIDE GAME TOPBAR ==================
+   The title nameplate needs room to shine: the game screen sheds side
+   padding, the topbar hugs the screen edges, Back/Home slide into the left
+   corner and Sound/Music into the right corner — widening the centre column
+   for the game name. Placed at the end of the file so every padding rule
+   above (including the ≤400px and ≤620px-height compaction rules) loses. */
+.screen.game { padding-left: 6px; padding-right: 6px; }
+.screen.game .topbar { padding-left: 3px; padding-right: 3px; gap: 2px; }
+.screen.game .topbar .topbar-left,
+.screen.game .topbar .topbar-right { gap: 4px; }
+
+/* ================== HIDE "PLAY GAMES" (user request, v48) ==================
+   The subject screen's ▶ Play Games button is hidden. Both the button AND
+   its .play-games-note wrapper are hidden so no stray vertical margin is
+   left behind. Placed at the end so the gradient rule above can't keep it
+   visible. The openPlayGames() function stays in the JS in case it's ever
+   re-enabled — just delete this rule. */
+.play-games-btn,
+.play-games-note { display: none; }
+
+/* ================== TABLET / iPad POLISH (v53) ==================
+   1) Word pills: on phones they stack full-width (v39) and that is perfect.
+      On tablet/iPad the same rule stretched them to ~700px — a 5-letter
+      word on a 700px slab. From 600px up, cap them at 480px; the tray's
+      justify-content:center keeps them balanced. Phones unchanged.
+   2) Tracing: at 768x1024 the canvas grew taller and the letter row's
+      bottom clipped 5px off the screen. Cap the canvas in the tablet-only
+      width band (768-1023) so desktop/laptop rules (min-width:1024) and
+      landscape phones keep their own sizing. */
+@media (min-width: 600px) {
+  .screen.game .opt.opt-word,
+  .opt.opt-word { width: min(100%, 480px); }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .screen.game .trace-wrap { width: min(80vw, 360px); }
+}
+
+/* ================== FEEDBACK OVERLAY (v54, placement rules v57–v58) ==================
+   Rule: success/retry messages must never move, minimise or resize the
+   stage, and (v58) must never cover the objects the child has to guess or
+   judge — stage content, answer buttons, the question or the nav bar.
+   Before: .feedback was an in-flow strip between the stage and the
+   options; when its text appeared it grew taller than the reserved
+   min-height, the flex:1 stage shrank to compensate (v45 centring)
+   and the word/puzzle jumped upwards.
+   Now: the feedback is ALWAYS out of flow — position:absolute means
+   zero layout impact whether the message is shown or not — and
+   js/06-effects.js (overlayFb) picks the first collision-free anchor:
+   above the bottom options row (quiz, Word Bug), below stretched-box
+   content, above the prompt (bottom-heavy screens) or below the stage
+   content (grid games). Centring uses the standalone `translate`
+   property (not transform) because the .feedback.yay pop-in
+   keyframes animate transform, which would otherwise override the
+   centring mid-animation. */
+.screen.game .feedback,
+.screen.game .fb {
+  position: absolute;
+  left: 50%;
+  top: auto;
+  translate: -50% -50%;
+  width: max-content;
+  max-width: min(92vw, 760px);
+  margin: 0;
+  z-index: 40;
+  pointer-events: none;
+  text-align: center;
+}

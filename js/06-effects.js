@@ -118,17 +118,129 @@ function clearFb(id) {
   fb.textContent = "";
   fb.className = "feedback";
 }
+/* ---------------- feedback overlay (v54, placement v58) ----------------
+   Rule: success/retry messages never move the stage (out of flow via CSS,
+   04-layout-responsive.css "FEEDBACK OVERLAY") and (v58) never cover the
+   objects the child must guess or judge. overlayFb picks the first
+   collision-free anchor: above the bottom answer cluster, below cluster
+   content, above the prompt or below stage content. Games whose stage is
+   not in the list fall back to the legacy in-DOM placement. */
+const FB_STAGES = [
+  ".word-row", ".quiz-stage", ".object-area", ".add-area", ".seq-row", ".tile-grid",
+  ".mem-grid", ".odd-grid", ".maze-grid", ".bingo-grid", ".vowel-grid", ".strip-grid",
+  ".math-array", ".ten-box", ".money-row", ".pattern-row", ".color-pattern-row",
+  ".logic-row", ".cmp-row", ".eo-row", ".pv-row", ".build-pat-row", ".shape-sort-area",
+  ".puzzle-stage", ".fraction-stage", ".logic-grid", ".num-grid", ".shape-build-stage",
+  ".symmetry-stage", ".shape-maze-grid", ".shape-mem-grid", ".sort-area", ".rm-picks",
+  ".rm-slots", ".wb-tiles", ".fill-row", ".rhyme-row", ".trace-wrap",
+  /* v56: remaining stage shapes found by a full 78-screen audit — every
+     game screen's feedback must have an overlayable stage sibling. */
+  ".compare-row", ".color-splash-stage", ".shadow-stage", ".wheel-stage", ".shape-stage",
+  ".board-grid", ".case-hero-slot", ".clock-face", ".teen-area",
+  /* class-less stage containers (JS renders the round content into them) */
+  "#ab-hero-slot", "#cf-stage", "#cg-stage", "#cmx-stage", "#csd-stage", "#hs-stage",
+  "#hi-hero-slot", "#sprt-hero-slot", "#tbl-array-slot", "#nb-hero-slot", "#dv-hero-slot"
+];
+/* Bottom "control clusters" — answer rows the message must sit clear of.
+   First match in the screen wins (v58). */
+const FB_CLUSTERS = [".options", ".rhyme-row", ".eo-row", ".rm-picks", ".trace-controls"];
+function overlayFb(fb) {
+  if (!fb || !fb.parentElement) return false;
+  const screen = fb.closest(".screen");
+  if (!screen) return false;
+  let stage = null;
+  for (const sel of FB_STAGES) {
+    const t = screen.querySelector(sel);
+    if (t && t.parentElement === fb.parentElement && t !== fb) { stage = t; break; }
+  }
+  if (!stage) return false;
+  /* v58 (user rule): the message must NEVER cover the objects the child has
+     to guess or judge — stage content, answer buttons, the question, the nav
+     bar. Reference box = fb.offsetParent (the real containing block; on the
+     quiz screen that is .game-body, not .screen). Candidates are tried in
+     order and the first rect that — after clamping to the screen — collides
+     with nothing protected wins:
+       C1 above the bottom cluster (quiz/Word Bug: the gap above the options)
+       C4 below the cluster's content (empty space inside a stretched box,
+          e.g. under the EVEN/ODD buttons)
+       C2 above the prompt (bottom-heavy screens: More or Less, Rainbow,
+          Color Sort, Tracing — the question sits low, the sky is empty)
+       C3 below the stage content (grid games: cells are top-packed inside
+          the stretched grid, leaving a wide empty band underneath) */
+  const host = fb.offsetParent || screen;
+  const h = host.getBoundingClientRect();
+  const sy = (v) => v - h.top + (host.scrollTop || 0); /* viewport y -> host y */
+  const scr = screen.getBoundingClientRect();
+  const topbar = screen.querySelector(".topbar");
+  const prompt = screen.querySelector(".prompt");
+  const kidsOf = (el) => (el && el.children.length) ? [...el.children] : (el ? [el] : []);
+  /* Protected content rects (viewport coords). Boxes are represented by
+     their children, never the box itself — a stretched .eo-row is mostly
+     empty and C4 must be allowed to live inside it. */
+  const prot = [];
+  const addRect = (el) => {
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) prot.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
+  };
+  addRect(topbar);
+  addRect(prompt);
+  kidsOf(stage).forEach(addRect);
+  const root = fb.parentElement;
+  for (const kid of root.children) {
+    if (kid === fb || kid === topbar || kid === prompt || kid === stage) continue;
+    kidsOf(kid).forEach(addRect);
+  }
+  const fbW = fb.offsetWidth || 200, fbH = fb.offsetHeight || 40;
+  const fbL = h.left + h.width / 2 - fbW / 2;
+  const minY = scr.top + 4, maxY = scr.bottom - 4 - fbH;
+  const clean = (t) => {
+    const b = t + fbH;
+    return !prot.some((p) => fbL < p.r && p.l < fbL + fbW && t < p.b && p.t < b);
+  };
+  const cands = [];
+  let cluster = null;
+  for (const sel of FB_CLUSTERS) { const c = screen.querySelector(sel); if (c) { cluster = c; break; } }
+  if (cluster) {
+    const anchor = cluster.querySelector("button") || cluster.firstElementChild || cluster;
+    const ar = anchor.getBoundingClientRect();
+    cands.push({ kind: "bottom", v: ar.top - 8 });
+    let kb = ar.bottom;
+    for (const k of cluster.children) kb = Math.max(kb, k.getBoundingClientRect().bottom);
+    cands.push({ kind: "top", v: kb + 8 });
+  }
+  if (prompt) cands.push({ kind: "bottom", v: prompt.getBoundingClientRect().top - 8 });
+  const sKids = kidsOf(stage);
+  /* Content bottom, NOT the stage box bottom: stretched stages (flex:1 grids,
+     word pills) have their box flush with the screen bottom while the cells /
+     word sit top- or centre-packed inside — C3 must clear the CONTENT. */
+  let sBottom = -Infinity;
+  for (const k of sKids) sBottom = Math.max(sBottom, k.getBoundingClientRect().bottom);
+  if (sBottom === -Infinity) sBottom = stage.getBoundingClientRect().bottom;
+  cands.push({ kind: "top", v: sBottom + 8 });
+  let best = null;
+  for (const c of cands) {
+    let t = c.kind === "bottom" ? c.v - fbH : c.v;
+    t = Math.max(minY, Math.min(t, maxY));
+    if (clean(t)) { best = t; break; }
+    if (best === null) best = t; /* keep first clamped candidate as fallback */
+  }
+  if (best === null) best = Math.max(minY, Math.min(sBottom + 8, maxY));
+  fb.style.top = Math.round(sy(best) + fbH / 2) + "px";
+  fb.style.margin = "0";
+  return true;
+}
 function yayFb(id, msg) {
   const fb = $(id);
-  placeFbAboveControls(fb);
   fb.textContent = msg;
   fb.className = "feedback yay";
+  if (!overlayFb(fb)) placeFbAboveControls(fb);
 }
 function ohFb(id, msg) {
   const fb = $(id);
-  placeFbAboveControls(fb);
   fb.textContent = msg;
   fb.className = "feedback oh";
+  if (!overlayFb(fb)) placeFbAboveControls(fb);
 }
 
 const PRAISE = ["Yes! 🎉","Amazing! 🌟","Great job! 🥳","You got it! 💖","Super! 🚀","Woohoo! 🎈"];

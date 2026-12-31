@@ -326,6 +326,10 @@ check("Superstars category: 30 band-4 quiz games covering all 6 subjects",
   games.filter((g) => g.category === "superstars").length === 30
   && games.filter((g) => g.category === "superstars").every((g) => g.screen === "screen-quiz" && g.bands.trim() === "4")
   && ["maths", "english", "hindi", "art", "shapes", "logic"].every((s) => games.some((g) => g.category === "superstars" && g.subject === s)));
+check("Spiral band model: non-Superstars show in intro class + next, every class non-empty",
+  games.filter((g) => g.category !== "superstars")
+    .every((g) => { const b = g.bands.split(",").map((x) => +x.trim()); return b.length === 2 && b[1] === b[0] + 1; })
+  && [0, 1, 2, 3, 4].every((band) => games.some((g) => g.bands.split(",").map(Number).includes(band))));
 check("Superstars wired: category screen, CATEGORY_SCREENS, home card and theme CSS",
   htmlIds.has("screen-superstars") && /superstars: "screen-superstars"/.test(js)
   && /onclick="showCategory\('superstars'\)"/.test(html) && /data-grid="superstars"/.test(html)
@@ -354,8 +358,133 @@ check("All 30 Superstars starters are adaptive quiz games",
   games.filter((g) => g.category === "superstars").every((g) => new RegExp(`function ${g.starter}\(\).*?adaptive: true`, "s").test(js)));
 check("Adaptive quiz keeps the 10-round no-fail-retry model",
   /const QUIZ_ROUNDS = 10/.test(js) && /Try again!/.test(js) && !/quizLevel/.test(js.match(/function quizAnswer[\s\S]*?\n\}/)?.[0] || "") === false);
-check("service worker cache bumped for scroll + update prompt",
-  /CACHE_NAME\s*=\s*"littlemindgames-v30"/.test(sw));
+check("service worker cache bumped (v61: app-wide ink contrast guarantee)",
+  /CACHE_NAME\s*=\s*"littlemindgames-v61"/.test(sw));
+check("feedback is an out-of-flow overlay centred via the translate property (v54)",
+  /FEEDBACK OVERLAY \(v54/.test(css)
+  && /\.screen\.game \.feedback,\s*\.screen\.game \.fb \{[^}]*position: absolute;[^}]*translate: -50% -50%;[^}]*pointer-events: none;/.test(css));
+check("yayFb/ohFb anchor the message out-of-flow so the stage never moves (v54)",
+  /const FB_STAGES = \[/.test(js)
+  && /function overlayFb\(fb\) \{/.test(js)
+  && /fb\.offsetParent/.test(js)
+  && (js.match(/if \(!overlayFb\(fb\)\) placeFbAboveControls\(fb\);/g) || []).length === 2
+  && !/placeFbAboveControls\(fb\);\s*\n\s*fb\.textContent/.test(js));
+/* v58 (user rule): the message must never cover the objects to guess/judge.
+   overlayFb tries anchors in order (above the bottom cluster → below cluster
+   content → above the prompt → below stage content) and picks the first
+   collision-free one; the old quiz-only #quiz-options branch is gone because
+   the generic ".options" cluster anchor reproduces it. */
+check("feedback placement is collision-aware and never covers game objects (v58)",
+  /const FB_CLUSTERS = \[/.test(js)
+  && /for \(const sel of FB_CLUSTERS\)/.test(js)
+  && /prot\.some\(/.test(js)
+  /* C3 measures the stage CONTENT bottom, not the stretched stage box —
+     grid games keep their empty band under the cells. */
+  && /let sBottom = -Infinity;/.test(js)
+  && !/quiz-options/.test(js.match(/function overlayFb\(fb\) \{[\s\S]*?\n\}/)?.[0] || ""));
+/* v59 (user): "Add Hundreds" printed 1400/600/1000 on the candy buttons and
+   the text was not clearly visible — white ink washed out on the light
+   yellow/green gradients. v60 (user): the v59 full-width pills for 4-digit
+   numbers broke symmetry next to short ones ("900") — numbers now stay
+   uniform squares and fitOptText() measures + shrinks the font so long
+   labels never clip. Word labels keep the opt-word pill (v39). */
+check("numbers stay uniform squares with measured font-fit; light candy keeps dark ink (v60)",
+  /function fitOptText\(b\) \{/.test(js)
+  && /b\.scrollWidth > b\.clientWidth/.test(js)
+  /* digits must NOT get the pill class any more (v59 regression guard) */
+  && /label\.match\(\/\\p\{L\}\/gu\)/.test(js)
+  && (js.match(/fitOptText\(b\);/g) || []).length >= 2
+  && /\.opt\.c2:not\(\[style\*="background" i\]\), \.opt\.c3:not\(\[style\*="background" i\]\) \{ color: #333;/.test(css));
+/* v61 (user): button.opt.c2 painted WHITE with hardcoded color:#fff was
+   white-on-white (Color Name / Color Find / Bright or Dark paint real
+   colours inline). inkOn() now guarantees readable ink on every inline-
+   painted option button: WCAG luminance of background vs current ink,
+   flip only when contrast < 2.5:1 — dark charcoal on light bgs, white on
+   dark ones. Class-painted candy keeps its validated CSS ink. */
+check("inline-painted option buttons get contrast-guaranteed ink (v61)",
+  /function wcagLum\(css\) \{/.test(js)
+  && /function inkOn\(el\) \{/.test(js)
+  && /ratio\(ink, lum\) >= 2\.5/.test(js)
+  && /const dark = lum > 0\.245;/.test(js)
+  /* hooked into BOTH option render paths + the show() sweep */
+  && (js.match(/inkOn\(b\);/g) || []).length >= 2
+  && /target\.querySelectorAll\("\.opt"\)\.forEach\(inkOn\)/.test(js)
+  /* no more hardcoded white ink on painted colour options */
+  && !/;color:#fff;font-weight:700"/.test(js)
+  /* light class-painted family (yellow pills/cards, green strip cells) */
+  && /\.opt\.clock-opt \{ color: #333;/.test(css)
+  && /\.rhyme-card\.c2 \{ color: #333;/.test(css)
+  && /\.strip-cell\.filled-cell \{ color: #333;/.test(css));
+/* v56 audit guard: every game screen that shows a feedback message must have
+   a stage container listed in FB_STAGES, so overlayFb anchors the message
+   over it instead of falling back to legacy DOM placement. Catches newly
+   added games whose stage shape was never registered. */
+const fbStageSels = (js.match(/const FB_STAGES = \[([\s\S]*?)\];/) || [, ""])[1]
+  .match(/"[^"]+"/g)?.map((s) => s.slice(1, -1)) || [];
+const screensWithFb = html.split(/(?=<div class="screen game[^"]*" id="screen-)/)
+  .filter((p) => /^<div class="screen game/.test(p) && /<div class="(?:feedback|fb)" id="/.test(p));
+const screenId = (p) => (p.match(/id="screen-([a-z0-9]+)"/) || [, "?"])[1];
+const uncoveredScreens = screensWithFb.filter((p) => !fbStageSels.some((s) =>
+  s[0] === "."
+    ? new RegExp(`class="[^"]*\\b${s.slice(1)}\\b`).test(p)
+    : p.includes(`id="${s.slice(1)}"`)
+)).map(screenId);
+check("every game screen with a feedback strip has an FB_STAGES stage (v56)",
+  fbStageSels.length >= 48 && screensWithFb.length === 68 && uncoveredScreens.length === 0,
+  `sels=${fbStageSels.length} screens=${screensWithFb.length} uncovered=${uncoveredScreens.join(",")}`);
+check("word pills cap at 480px from 600px up and tracing canvas is capped on tablets only",
+  /@media \(min-width: 600px\) \{\s*\.screen\.game \.opt\.opt-word,\s*\.opt\.opt-word \{ width: min\(100%, 480px\); \}/.test(css)
+  && /@media \(min-width: 768px\) and \(max-width: 1023px\) \{\s*\.screen\.game \.trace-wrap \{ width: min\(80vw, 360px\); \}/.test(css));
+check("class + subject grids are centred inside .cat-inner on wide screens",
+  /\.class-grid, \.subject-grid \{ width:100%; max-width:860px; margin-inline: auto; \}/.test(css));
+check("Shadow Colors options stay visible: no near-black filter, white ring border",
+  /filter: brightness\(0\.6\) saturate\(1\.2\);/.test(css)
+  && !/brightness\(0\.35\)/.test(css)
+  && /\.shadow-opt \{[^}]*border: 3px solid rgba\(255,255,255,0\.85\);/.test(css)
+  && /\.shadow-opt\.correct-shadow \{[^}]*filter: none;/.test(css));
+check("find/recognize rounds always show a visual anchor (blob or hero letter)",
+  /blob\.className = "color-blob";\s*\n\s*blob\.style\.background = cfColor\[1\];\s*\n\s*stage\.appendChild\(blob\);\s*\n\s*const others/.test(js)
+  && /slot\.innerHTML = `<div class="letter-hero">/.test(js)
+  && /letter-hero hindi-hero/.test(js)
+  && /\.letter-hero\.hindi-hero \{/.test(css));
+check("game topbar hugs the edges so the centre column widens",
+  /\.screen\.game \{ padding-left: 6px; padding-right: 6px; \}/.test(css)
+  && /\.screen\.game \.topbar \{ padding-left: 3px; padding-right: 3px; gap: 2px; \}/.test(css));
+check("game prompts centre via auto margins and .game-body centres its children (desktop tray fix)",
+  /\.screen\.game > \.prompt \{ margin-top: auto; \}/.test(css)
+  && /\.screen\.game > \.game-body \{[^}]*display: flex;[^}]*flex-direction: column;[^}]*align-items: center;/.test(css)
+  && /\.game-body > \.prompt \{ margin-top: auto; \}/.test(css));
+check("game titles are big glossy nameplate badges, not 13px captions",
+  /\.game-topbar \.game-name \{[^}]*font-size: clamp\(15px, 4\.1vw, 19px\)[^}]*color: #fff[^}]*background: linear-gradient\(180deg, #C9A0F5/.test(css));
+check("phone game topbars go icon-only so the title nameplate can breathe",
+  /@media \(max-width: 400px\) \{[\s\S]*?\.game-topbar \.nav-label \{[\s\S]*?clip-path: inset\(50%\)/.test(css));
+check("game titles auto-shrink to stay fully visible (never ellipsized)",
+  /function fitGameName\(scope\)/.test(js) && /fitGameName\(target\)/.test(js));
+check("service worker never trusts the HTTP cache (precache, navigation and revalidation all use cache: reload)",
+  (sw.match(/cache: "reload"/g) || []).length >= 3
+  && !/cache\.addAll/.test(sw));
+check("menu-card labels (categories, classes, subjects) are white on candy gradients",
+  /\.cat-name, \.class-label, \.class-name, \.subject-name \{[^}]*color: #fff;/.test(css));
+check("game-card labels on EVERY menu screen (categories, path, daily, superstars) are white",
+  ["numbers", "letters", "color-cat", "shapes-cat", "bigkids", "path", "daily", "superstars"]
+    .every((s) => css.includes("#screen-" + s + " .game-card .g-name"))
+  && /#screen-superstars \.game-card \.g-name \{[^}]*color: #fff;/.test(css)
+  && ["numbers", "letters", "color-cat", "shapes-cat", "bigkids", "path", "daily", "superstars"]
+    .every((s) => css.includes("#screen-" + s + " .game-card .g-serial"))
+  && /#screen-superstars \.game-card \.g-serial \{[^}]*color: #fff;/.test(css));
+check("category pages share the gradient card design — the white-tile override is gone for good",
+  !/:is\(#screen-numbers[^{]*\{/.test(css) && !/puffy white tiles/.test(css));
+check("Data Chart bars are slim vertical rectangles on a common baseline (never pills)",
+  /quiz-barchart/.test(js) && /\.quiz-vbar \{[^}]*border-radius: 10px 10px 3px 3px;/.test(css)
+  && !/class="quiz-bar" style="width:44px/.test(js));
+check("option buttons are never white-on-white: candy fallback background, c3 gradient, colour class on colorOpt, luminance-aware ink helper",
+  /\.opt \{[^}]*background: linear-gradient\(180deg, #a9e88f/.test(css)
+  && /\.opt\.c3 \{ background:/.test(css)
+  && /function colorOpt\(v, i\) \{ const b = document\.createElement\("button"\); b\.className = "opt c" \+ i;/.test(js)
+  && /function optTextOn\(btn, bgHex\)/.test(js)
+  && (js.match(/optTextOn\(/g) || []).length >= 7);
+check("word-answer pills stack full-width (one per row) and grow with their text — labels never clipped",
+  /\.screen\.game \.opt\.opt-word,\s*\.opt\.opt-word \{[^}]*width: 100%;[^}]*height: auto;[^}]*min-height: clamp\(56px/.test(css));
 check("document locked against pull-to-refresh; every screen scrolls internally",
   /html \{ height: 100dvh; overflow: hidden; overscroll-behavior: none; \}/.test(css) &&
   /body \{[\s\S]*?height: 100dvh;\s*overflow: hidden;\s*overscroll-behavior: none;/.test(css) &&
@@ -384,16 +513,10 @@ check("LET'S START has extra space below the stars card, welcome spacing otherwi
   /\.cta-start \{ min-height: 48px; margin-top: 12px; \}/.test(css));
 check("welcome upper stack has breathing room on short screens too",
   /@media \(max-height: 700px\) and \(max-width: 600px\) \{[\s\S]*?\.welcome-inner \{ gap: 9px; \}[\s\S]*?\.welcome-hero \{ width: min\(56vw, 210px\); \}/.test(css));
-check("Play Games button sits below Browse-all and opens a new blank page",
-  (() => {
-    const browse = html.indexOf("Browse all categories instead");
-    const play = html.indexOf("Play Games");
-    return browse >= 0 && play > browse &&
-      /<button type="button" class="text-link play-games-btn" onclick="openPlayGames\(\)">▶ Play Games<\/button>/.test(html) &&
-      /function openPlayGames\(\) \{[\s\S]*?window\.open\("about:blank", "_blank"/.test(js) &&
-      /\.play-games-btn \{[^}]*#FF8B2A/.test(css);
-  })());
-check("taller subject cards still fit Browse-all + Play Games without scrolling",
+check("Play Games button is hidden (v48, user request) — button and note wrapper both",
+  /class="text-link play-games-btn"/.test(html) &&
+  /\.play-games-btn,\s*\.play-games-note \{ display: none; \}/.test(css));
+check("taller subject cards still fit Browse-all without scrolling",
   /\.subject-card \{ gap: 5px; padding: 18px 12px; border-radius: 24px; \}/.test(css) &&
   /#screen-subject \.subject-emoji \{ font-size: clamp\(34px, 8vw, 42px\);/.test(css) &&
   /#screen-subject \.cat-inner \{ gap: 8px; \}/.test(css) &&
@@ -405,9 +528,9 @@ check("subject screen keeps its scrollable fallback for future games",
 check("Back/Home pills are always labelled with icon tiles",
   /\.back-btn \.nav-label, \.home-btn \.nav-label \{[^}]*position: static;[^}]*white-space: nowrap;/.test(css) &&
   /\.back-btn \.nav-ic, \.home-btn \.nav-ic \{[^}]*border-radius: 50%;/.test(css));
-check("Browse all categories is a pill button, not an underlined text link",
+check("Browse-all button is a pill labelled 'Show all games' (v49 rename)",
   /\.text-link \{[^}]*border-radius: 999px;[^}]*text-decoration: none;/.test(css) &&
-  /<button type="button" class="text-link" onclick="show\('screen-home'\)">🎮 Browse all categories instead<\/button>/.test(html));
+  /<button type="button" class="text-link" onclick="show\('screen-home'\)">🎮 Show all games<\/button>/.test(html));
 check("service worker waits for user before activating an update",
   (() => {
     const install = sw.match(/addEventListener\("install"[\s\S]*?(?=addEventListener\("message")/);

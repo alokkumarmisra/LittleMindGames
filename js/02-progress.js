@@ -26,6 +26,15 @@ function loadProgress() {
       certName = typeof data.certName === "string" ? data.certName.slice(0, 24) : "";
       selectedBand = Number.isInteger(data.selectedBand) && data.selectedBand >= 0 && data.selectedBand <= 4 ? data.selectedBand : null;
       if (data.dailyDone && typeof data.dailyDone === "object") { dailyDone = {}; for (const [k, v] of Object.entries(data.dailyDone)) if (typeof k === "string" && Number.isFinite(v) && v > 0) dailyDone[k] = Math.min(3, Math.floor(v)); }
+      /* Restore the daily double-count guard. Only today's entries matter
+         (keys are "date|gameKey"); keeping just those also caps storage.
+         Without this, a reload would clear the guard and let the same game
+         be credited up to 3×/day. */
+      dailyRecorded.clear();
+      if (Array.isArray(data.dailyRecorded)) {
+        const today = dailyKey();
+        for (const x of data.dailyRecorded) if (typeof x === "string" && x.indexOf(today + "|") === 0) dailyRecorded.add(x);
+      }
     }
   } catch (e) { /* storage unavailable or corrupted — start fresh */ }
 }
@@ -41,6 +50,7 @@ function saveProgress() {
       certName,
       selectedBand,
       dailyDone,
+      dailyRecorded: [...dailyRecorded],
     }));
   } catch (e) { /* private mode / quota — game still works in memory */ }
 }

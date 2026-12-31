@@ -42,9 +42,12 @@ function sndFanfare() {
    game sound effects (sndPop/sndYay/sndStep...) always stay on top. */
 let musicTimer = null;     // lookahead scheduler interval
 let musicGain = null;      // dedicated bus so music never ducks the effects
+let musicTrackGain = null; // per-track bus — faded out on stop so long pad
+                           // chords (up to ~9s) don't bleed into next track
 let musicTrack = null;     // currently playing track
 let musicStep = 0;         // next step index to schedule
 let musicNextTime = 0;     // audio-clock time of the next step
+let userGestured = false;  // audio may only start after a user gesture
 
 const MUSIC_TRACKS = {
   /*  bpm | melody notes (0 = rest) over an 8-note bar | pad chord per bar
@@ -74,7 +77,7 @@ function ensureMusicBus() {
 
 /* one soft note of the music bus (separate from the effect `tone()`) */
 function musicNote(freq, when, dur, type, vol) {
-  if (!audioCtx || !musicGain) return;
+  if (!audioCtx || !musicTrackGain) return;
   const osc = audioCtx.createOscillator();
   const g = audioCtx.createGain();
   osc.type = type;
@@ -82,7 +85,7 @@ function musicNote(freq, when, dur, type, vol) {
   g.gain.setValueAtTime(0.0001, when);
   g.gain.exponentialRampToValueAtTime(vol, when + 0.06);
   g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
-  osc.connect(g).connect(musicGain);
+  osc.connect(g).connect(musicTrackGain);
   osc.start(when);
   osc.stop(when + dur + 0.1);
 }
@@ -114,6 +117,9 @@ function startMusic(trackName) {
   if (!musicOn || musicTrack === safeTrack) return;
   stopMusic();
   musicTrack = safeTrack;
+  musicTrackGain = audioCtx.createGain(); // fresh bus for the new track
+  musicTrackGain.gain.value = 1;
+  musicTrackGain.connect(musicGain);
   musicStep = 0;
   musicNextTime = audioCtx.currentTime + 0.1;
   musicTimer = setInterval(musicSchedule, 120);
@@ -122,7 +128,21 @@ function startMusic(trackName) {
 
 function stopMusic() {
   if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+  /* Fade + detach the current track's bus. Notes are scheduled up to ~0.35s
+     ahead, but pad chords sound for up to ~9s — without this they would keep
+     ringing over the next track on every screen change. */
+  const g = musicTrackGain;
+  musicTrackGain = null;
   musicTrack = null;
+  if (g && audioCtx) {
+    const t = audioCtx.currentTime;
+    try {
+      g.gain.cancelScheduledValues(t);
+      g.gain.setValueAtTime(g.gain.value, t);
+      g.gain.linearRampToValueAtTime(0, t + 0.12);
+    } catch (e) { /* already torn down */ }
+    setTimeout(() => { try { g.disconnect(); } catch (e) {} }, 250);
+  }
 }
 
 function syncMusicBtns() {
@@ -153,7 +173,8 @@ function toggleMusicBtn() {
 /* Background-music tracks are derived from the GAMES registry (see below). */
 
 function updateMusicForScreen() {
-  if (!musicOn) return;
+  if (!musicOn || !userGestured) return; /* no AudioContext before a gesture
+                                             (autoplay policy → console warning) */
   ensureAudio();
   ensureMusicBus();
   const track = (mode && MUSIC_FOR_MODE[mode]) || "home";
@@ -163,6 +184,7 @@ function updateMusicForScreen() {
 /* browsers block audio until the first user gesture — start music on it */
 window.addEventListener("pointerdown", function firstTap() {
   window.removeEventListener("pointerdown", firstTap);
+  userGestured = true;
   updateMusicForScreen();
 });
 

@@ -104,6 +104,10 @@ function show(id, opts) {
   target.scrollTop = 0; /* scrollable screens scroll internally, not the document */
   updateSerialBadge(id);
   updateMusicForScreen(); /* swap background music per game type */
+  fitGameName(target); /* keep the title nameplate fully visible on every screen */
+  /* v61: app-wide ink guarantee — re-check every option button on the incoming
+     screen whose background was painted inline (colour-answer games). */
+  try { target.querySelectorAll(".opt").forEach(inkOn); } catch (e) {}
   if (fromHistory) lastHistoryView = id;
   else syncHistory(id);
 }

@@ -1,5 +1,6 @@
 node_modules/
 .openchamber/
+tests/audit-report.txt
 backup_*/
 *.log
 .DS_Store

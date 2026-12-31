@@ -134,6 +134,9 @@ function patOpt(v, i) {
   b.className = "opt";
   b.style.background = "rgba(255,255,255,0.85)";
   b.style.border = "5px solid #9457e8";
+  /* light card style → dark grape ink so the label is readable */
+  b.style.color = "#47265A";
+  b.style.textShadow = "none";
   b.textContent = v;
   return b;
 }

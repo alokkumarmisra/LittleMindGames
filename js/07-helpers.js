@@ -59,9 +59,12 @@ function makeMissingOptions(correct, exclude, count = 3) {
   return shuffle(opts);
 }
 
-/* Long word / shape-name answers get a smaller wrappable label class so
+/* Long word / shape-name answers get the smaller wrappable pill class so
    they stay readable inside the round option tiles on narrow phones.
-   Auto-width pill options (days/months, clock) already size to their text. */
+   Auto-width pill options (days/months, clock) already size to their text.
+   NUMBERS stay uniform candy squares (v60: full-width pills for "1400"
+   broke the symmetry next to "900") — fitOptText() shrinks their font to
+   fit instead, the same measure-and-step pattern as fitGameName(). */
 function fitOptLabel(b) {
   if (!b || b.classList.contains("dm-opt") || b.classList.contains("clock-opt")) return;
   const label = (b.textContent || "").replace(/\s+/g, " ").trim();
@@ -69,6 +72,108 @@ function fitOptLabel(b) {
   if (letters >= 4) {
     b.classList.add("opt-word", letters <= 5 ? "opt-w2" : letters <= 8 ? "opt-w3" : "opt-w4");
   }
+}
+
+/* v60: measured font-fit for option labels — call AFTER the button is in
+   the DOM (needs real layout). .opt clips overflow, so a 4-digit label
+   like "1400" at the base 26px font would be cut off inside the fixed
+   square; step the font down 1px at a time until nothing overflows.
+   opt-word pills carry font-size:!important and wrap at full width, so
+   they never overflow and the loop is a no-op for them. */
+function fitOptText(b) {
+  if (!b || !b.clientWidth) return;
+  let size = parseFloat(window.getComputedStyle(b).fontSize) || 0;
+  let guard = 0;
+  while (b.scrollWidth > b.clientWidth && size > 12 && guard++ < 32) {
+    size -= 1;
+    b.style.fontSize = size + "px";
+  }
+}
+
+/* Readable ink for option buttons painted with an arbitrary colour: white
+   text on dark/saturated colours, dark charcoal on light ones (yellow,
+   white, pale tints), with a matching text-shadow. Keeps every colour-answer
+   button legible — no more white-on-white. */
+function optTextOn(btn, bgHex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(bgHex).trim());
+  let dark = false;
+  if (m) {
+    const n = parseInt(m[1], 16);
+    const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+    dark = lum > 0.55;
+  }
+  btn.style.color = dark ? "#333" : "#fff";
+  btn.style.textShadow = dark ? "none" : "0 2px 4px rgba(0,0,0,0.25)";
+}
+
+/* v61: WCAG relative luminance of a computed "rgb()/rgba()" colour string
+   (accepts comma or space separated channels, % alpha). Returns null when
+   the colour is absent or mostly transparent — callers then keep their ink. */
+function wcagLum(css) {
+  const m = /rgba?\(([^)]+)\)/.exec(css || "");
+  if (!m) return null;
+  const p = m[1].split(/[,\s/]+/).filter(Boolean);
+  if (p.length < 3) return null;
+  const num = (s, max) => (s.slice(-1) === "%" ? (parseFloat(s) / 100) * max : parseFloat(s));
+  const a = p.length > 3 ? num(p[3], 1) : 1;
+  if (!(a >= 0.5)) return null;
+  const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  return 0.2126 * lin(num(p[0], 255)) + 0.7152 * lin(num(p[1], 255)) + 0.0722 * lin(num(p[2], 255));
+}
+
+/* v61 (user): app-wide readability guarantee for INLINE-painted backgrounds.
+   Games that paint answer buttons with real colours (Color Name, Color Find,
+   Bright or Dark…) hardcoded color:#fff, so a White/Yellow button turned
+   white-on-white. inkOn() measures the button's real background (WCAG
+   relative luminance) and its current ink; ONLY when the contrast is poor
+   (< 2.5:1 — these are big bold labels) it flips the text: dark charcoal on
+   light backgrounds, white on dark ones, with a matching emboss/shadow.
+   Intentional ink that already reads (e.g. grape on the pale pattern cards)
+   is left alone, and class-painted candy gradients (c0–c3, .letter,
+   .hindi-opt, .dm-opt) carry no inline background so they keep their
+   validated CSS ink — untouched here. */
+function inkOn(el) {
+  if (!el || !el.getAttribute) return;
+  if (!/background/i.test(el.getAttribute("style") || "")) return; /* class-painted: CSS owns ink */
+  const cs = window.getComputedStyle(el);
+  let lum = wcagLum(cs.backgroundColor); /* inline shorthand resolves here */
+  if (lum === null && cs.backgroundImage && cs.backgroundImage !== "none") {
+    const stops = (cs.backgroundImage.match(/rgba?\([^)]+\)/g) || []).map(wcagLum).filter((v) => v !== null);
+    if (stops.length) lum = stops.reduce((s, v) => s + v, 0) / stops.length;
+  }
+  if (lum === null) return; /* unknown background — keep CSS ink */
+  const ink = wcagLum(cs.color);
+  const ratio = (x, y) => (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  if (ink !== null && ratio(ink, lum) >= 2.5) return; /* already readable */
+  const dark = lum > 0.245; /* light bg → dark ink, dark bg → light ink */
+  el.style.color = dark ? "#333" : "#fff";
+  el.style.textShadow = dark ? "0 1px 0 rgba(255,255,255,.45)" : "0 2px 4px rgba(0,0,0,.25)";
+}
+
+/* The grape title nameplate must never ellipsize: shrink the title font in
+   half-pixel steps until the full game name fits inside its badge (floor
+   keeps it readable). Called from show() for every game screen, and again
+   once webfonts settle so the measurement uses the final face. */
+function fitGameName(scope) {
+  const n = scope && scope.querySelector
+    ? scope.querySelector(".game-name")
+    : document.querySelector(".screen.active .game-name");
+  if (!n) return;
+  n.style.fontSize = "";
+  let size = parseFloat(window.getComputedStyle(n).fontSize) || 16;
+  let guard = 0;
+  while (n.scrollWidth > n.clientWidth && size > 12 && guard++ < 16) {
+    size -= 0.5;
+    n.style.fontSize = size + "px";
+  }
+}
+if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+  document.fonts.ready.then(() => {
+    try { fitGameName(null); } catch (e) {}
+    /* v60: webfont swaps change text metrics — re-fit any option label
+       that was measured against fallback fonts on first paint */
+    try { document.querySelectorAll(".screen.active .opt").forEach(fitOptText); } catch (e) {}
+  });
 }
 
 function renderOptions(boxId, values, handler, builder) {
@@ -82,6 +187,8 @@ function renderOptions(boxId, values, handler, builder) {
     b.setAttribute("type", "button");
     b.onclick = (e) => handler(v, b, e);
     box.appendChild(b);
+    fitOptText(b); /* v60: after layout so scrollWidth/clientWidth are real */
+    inkOn(b); /* v61: readable ink when a builder painted the background inline */
   });
 }
 

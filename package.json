@@ -4,7 +4,11 @@
   "private": true,
   "description": "Offline-first PWA of 180 educational games for Nursery to Class 5 (vanilla HTML/CSS/JS, no build step).",
   "scripts": {
-    "serve": "python -m http.server 8000",
-    "test": "node tests/smoke.test.js"
+    "serve": "python dev-server.py 8000",
+    "test": "node tests/smoke.test.js",
+    "test:audit": "node tests/prod-audit.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0"
   }
 }

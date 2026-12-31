@@ -1,8 +1,8 @@
 /* 24-quiz-engine.js — Shared quiz engine (quizStart/quizAnswer) and option helpers. Load order matters: classic (non-module) scripts share one global scope. */
 /* ============================================================
-   QUIZ ENGINE + 83 NEW GAMES (30 per category, 150 total)
+   QUIZ ENGINE — powers 113 of the 180 games (30 per category)
    ------------------------------------------------------------
-   All 83 new games run on one reusable quiz component
+   All 113 quiz games run on one reusable quiz component
    (screen-quiz). Every game has its OWN starter function, mode,
    question generator, card and music track, so Play Again,
    star progress and category back-navigation all work per game.
@@ -42,6 +42,8 @@ function quizNext() {
     b.setAttribute("aria-label", o.label);
     b.onclick = (e) => quizAnswer(o.value, b, e);
     box.appendChild(b);
+    fitOptText(b); /* v60: shrink-to-fit so "1400" never clips in the square */
+    inkOn(b); /* v61: readable ink on inline-painted colour buttons */
   });
   if (quizQ.speak) speak(quizQ.speak);
 }

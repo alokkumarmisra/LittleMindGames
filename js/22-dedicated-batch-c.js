@@ -88,7 +88,7 @@ function nextPatternFinder() {
   const allPatterns = PF_PATTERNS.map(p => p.ans);
   const wrongs = [...new Set(allPatterns.filter(a => a !== pfAnswer))].sort(() => Math.random()-0.5).slice(0, 3);
   renderOptions("pf-options", shuffle([pfAnswer, ...wrongs]), answerPatternFinder, (v, i) => {
-    const b = document.createElement("button"); b.className = "opt"; b.textContent = v; return b;
+    const b = document.createElement("button"); b.className = "opt c" + i; b.textContent = v; return b;
   });
   speak(`What comes next in the pattern?`);
 }

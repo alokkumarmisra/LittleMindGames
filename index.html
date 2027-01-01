@@ -2298,7 +2298,7 @@
 </div>
 
 <!-- ========== CATCH THE CORRECT ALPHABET (v78 remake — More Games page game) ========== -->
-<div class="screen game ca-screen" id="screen-catch-alphabet">
+<div class="screen game ca-screen arcade" id="screen-catch-alphabet">
   <div class="topbar game-topbar">
     <span class="topbar-left">
       <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
@@ -2353,20 +2353,36 @@
 
   <!-- Play -->
   <div class="ca-view ca-play" id="ca-play" hidden>
-    <div class="ca-hud">
-      <span class="ca-targets" id="ca-targets" aria-label="Target letters"></span>
-      <button type="button" class="ca-say" id="ca-say-btn" onclick="caSayTargets()" aria-label="Hear the target letters again">🔊</button>
-      <span class="ca-hud-mid">
-        <span class="ca-chips">
-          <span class="ca-chip">🎮 Lv <b id="ca-lvl">1</b></span>
-          <span class="ca-chip ca-chip-score">⭐ <span id="ca-score">0</span></span>
-          <span class="ca-chip">🏆 <span id="ca-best-chip">0</span></span>
-        </span>
-        <span class="ca-instr" id="ca-instr">Catch the target letters!</span>
-      </span>
-    </div>
     <div class="ca-field" id="ca-field">
+      <!-- full-bleed cartoon sky: sun, drifting clouds, grass hills -->
+      <div class="ca-sky" aria-hidden="true">
+        <span class="ca-sun"></span>
+        <span class="ca-cloud ca-cloud-1"></span>
+        <span class="ca-cloud ca-cloud-2"></span>
+        <span class="ca-cloud ca-cloud-3"></span>
+        <span class="ca-hill ca-hill-1"></span>
+        <span class="ca-hill ca-hill-2"></span>
+      </div>
       <canvas id="ca-canvas" aria-label="Falling letters and danger balls game area"></canvas>
+      <!-- floating arcade HUD: level+score | target letters | sound/pause/fullscreen/exit -->
+      <div class="ca-hud" id="ca-hud">
+        <span class="ca-hud-left">
+          <span class="ca-chip ca-hud-chip">🎮 Lv <b id="ca-lvl">1</b></span>
+          <span class="ca-chip ca-hud-chip ca-chip-score">⭐ <b id="ca-score">0</b></span>
+          <span class="ca-chip ca-hud-chip ca-hud-best">🏆 <b id="ca-best-chip">0</b></span>
+        </span>
+        <span class="ca-hud-mid">
+          <span class="ca-targets" id="ca-targets" aria-label="Target letters"></span>
+          <button type="button" class="ca-say" id="ca-say-btn" onclick="caSayTargets()" aria-label="Hear the target letters again">🔊</button>
+        </span>
+        <span class="ca-hud-right">
+          <button type="button" class="ca-ic-btn ca-ic-sound" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+          <button type="button" class="ca-ic-btn ca-ic-pause" id="ca-pause-btn" onclick="caTogglePause()" aria-label="Pause game">⏸</button>
+          <button type="button" class="ca-ic-btn ca-ic-fs" id="ca-fs-btn" onclick="caToggleFullscreen()" aria-label="Enter fullscreen">⛶</button>
+          <button type="button" class="ca-ic-btn ca-ic-exit" onclick="caExitGame()" aria-label="Exit game">✕</button>
+        </span>
+      </div>
+      <div class="ca-tally" id="ca-tally" aria-label="Letters caught so far"></div>
       <div class="ca-fb" id="ca-fb" aria-live="polite"></div>
       <div class="ca-speedup" id="ca-speedup" aria-hidden="true">⚡ SPEED UP! ⚡</div>
       <!-- target instruction screen — shown before any letter falls -->
@@ -2383,7 +2399,14 @@
         <div class="ca-pause-card">
           <span class="ca-pause-emoji" aria-hidden="true">⏸️</span>
           <span class="ca-pause-text">Paused</span>
-          <button type="button" class="ca-pill ca-pill-big" onclick="caTogglePause()">▶ Resume</button>
+          <button type="button" class="ca-pill ca-pill-big ca-pill-play" onclick="caTogglePause()">▶ Resume</button>
+          <button type="button" class="ca-pill ca-pill-big" onclick="restartGame(true)">🔁 Restart Level</button>
+          <div class="ca-pause-sounds" role="group" aria-label="Sound settings">
+            <button type="button" class="ca-tgl" data-ca-opt="music" onclick="caToggleMusic()" aria-pressed="true">🎵 Music</button>
+            <button type="button" class="ca-tgl" data-ca-opt="sfx" onclick="caToggleOpt('sfx')" aria-pressed="true">🔊 Sounds</button>
+            <button type="button" class="ca-tgl" data-ca-opt="voice" onclick="caToggleOpt('voice')" aria-pressed="true">🗣 Voice</button>
+          </div>
+          <button type="button" class="ca-pill ca-pill-big ca-pill-exit" onclick="caExitGame()">🚪 Exit Game</button>
         </div>
       </div>
       <!-- game over: caught a danger ball -->
@@ -2400,7 +2423,7 @@
           <div class="ca-win-btns">
             <button type="button" class="ca-pill ca-pill-big ca-pill-play" onclick="restartGame(false)">🔄 Play Again</button>
             <button type="button" class="ca-pill ca-pill-big" onclick="restartGame(true)">🔁 Restart Level</button>
-            <button type="button" class="ca-pill ca-pill-big" onclick="goHome()">🏠 Back to Home</button>
+            <button type="button" class="ca-pill ca-pill-big" onclick="caExitGame()">🎪 Back to Game Hub</button>
           </div>
         </div>
       </div>
@@ -2409,10 +2432,6 @@
       <span class="ca-chip">🚀 Speed <b id="ca-speed">1.5</b> px/frame</span>
       <span class="ca-chip">⏩ Next speed-up: <b id="ca-next">100</b> pts</span>
       <span class="ca-chip">🎯 <b id="ca-goal">0</b> / <span id="ca-goal-max">200</span></span>
-    </div>
-    <div class="ca-play-btns">
-      <button type="button" class="ca-pill" id="ca-pause-btn" onclick="caTogglePause()">⏸ Pause</button>
-      <button type="button" class="ca-pill" onclick="restartGame(true)">🔄 Restart</button>
     </div>
   </div>
 
@@ -2444,9 +2463,11 @@
       <h3>How to play</h3>
       <p>👀 Look at the big target letters before you start.</p>
       <p>🧺 Move the basket with your finger, mouse, or the ← → keys.</p>
-      <p>⭐ Catch a target letter for 10 points. Other letters are okay — they just score 0.</p>
-      <p>🔴 Never catch the red danger balls — they end the game!</p>
+      <p>⭐ Catch a target letter for +10 points. A wrong letter costs −10 points!</p>
+      <p>🔴 Never catch the red danger balls — they BLAST and end the game!</p>
+      <p>🔤 The top-left panel counts how many of each target letter you catch.</p>
       <p>⚡ Every 100 points the letters fall a little faster.</p>
+      <p>⛶ The fullscreen button makes the arcade fill your whole screen!</p>
       <button type="button" class="ca-pill ca-pill-big" onclick="caHideHow()">🎉 Let's play!</button>
     </div>
   </div>

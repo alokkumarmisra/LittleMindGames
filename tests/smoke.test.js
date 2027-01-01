@@ -413,7 +413,7 @@ check("All 30 Superstars starters are adaptive quiz games",
 check("Adaptive quiz keeps the 10-round no-fail-retry model",
   /const QUIZ_ROUNDS = 10/.test(js) && /Try again!/.test(js) && !/quizLevel/.test(js.match(/function quizAnswer[\s\S]*?\n\}/)?.[0] || "") === false);
 check("service worker cache bumped (v77: Number Bubble Pop on More Games)",
-  /CACHE_NAME\s*=\s*"littlemindgames-v78"/.test(sw));
+  /CACHE_NAME\s*=\s*"littlemindgames-v80"/.test(sw));
 check("feedback is an out-of-flow overlay centred via the translate property (v54)",
   /FEEDBACK OVERLAY \(v54/.test(css)
   && /\.screen\.game \.feedback,\s*\.screen\.game \.fb \{[^}]*position: absolute;[^}]*translate: -50% -50%;[^}]*pointer-events: none;/.test(css));
@@ -598,7 +598,7 @@ check("Catch Alphabet screen has the standard game topbar + all three views",
     return block.includes('class="nav-btn back-btn"') && block.includes('class="nav-btn home-btn"') &&
       block.includes('class="nav-btn sound-btn"') &&
       block.includes('id="ca-menu"') && block.includes('id="ca-play"') && block.includes('id="ca-win"') &&
-      block.includes('id="ca-canvas"') && block.includes('id="ca-how"');
+      block.includes('id="ca-canvas"') && block.includes('id="ca-how"') && block.includes('id="ca-tally"');
   })());
 check("Catch Alphabet is wired into navigation + music (hash, parent, letters track)",
   /"screen-catch-alphabet": "#catch-alphabet"/.test(js) &&
@@ -611,6 +611,27 @@ check("Catch Alphabet implements the 3-level danger-ball spec functions",
     "updateFallingObjects", "updateFallingSpeed", "checkCollisions", "catchAlphabet", "catchDangerBall",
     "updateScore", "completeLevel", "gameOver", "restartGame", "pauseGame", "resumeGame"]
     .every((n) => new RegExp("function " + n + "\\(").test(js)));
+check("Catch Alphabet v79: wrong-catch penalty, bomb blast sound + FX, tally panel",
+  /CA_WRONG_PENALTY = 10/.test(js) &&
+  /run\.score = Math\.max\(0, run\.score - CA_WRONG_PENALTY\)/.test(js) &&
+  /function caSndBoom\(\)/.test(js) &&
+  /function caMakeBlast\(/.test(js) &&
+  /function caDrawBlast\(/.test(js) &&
+  /run\.blast = caMakeBlast\(run\.hitX, run\.hitY\)/.test(js) &&
+  /function caPaintTally\(\)/.test(js) &&
+  /id="ca-tally"/.test(html));
+check("Catch Alphabet v80: immersive fullscreen arcade shell",
+  /class="screen game ca-screen arcade"/.test(html) &&
+  /function caToggleFullscreen\(\)/.test(js) &&
+  /function caRequestFullscreen\(/.test(js) &&
+  /function caExitGame\(\)/.test(js) &&
+  /fullscreenchange/.test(js) &&
+  /caRequestFullscreen\(\);/.test(js) &&
+  /function caDrawBasket\(/.test(js) &&
+  /id="ca-fs-btn"/.test(html) &&
+  /id="ca-hud"/.test(html) &&
+  /data-ca-opt="music"/.test(html) &&
+  /Back to Game Hub/.test(html));
 check("Catch Alphabet precached by the service worker",
   /"\.\/js\/32-catch-alphabet\.js"/.test(sw));
 check("More Games page hosts Touch & Blast Alphabet (v73)",

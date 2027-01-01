@@ -2,7 +2,11 @@
    catching game with danger balls, hosted on the More Games page.
    Load order matters: classic (non-module) scripts share one global scope. */
 /* ============================================================
-   CATCH THE CORRECT ALPHABET  (v78 remake)
+   CATCH THE CORRECT ALPHABET  (v78 remake · v79: −10 wrong
+   catch floored at 0, bomb-blast on danger catch, top-left
+   tally · v80: immersive fullscreen arcade shell — fixed
+   edge-to-edge viewport, floating glass HUD, Fullscreen API
+   on START GAME, sky/clouds/hills, hand-drawn basket)
    Letters and dangerous red balls fall from the sky. The child
    steers a basket (finger / mouse / arrow keys) to catch ONLY the
    target letters announced before the level starts. Catching a red
@@ -27,7 +31,8 @@ const CA_DANGER_MAX = 1;      /* at most one danger ball on screen at once */
 const CA_TARGET_P = 0.35;     /* target letters ≈ 35% of letter spawns (spec: 30–40%) */
 const CA_TARGET_PITY = 3.5;   /* seconds without a target spawn → force one (fairness) */
 const CA_PRAISE = ["Excellent!", "Amazing!", "You got it!", "Wonderful job!", "Super catching!", "Yes! Great job!"];
-const CA_OOPS = ["That one wasn't a target — no points lost!", "Oops! Look for the target letters!", "No worries — keep catching the targets!", "Almost! Only the target letters score."];
+const CA_OOPS = ["That one wasn't a target!", "Oops! Look for the target letters!", "No worries — keep catching the targets!", "Almost! Only the target letters score."];
+const CA_WRONG_PENALTY = 10;  /* wrong letter costs 10 points — score never goes below 0 */
 const CA_COLORS = ["#E8457F", "#E8871E", "#2E9BDD", "#3FB95C", "#8B5CF6", "#F4693B", "#0FA3A3", "#C2478F"];
 const CA_FONT = '"Fredoka", "Baloo 2", "Nunito", "Segoe UI Rounded", "Comic Sans MS", system-ui, sans-serif';
 const CA_EMOJI_FONT = '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
@@ -47,7 +52,66 @@ let caLastPraise = 0;
 /* ---------------- sound/voice wrappers (per-game opts) ---------------- */
 function caSnd(fn) { if (caStore.opts.sfx) fn(); }
 function caSay(text) { if (caStore.opts.voice) speak(text); }
-function caSndDanger() { tone(220, 0, 0.3, "sawtooth", 0.16); tone(150, 0.12, 0.38, "sawtooth", 0.13); }
+/* bomb blast: white-noise crack through a falling lowpass + sub boom + debris rumble */
+function caSndBoom() {
+  if (!audioCtx || !soundOn) return;
+  const t0 = audioCtx.currentTime;
+  const len = Math.floor(audioCtx.sampleRate);
+  const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.4);
+  const crack = audioCtx.createBufferSource();
+  crack.buffer = buf;
+  const lp = audioCtx.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.setValueAtTime(3600, t0);
+  lp.frequency.exponentialRampToValueAtTime(90, t0 + 0.85);
+  const cg = audioCtx.createGain();
+  cg.gain.setValueAtTime(0.5, t0);
+  cg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.95);
+  crack.connect(lp); lp.connect(cg); cg.connect(audioCtx.destination);
+  crack.start(t0); crack.stop(t0 + 1);
+  const boom = audioCtx.createOscillator();
+  boom.type = "sine";
+  boom.frequency.setValueAtTime(150, t0);
+  boom.frequency.exponentialRampToValueAtTime(34, t0 + 0.55);
+  const bg = audioCtx.createGain();
+  bg.gain.setValueAtTime(0.5, t0);
+  bg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.6);
+  boom.connect(bg); bg.connect(audioCtx.destination);
+  boom.start(t0); boom.stop(t0 + 0.65);
+  const rumble = audioCtx.createBufferSource();
+  rumble.buffer = buf;
+  const bp = audioCtx.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.frequency.value = 750;
+  const rg = audioCtx.createGain();
+  rg.gain.setValueAtTime(0.0001, t0);
+  rg.gain.setValueAtTime(0.2, t0 + 0.13);
+  rg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.75);
+  rumble.connect(bp); bp.connect(rg); rg.connect(audioCtx.destination);
+  rumble.start(t0 + 0.1); rumble.stop(t0 + 0.85);
+}
+
+/* blast particles: sparks fly out with gravity, smoke puffs rise and expand */
+function caMakeBlast(x, y) {
+  const cols = ["#FFD43B", "#FFA94D", "#FF6B6B", "#FFF3BF", "#E8590C", "#FF922B"];
+  const parts = [];
+  for (let i = 0; i < 30; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = 70 + Math.random() * 280;
+    const life = 0.5 + Math.random() * 0.65;
+    parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60, life, max: life, color: pick(cols), size: 2.5 + Math.random() * 4 });
+  }
+  const smoke = [];
+  for (let i = 0; i < 9; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = 15 + Math.random() * 55;
+    const life = 0.7 + Math.random() * 0.7;
+    smoke.push({ x: x + (Math.random() - 0.5) * 26, y: y + (Math.random() - 0.5) * 26, vx: Math.cos(a) * sp, vy: -25 - Math.random() * 45, r: 9 + Math.random() * 14, life, max: life });
+  }
+  return { t: 0, parts, smoke };
+}
 function caSndSpeed() { [440, 554, 659].forEach((f, i) => tone(f, i * 0.07, 0.14, "triangle", 0.22)); }
 function caSndOver() { [392, 330, 262].forEach((f, i) => tone(f, i * 0.16, 0.28, "triangle", 0.15)); }
 function caNow() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
@@ -93,15 +157,19 @@ function caPaintMenu() {
   }
 }
 function caPaintToggles() {
-  const set = (id, on) => {
-    const el = $(id);
+  const apply = (el, on) => {
     if (!el) return;
     el.classList.toggle("off", !on);
     el.setAttribute("aria-pressed", on ? "true" : "false");
   };
-  set("ca-tgl-music", musicOn);
-  set("ca-tgl-fx", caStore.opts.sfx);
-  set("ca-tgl-voice", caStore.opts.voice);
+  apply($("ca-tgl-music"), musicOn);
+  apply($("ca-tgl-fx"), caStore.opts.sfx);
+  apply($("ca-tgl-voice"), caStore.opts.voice);
+  /* the pause-overlay sound settings mirror the same state */
+  document.querySelectorAll("[data-ca-opt]").forEach((el) => {
+    const k = el.getAttribute("data-ca-opt");
+    apply(el, k === "music" ? musicOn : caStore.opts[k]);
+  });
 }
 function caToggleOpt(key) {
   if (!(key in caStore.opts)) return;
@@ -121,6 +189,9 @@ function caShowView(name) {
   if (menu) menu.hidden = name !== "menu";
   if (play) play.hidden = name !== "play";
   if (win) win.hidden = name !== "win";
+  /* in-game views hide the hub topbar — the floating arcade HUD takes over */
+  const scr = $("screen-catch-alphabet");
+  if (scr) scr.classList.toggle("in-game", name === "play" || name === "win");
   const chip = $("ca-round");
   if (chip) {
     if (name === "menu") chip.textContent = "Choose a level";
@@ -170,7 +241,7 @@ function caStartLevel(lv, keepTargets) {
   caRun = {
     level: lv, cfg,
     targets: (keepTargets && keepTargets.length) ? keepTargets.slice() : generateTargetLetters(cfg.targets),
-    objects: [], recent: [],
+    objects: [], recent: [], tally: {},
     score: 0, correct: 0, wrong: 0, tier: 0, speedUpN: 0,
     basketX: 0.5,
     phase: "intro",      /* intro → play; over/done freeze everything */
@@ -178,8 +249,10 @@ function caStartLevel(lv, keepTargets) {
     time: 0, spawnIn: 0.6, sinceTarget: 0,
     speedFrame: cfg.speed, speedPx: cfg.speed * 60,
     catchFx: 0, dangerFx: 0, shake: 0, dangerWarned: false,
+    blast: null,
     hitX: 0, hitY: 0, fbUntil: 0,
   };
+  for (const ch of caRun.targets) caRun.tally[ch] = 0;
   caPaused = false;
   caSetPauseUI(false);
   const over = $("ca-over"); if (over) over.hidden = true;
@@ -188,6 +261,7 @@ function caStartLevel(lv, keepTargets) {
   const fb = $("ca-fb"); if (fb) fb.classList.remove("show");
   caPaintIntro();
   caPaintTargets();
+  caPaintTally();
   caShowView("play");
   caResize();
   caBind();
@@ -243,11 +317,31 @@ function caPaintTargets() {
   }
 }
 
-/* START GAME — the falling begins here. */
+/* top-left tally panel: how many of each target letter the child has caught */
+function caPaintTally() {
+  const run = caRun;
+  const box = $("ca-tally");
+  if (!run || !box) return;
+  box.innerHTML = "";
+  for (const ch of run.targets) {
+    const row = document.createElement("span");
+    row.className = "ca-tally-row";
+    const b = document.createElement("b");
+    b.textContent = ch;
+    b.style.color = caColorFor(ch);
+    row.appendChild(b);
+    row.appendChild(document.createTextNode(": " + (run.tally[ch] || 0)));
+    box.appendChild(row);
+  }
+}
+
+/* START GAME — the falling begins here. Runs inside the button's click
+   gesture, so this is also where the browser-fullscreen request happens. */
 function caStartPlay() {
   const run = caRun;
   if (!run || run.phase !== "intro") return;
   ensureAudio(); caSnd(sndPop);
+  caRequestFullscreen();
   run.phase = "play";
   const intro = $("ca-intro");
   if (intro) intro.hidden = true;
@@ -304,7 +398,10 @@ function caSetPauseUI(paused) {
   const ov = $("ca-pause-overlay");
   if (ov) ov.hidden = !paused;
   const btn = $("ca-pause-btn");
-  if (btn) btn.textContent = paused ? "▶ Resume" : "⏸ Pause";
+  if (btn) {
+    btn.textContent = paused ? "▶" : "⏸";
+    btn.setAttribute("aria-label", paused ? "Resume game" : "Pause game");
+  }
 }
 
 /* ---------------- how-to overlay ---------------- */
@@ -404,7 +501,11 @@ function spawnDangerBall() {
 function caLoop(t) {
   caRAF = 0;
   const active = document.querySelector(".screen.active");
-  if (!active || active.id !== "screen-catch-alphabet" || !caRun) return;
+  if (!active || active.id !== "screen-catch-alphabet" || !caRun) {
+    /* the player left the game — leave fullscreen too, but keep state intact */
+    if (caIsFs() && (!active || active.id !== "screen-catch-alphabet")) caExitFs();
+    return;
+  }
   if (!caLastT) caLastT = t;
   const dt = Math.min(Math.max((t - caLastT) / 1000, 0), 0.05);
   caLastT = t;
@@ -423,6 +524,15 @@ function caUpdate(dt) {
   if (run.catchFx > 0) run.catchFx = Math.max(0, run.catchFx - dt);
   if (run.dangerFx > 0) run.dangerFx = Math.max(0, run.dangerFx - dt);
   if (run.shake > 0) run.shake = Math.max(0, run.shake - dt);
+  /* the bomb blast keeps animating even though the level is frozen */
+  if (run.blast) {
+    run.blast.t += dt;
+    for (const p of run.blast.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt; p.life -= dt; }
+    run.blast.parts = run.blast.parts.filter(p => p.life > 0);
+    for (const s of run.blast.smoke) { s.x += s.vx * dt; s.y += s.vy * dt; s.r += 30 * dt; s.life -= dt; }
+    run.blast.smoke = run.blast.smoke.filter(s => s.life > 0);
+    if (run.blast.t > 1.6 && !run.blast.parts.length && !run.blast.smoke.length) run.blast = null;
+  }
   const fb = $("ca-fb");
   if (fb && run.fbUntil && run.time > run.fbUntil) { fb.classList.remove("show"); run.fbUntil = 0; }
   /* intro / game-over / complete: no steering, spawning, falling or catching */
@@ -491,14 +601,16 @@ function checkCollisions() {
 }
 
 /* ---------------- catch outcomes ---------------- */
-/* Spec entry: a letter reached the basket. Targets score +10; every other
-   letter scores 0 — points are never deducted. */
+/* Spec entry: a letter reached the basket. Targets score +10 and bump the
+   top-left tally; a wrong letter costs −10 (score never below 0). */
 function catchAlphabet(o) {
   const run = caRun;
   if (!run) return;
   const f = $("ca-field");
   if (o.isTarget) {
     run.correct++;
+    run.tally[o.ch] = (run.tally[o.ch] || 0) + 1;
+    caPaintTally();
     run.catchFx = 0.45;
     caSnd(sndYay);
     if (f) {
@@ -512,14 +624,15 @@ function catchAlphabet(o) {
     updateScore(10);
   } else {
     run.wrong++;
+    run.score = Math.max(0, run.score - CA_WRONG_PENALTY);   /* wrong catch: −10, floored at 0 */
     caSnd(sndBoop);
     if (f) {
       const fr = f.getBoundingClientRect();
       burstSparkles(fr.left + o.x, fr.top + Math.max(20, o.y), 5);
     }
     const now = caNow();
-    if (now - caLastOops > 1400) { caLastOops = now; caSay(pick(CA_OOPS)); }
-    caFb(pick(CA_OOPS));
+    if (now - caLastOops > 1400) { caLastOops = now; caSay(pick(CA_OOPS) + " Minus 10 points!"); }
+    caFb(pick(CA_OOPS) + "  −10 ❌");
     caHud();
   }
 }
@@ -610,10 +723,11 @@ function gameOver() {
   run.overAt = run.time;
   run.dangerFx = 1.0;
   run.shake = 0.8;
+  run.blast = caMakeBlast(run.hitX, run.hitY);
   const isNewBest = run.score > (caStore.best[run.level] || 0);
   if (isNewBest) caStore.best[run.level] = run.score;
   caSave();
-  caSnd(caSndDanger);
+  caSnd(caSndBoom);
   const runRef = run;
   later(() => { if (caRun === runRef) caSnd(caSndOver); }, 260);
   const field = $("ca-field");
@@ -624,7 +738,7 @@ function gameOver() {
     later(() => { if (caRun === runRef) field.classList.remove("ca-danger-flash"); }, 900);
   }
   caSetPauseUI(false);
-  caSay("Oh no! You caught the danger ball. Let's try again!");
+  caSay("Boom! Oh no, you caught the danger ball! Let's try again!");
   later(() => {
     if (caRun !== runRef) return;
     const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
@@ -714,27 +828,130 @@ function caDraw() {
     ctx.restore();
   }
 
-  /* danger-burst ring where the red ball was caught */
-  if (run.dangerFx > 0) {
-    const k = 1 - run.dangerFx;
-    ctx.beginPath();
-    ctx.arc(run.hitX, run.hitY, 14 + k * 90, 0, Math.PI * 2);
-    ctx.lineWidth = 6 * run.dangerFx + 2;
-    ctx.strokeStyle = "rgba(224, 49, 49, " + (0.55 * run.dangerFx).toFixed(3) + ")";
-    ctx.stroke();
-  }
+  /* the bomb blast where the danger ball was caught */
+  if (run.blast) caDrawBlast(ctx, run.hitX, run.hitY, run.blast);
 
-  /* the basket — a cheerful 🧺 with a bounce on catches and a shake on danger */
+  /* the basket — cartoon woven weave with a bounce on catches and a shake on danger */
+  caDrawBasket(ctx, run, W, H);
+}
+
+/* Hand-drawn cartoon basket: woven trapezoid + glossy rim + soft ground
+   shadow — keeps the arcade look consistent on every device (no emoji). */
+function caDrawBasket(ctx, run, W, H) {
   const bw = caBasketW(W);
   const bounce = run.catchFx > 0 ? Math.sin(run.catchFx * 25) * 4 : 0;
   const shake = run.shake > 0 ? Math.sin(run.time * 42) * 7 * run.shake : 0;
   ctx.save();
   ctx.translate(run.basketX * W + shake, H - bw * 0.34 - 4 + bounce);
-  ctx.font = Math.round(bw * 0.95) + "px " + CA_EMOJI_FONT;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText("🧺", 0, 0);
+  const w = bw;
+  const h = bw * 0.66;
+  const topW = w * 0.98;
+  const botW = w * 0.66;
+  const rimY = -h * 0.30;
+  const botY = h * 0.44;
+
+  /* ground shadow */
+  ctx.beginPath();
+  ctx.ellipse(0, botY + h * 0.10, topW * 0.54, h * 0.11, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(25, 55, 100, 0.20)";
+  ctx.fill();
+
+  /* body: rounded trapezoid */
+  ctx.beginPath();
+  ctx.moveTo(-topW / 2, rimY);
+  ctx.lineTo(topW / 2, rimY);
+  ctx.lineTo(botW / 2 + w * 0.02, botY - h * 0.06);
+  ctx.quadraticCurveTo(botW / 2, botY, botW / 2 - w * 0.05, botY);
+  ctx.lineTo(-botW / 2 + w * 0.05, botY);
+  ctx.quadraticCurveTo(-botW / 2, botY, -botW / 2 - w * 0.02, botY - h * 0.06);
+  ctx.closePath();
+  const bg = ctx.createLinearGradient(0, rimY, 0, botY);
+  bg.addColorStop(0, "#D2955A");
+  bg.addColorStop(0.55, "#B4713A");
+  bg.addColorStop(1, "#8E5327");
+  ctx.fillStyle = bg;
+  ctx.fill();
+
+  /* weave: curved horizontal bands + light vertical stitches (clipped) */
+  ctx.save();
+  ctx.clip();
+  ctx.lineWidth = Math.max(1.4, w * 0.016);
+  ctx.strokeStyle = "rgba(96, 54, 22, 0.4)";
+  for (let i = 1; i <= 3; i++) {
+    const yy = rimY + (botY - rimY) * i / 4;
+    ctx.beginPath();
+    ctx.moveTo(-topW / 2, yy);
+    ctx.quadraticCurveTo(0, yy + h * 0.05, topW / 2, yy);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = "rgba(255, 226, 180, 0.35)";
+  for (let i = 1; i <= 5; i++) {
+    const xx = -topW / 2 + topW * i / 6;
+    ctx.beginPath();
+    ctx.moveTo(xx, rimY);
+    ctx.lineTo(xx * (botW / topW), botY);
+    ctx.stroke();
+  }
   ctx.restore();
+
+  /* rim: plump capsule with a shine */
+  ctx.beginPath();
+  ctx.ellipse(0, rimY, topW * 0.56, h * 0.13, 0, 0, Math.PI * 2);
+  const rg = ctx.createLinearGradient(0, rimY - h * 0.13, 0, rimY + h * 0.13);
+  rg.addColorStop(0, "#F0B878");
+  rg.addColorStop(0.5, "#C98548");
+  rg.addColorStop(1, "#96592C");
+  ctx.fillStyle = rg;
+  ctx.fill();
+  ctx.lineWidth = Math.max(1.5, w * 0.015);
+  ctx.strokeStyle = "rgba(96, 54, 22, 0.5)";
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(-topW * 0.18, rimY - h * 0.05, topW * 0.22, h * 0.045, -0.15, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255, 240, 214, 0.55)";
+  ctx.fill();
+
+  ctx.restore();
+}
+
+/* the blast: smoke puffs → fireball → sparks → shockwave ring */
+function caDrawBlast(ctx, x, y, b) {
+  const k = b.t;
+  for (const s of b.smoke) {
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(122, 112, 106, " + (0.28 * (s.life / s.max)).toFixed(3) + ")";
+    ctx.fill();
+  }
+  if (k < 0.5) {                       /* white-hot fireball: core → orange → red */
+    const e = k / 0.5;
+    const r = 16 + e * 150;
+    const g = ctx.createRadialGradient(x, y, r * 0.1, x, y, r);
+    g.addColorStop(0, "rgba(255, 255, 232, " + (0.95 * (1 - e)).toFixed(3) + ")");
+    g.addColorStop(0.45, "rgba(255, 169, 77, " + (0.8 * (1 - e)).toFixed(3) + ")");
+    g.addColorStop(1, "rgba(224, 49, 49, 0)");
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = g;
+    ctx.fill();
+  }
+  for (const p of b.parts) {           /* sparks */
+    const a = Math.max(0, p.life / p.max);
+    ctx.globalAlpha = a;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size * (0.5 + a * 0.5), 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  if (k < 0.55) {                      /* shockwave ring */
+    const e = k / 0.55;
+    ctx.beginPath();
+    ctx.arc(x, y, 20 + e * 240, 0, Math.PI * 2);
+    ctx.lineWidth = 7 * (1 - e) + 1.5;
+    ctx.strokeStyle = "rgba(255, 214, 90, " + (0.5 * (1 - e)).toFixed(3) + ")";
+    ctx.stroke();
+  }
 }
 
 /* bright red warning ball: glow + spike ring + black "!" — never mistaken
@@ -803,6 +1020,50 @@ function caResize() {
   }
 }
 
+/* ---------------- immersive fullscreen (Fullscreen API, graceful fallback) ----------------
+   Entering happens on the START GAME click (a real user gesture) or the HUD
+   ⛶ button. If the browser refuses or doesn't support it, the game simply
+   keeps filling the viewport via the fixed arcade shell — never a dead end. */
+function caIsFs() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+function caRequestFullscreen() {
+  if (caIsFs()) return;
+  const el = document.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req) return;                       /* unsupported → viewport-fill layout stays */
+  try {
+    const p = req.call(el);
+    if (p && typeof p.catch === "function") p.catch(() => {});   /* denied → keep playing */
+  } catch (e) { /* ignore */ }
+}
+function caExitFs() {
+  if (!caIsFs()) return;
+  const ex = document.exitFullscreen || document.webkitExitFullscreen;
+  if (!ex) return;
+  try {
+    const p = ex.call(document);
+    if (p && typeof p.catch === "function") p.catch(() => {});
+  } catch (e) { /* ignore */ }
+}
+function caToggleFullscreen() {
+  ensureAudio(); caSnd(sndPop);
+  if (caIsFs()) caExitFs(); else caRequestFullscreen();
+}
+/* Exit the game: leave fullscreen only when the player chooses to leave. */
+function caExitGame() {
+  ensureAudio(); caSnd(sndPop);
+  caExitFs();
+  goBack();
+}
+function caPaintFsBtn() {
+  const b = $("ca-fs-btn");
+  if (!b) return;
+  const on = caIsFs();
+  b.classList.toggle("on", on);
+  b.setAttribute("aria-label", on ? "Exit fullscreen" : "Enter fullscreen");
+}
+
 function caPlayVisible() {
   const p = $("ca-play");
   const a = document.querySelector(".screen.active");
@@ -813,17 +1074,28 @@ function caBind() {
   if (caBound) return;
   caBound = true;
   const field = $("ca-field");
+  /* taps on HUD buttons / overlay controls never steer the basket */
+  const inUi = (t) => !!(t && t.closest && t.closest(".ca-hud button, .ca-intro, .ca-pause-overlay, .ca-over"));
   const move = (e) => {
     if (!caRun || caRun.over || caRun.done || caRun.phase !== "play" || caPaused || !caPlayVisible()) return;
+    if (inUi(e.target)) return;
     const r = field.getBoundingClientRect();
     if (!r.width) return;
     caRun.basketX = Math.min(0.94, Math.max(0.06, (e.clientX - r.left) / r.width));
   };
   /* mouse hover + touch/finger drag both steer the basket */
-  field.addEventListener("pointerdown", (e) => { e.preventDefault(); move(e); });
+  field.addEventListener("pointerdown", (e) => {
+    if (inUi(e.target)) return;           /* let HUD/overlay buttons receive the tap */
+    e.preventDefault();
+    move(e);
+  });
   field.addEventListener("pointermove", move);
   /* belt-and-braces against page scroll / pull-to-refresh on old iOS */
   field.addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
+  /* keep the ⛶ button in sync when fullscreen changes (Esc key, phone gestures…) —
+     listen on both the standard and webkit-prefixed events */
+  document.addEventListener("fullscreenchange", caPaintFsBtn);
+  document.addEventListener("webkitfullscreenchange", caPaintFsBtn);
 
   window.addEventListener("keydown", (e) => {
     if (!caPlayVisible()) return;

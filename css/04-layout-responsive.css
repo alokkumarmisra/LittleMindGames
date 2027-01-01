@@ -2004,6 +2004,28 @@ button { -webkit-tap-highlight-color: transparent; }
 /* status bar: current speed + next milestone + goal progress */
 .ca-status { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 0 4px 2px; }
 
+/* top-left tally: caught counts per target letter (rows like "A: 3") */
+.ca-tally {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 4;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .72);
+  box-shadow: 0 3px 8px rgba(52, 75, 115, .14), inset 0 0 0 2px rgba(255, 255, 255, .9);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(11px, 2.9vw, 14px);
+  line-height: 1.3;
+  color: #2F4B7C;
+}
+.ca-tally-row b { font-size: 1.2em; }
+
 /* toggle pills (music / sounds / voice) */
 .ca-tgl {
   appearance: none;
@@ -2255,6 +2277,7 @@ button { -webkit-tap-highlight-color: transparent; }
   .ca-over .ca-pill-big { min-height: 34px; padding: 6px 12px; font-size: 12.5px; }
   .ca-say { width: 38px; height: 38px; font-size: 17px; }
   .ca-status .ca-chip { font-size: 10.5px; padding: 2px 8px; }
+  .ca-tally { top: 5px; left: 5px; padding: 3px 7px; font-size: 10px; gap: 1px; }
   .ca-tgl { min-height: 34px; padding: 6px 11px; font-size: 11.5px; }
   .ca-speedup { font-size: 15px; padding: 6px 14px; }
 }
@@ -2266,6 +2289,229 @@ button { -webkit-tap-highlight-color: transparent; }
 
 /* ---------------- More Games: game card #2 art tint (v73) ---------------- */
 .mg-game-art-2 { background: linear-gradient(180deg, #DFF3FF, #C9E7FF); }
+
+/* ============================================================
+   CATCH THE CORRECT ALPHABET — v80 IMMERSIVE ARCADE SHELL
+   The arcade screen IS the viewport: fixed, edge-to-edge, no
+   page chrome, no centred column. Fullscreen API enters on
+   START GAME (real user gesture) or the HUD ⛶ button; if the
+   browser refuses, the fixed shell keeps filling the viewport.
+   ============================================================ */
+.ca-screen.arcade.active {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  min-height: 100vh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  overflow: hidden;
+  touch-action: none;
+  background:
+    radial-gradient(circle at 86% 6%, rgba(255, 244, 180, .5) 0, transparent 24%),
+    linear-gradient(180deg, #3D9BE9 0%, #6FC3F7 42%, #A6DCFB 74%, #CDEFF9 100%);
+}
+/* the hub's floating music button lives underneath the arcade shell */
+body:has(.ca-screen.arcade.active) #music-btn { display: none; }
+
+/* full-bleed views — kill the centred-column gutters */
+.ca-screen.arcade .ca-view { max-width: none; width: 100%; margin: 0; }
+.ca-screen.arcade.in-game .game-topbar { display: none; }
+
+/* the play field becomes the full-bleed stage (sky lives behind the canvas) */
+.ca-screen.arcade .ca-field {
+  flex: 1;
+  min-height: 120px;
+  margin: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.ca-screen.arcade #ca-canvas { position: absolute; inset: 0; z-index: 1; }
+
+/* cartoon sky: sun + drifting clouds + grass hills */
+.ca-sky { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.ca-sun {
+  position: absolute;
+  top: -44px;
+  right: -44px;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFFBD6 0%, #FFEC8A 42%, rgba(255, 236, 138, 0) 70%);
+}
+.ca-cloud {
+  position: absolute;
+  left: 0;
+  width: 160px;
+  height: 46px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .93);
+  animation: ca-drift linear infinite;
+  will-change: translate;
+}
+.ca-cloud::before, .ca-cloud::after { content: ""; position: absolute; background: inherit; border-radius: 50%; }
+.ca-cloud::before { width: 64px; height: 64px; top: -28px; left: 26px; }
+.ca-cloud::after { width: 46px; height: 46px; top: -19px; right: 28px; }
+.ca-cloud-1 { top: 14%; animation-duration: 80s; animation-delay: -26s; scale: 1.2; }
+.ca-cloud-2 { top: 34%; animation-duration: 115s; animation-delay: -80s; scale: .82; opacity: .85; }
+.ca-cloud-3 { top: 55%; animation-duration: 95s; animation-delay: -50s; scale: .6; opacity: .7; }
+@keyframes ca-drift { from { translate: -240px 0; } to { translate: calc(100vw + 240px) 0; } }
+.ca-hill { position: absolute; bottom: -28%; height: 42%; border-radius: 50% 50% 0 0; background: linear-gradient(180deg, #9BDE71, #5FBE4E); }
+.ca-hill-1 { left: -16%; width: 76%; }
+.ca-hill-2 { right: -20%; width: 90%; bottom: -32%; background: linear-gradient(180deg, #8AD463, #52B043); }
+
+/* floating arcade HUD — glass scrim, three zones: info | targets | controls */
+.ca-screen.arcade .ca-hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: calc(7px + env(safe-area-inset-top)) 10px 18px;
+  background: linear-gradient(180deg, rgba(13, 38, 78, .46), rgba(13, 38, 78, .16) 60%, transparent);
+  pointer-events: none;
+}
+.ca-screen.arcade .ca-hud > * { pointer-events: auto; }
+.ca-hud-left, .ca-hud-mid, .ca-hud-right { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.ca-screen.arcade .ca-hud-mid { flex: 1; flex-direction: row; justify-content: center; }
+.ca-screen.arcade .ca-hud .ca-chip {
+  background: rgba(10, 26, 54, .55);
+  color: #fff;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .3), 0 3px 8px rgba(10, 26, 54, .25);
+  font-size: clamp(11px, 2.7vw, 14px);
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+.ca-hud-chip b { font-size: 1.1em; }
+.ca-screen.arcade .ca-hud .ca-chip-score { color: #FFE873; }
+.ca-screen.arcade .ca-hud .ca-hud-best { display: none; }   /* best lives on the win/game-over cards */
+@media (min-width: 700px) { .ca-screen.arcade .ca-hud .ca-hud-best { display: inline-flex; } }
+
+/* compact target chips in the HUD — the BIG letters live on the intro screen */
+.ca-screen.arcade .ca-hud .ca-target-chip {
+  width: clamp(34px, 7.5dvh, 54px);
+  height: clamp(34px, 7.5dvh, 54px);
+  font-size: clamp(19px, 4.4dvh, 30px);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .85), 0 5px 12px rgba(10, 26, 54, .3), inset 0 -3px 0 rgba(0, 0, 0, .12), inset 0 2px 0 rgba(255, 255, 255, .35);
+}
+.ca-screen.arcade .ca-say { width: 40px; height: 40px; font-size: 18px; }
+
+/* glossy circular icon buttons — the mandatory HUD icons */
+.ca-ic-btn {
+  appearance: none;
+  border: none;
+  cursor: pointer;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  line-height: 1;
+  color: #fff;
+  font-family: var(--font-body);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .2), 0 6px 12px rgba(10, 26, 54, .3),
+              inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 0 0 2px rgba(255, 255, 255, .8);
+  transition: transform .1s ease, filter .15s ease;
+}
+.ca-ic-btn:hover { filter: brightness(1.09); }
+.ca-ic-btn:active { transform: translateY(2px) scale(.94); }
+.ca-ic-sound { background: linear-gradient(180deg, #64B5F6, #3D8BE0); }
+.ca-ic-pause { background: linear-gradient(180deg, #FFD54F, #F0A020); color: #5C3A00; text-shadow: none; }
+.ca-ic-fs { background: linear-gradient(180deg, #4DD0C4, #26A69A); }
+.ca-ic-fs.on { background: linear-gradient(180deg, #9575CD, #6C4BC4); }
+.ca-ic-exit { background: linear-gradient(180deg, #FF8A65, #E5533D); }
+
+/* tally + feedback sit under the HUD scrim */
+.ca-screen.arcade .ca-tally {
+  top: calc(50px + env(safe-area-inset-top));
+  background: rgba(10, 26, 54, .5);
+  color: #fff;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .28), 0 3px 8px rgba(10, 26, 54, .25);
+}
+
+/* bottom strip: speed + next milestone + goal — compact dark glass */
+.ca-screen.arcade .ca-status {
+  margin: 0;
+  padding: 5px 10px calc(5px + env(safe-area-inset-bottom));
+  background: linear-gradient(0deg, rgba(13, 38, 78, .6), rgba(13, 38, 78, .32));
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.ca-screen.arcade .ca-status .ca-chip {
+  background: rgba(255, 255, 255, .16);
+  color: #fff;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .28);
+}
+
+/* overlays: dim arcade glass instead of the white wash */
+.ca-screen.arcade .ca-intro { background: rgba(10, 26, 54, .5); border-radius: 0; }
+.ca-screen.arcade .ca-over { background: rgba(40, 12, 20, .55); border-radius: 0; }
+.ca-screen.arcade .ca-pause-overlay { background: rgba(10, 26, 54, .55); border-radius: 0; }
+.ca-screen.arcade .ca-how { background: rgba(10, 26, 54, .55); }
+.ca-screen.arcade .ca-intro-card { border-radius: 28px; }
+.ca-screen.arcade .ca-intro-title { font-size: clamp(20px, 5.6vw, 32px); }
+.ca-screen.arcade .ca-intro-chip {
+  width: clamp(72px, 17dvh, 128px);
+  height: clamp(72px, 17dvh, 128px);
+  font-size: clamp(40px, 9.5dvh, 74px);
+}
+
+/* pause card: big friendly controls + sound settings */
+.ca-screen.arcade .ca-pause-card { gap: 12px; }
+.ca-screen.arcade .ca-pause-text {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 26px;
+  color: #fff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, .35);
+}
+.ca-pause-sounds { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.ca-pill-exit {
+  background: linear-gradient(180deg, #FF8A65, #E5533D);
+  color: #fff;
+  border-color: rgba(255, 255, 255, .6);
+  text-shadow: 0 1px 2px rgba(120, 30, 10, .4);
+  box-shadow: 0 4px 0 rgba(150, 50, 25, .4), 0 8px 14px rgba(52, 75, 115, .18), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+
+/* menu + win float on the same sky */
+.ca-screen.arcade .ca-menu { padding: 10px 12px; }
+.ca-screen.arcade .ca-menu-card { box-shadow: 0 18px 40px rgba(20, 45, 90, .28), inset 0 0 0 2px rgba(255, 255, 255, .9); }
+
+/* short screens: the HUD stays compact, the stage keeps the space */
+@media (max-height: 460px) {
+  .ca-screen.arcade .ca-hud { padding: calc(4px + env(safe-area-inset-top)) 6px 10px; }
+  .ca-screen.arcade .ca-hud .ca-chip { font-size: 10px; padding: 2px 7px; }
+  .ca-screen.arcade .ca-hud .ca-target-chip { width: 30px; height: 30px; font-size: 17px; }
+  .ca-ic-btn { width: 34px; height: 34px; font-size: 15px; }
+  .ca-screen.arcade .ca-say { width: 34px; height: 34px; font-size: 15px; }
+  .ca-screen.arcade .ca-tally { top: 40px; font-size: 9.5px; padding: 2px 6px; }
+  .ca-screen.arcade .ca-status .ca-chip { font-size: 9.5px; padding: 2px 7px; }
+  .ca-screen.arcade .ca-intro-chip { width: 46px; height: 46px; font-size: 26px; }
+  .ca-screen.arcade .ca-pause-text { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ca-cloud { animation: none !important; }
+}
 
 /* ---------------- TOUCH & BLAST ALPHABET (v73, More Games game) ---------------- */
 .tb-screen { user-select: none; -webkit-user-select: none; }

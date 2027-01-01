@@ -2392,7 +2392,23 @@ body:has(.ca-screen.arcade.active) #music-btn { display: none; }
 }
 .ca-screen.arcade .ca-hud > * { pointer-events: auto; }
 .ca-hud-left, .ca-hud-mid, .ca-hud-right { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.ca-screen.arcade .ca-hud-mid { flex: 1; flex-direction: row; justify-content: center; }
+/* v89: the target letters live on a vertical rail at the LEFT edge, vertically
+   centered — out of the top bar so the falling letters own the full width. The rail
+   is pointer-transparent (swipes steer the basket straight through it); only 🔊 is tappable. */
+.ca-screen.arcade .ca-hud-mid {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.ca-screen.arcade .ca-hud-mid .ca-targets { flex-direction: column; }
+.ca-screen.arcade .ca-hud-mid .ca-say { pointer-events: auto; }
 .ca-screen.arcade .ca-hud .ca-chip {
   background: rgba(10, 26, 54, .55);
   color: #fff;

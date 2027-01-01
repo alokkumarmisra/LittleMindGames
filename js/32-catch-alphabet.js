@@ -1078,7 +1078,7 @@ function caBind() {
   caBound = true;
   const field = $("ca-field");
   /* taps on HUD buttons / overlay controls never steer the basket */
-  const inUi = (t) => !!(t && t.closest && t.closest(".ca-hud button, .ca-intro, .ca-pause-overlay, .ca-over"));
+  const inUi = (t) => !!(t && t.closest && t.closest(".ca-hud button, .ca-hud-mid button, .ca-intro, .ca-pause-overlay, .ca-over"));
   /* v81: SWIPE steering — the basket follows the finger's relative movement from
      where the drag started, so a tap never teleports it and the speed feels
      natural on every screen size. Mouse drag works the same way. */

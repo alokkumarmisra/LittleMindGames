@@ -2367,7 +2367,8 @@ body:has(.ca-screen.arcade.active) #music-btn { display: none; }
 .ca-hill-1 { left: -16%; width: 76%; }
 .ca-hill-2 { right: -20%; width: 90%; bottom: -32%; background: linear-gradient(180deg, #8AD463, #52B043); }
 
-/* floating arcade HUD — glass scrim, three zones: info | targets | controls */
+/* floating arcade HUD — glass scrim, two rows:
+   row 1: info | targets | controls · row 2: speed / milestone / goal strip (v81) */
 .ca-screen.arcade .ca-hud {
   position: absolute;
   top: 0;
@@ -2375,13 +2376,19 @@ body:has(.ca-screen.arcade.active) #music-btn { display: none; }
   right: 0;
   z-index: 6;
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  width: 100%;
+  padding: calc(7px + env(safe-area-inset-top)) 10px 16px;
+  background: linear-gradient(180deg, rgba(13, 38, 78, .46), rgba(13, 38, 78, .16) 60%, transparent);
+  pointer-events: none;
+}
+.ca-hud-row {
+  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  width: 100%;
-  padding: calc(7px + env(safe-area-inset-top)) 10px 18px;
-  background: linear-gradient(180deg, rgba(13, 38, 78, .46), rgba(13, 38, 78, .16) 60%, transparent);
-  pointer-events: none;
 }
 .ca-screen.arcade .ca-hud > * { pointer-events: auto; }
 .ca-hud-left, .ca-hud-mid, .ca-hud-right { display: flex; align-items: center; gap: 6px; min-width: 0; }
@@ -2438,9 +2445,9 @@ body:has(.ca-screen.arcade.active) #music-btn { display: none; }
 .ca-ic-fs.on { background: linear-gradient(180deg, #9575CD, #6C4BC4); }
 .ca-ic-exit { background: linear-gradient(180deg, #FF8A65, #E5533D); }
 
-/* tally + feedback sit under the HUD scrim */
+/* tally + feedback sit under the (two-row) HUD */
 .ca-screen.arcade .ca-tally {
-  top: calc(50px + env(safe-area-inset-top));
+  top: calc(88px + env(safe-area-inset-top));
   background: rgba(10, 26, 54, .5);
   color: #fff;
   -webkit-backdrop-filter: blur(6px);
@@ -2448,18 +2455,26 @@ body:has(.ca-screen.arcade.active) #music-btn { display: none; }
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .28), 0 3px 8px rgba(10, 26, 54, .25);
 }
 
-/* bottom strip: speed + next milestone + goal — compact dark glass */
+/* second HUD row: speed + next milestone + goal — compact glass chips, centred (v81) */
 .ca-screen.arcade .ca-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
   margin: 0;
-  padding: 5px 10px calc(5px + env(safe-area-inset-bottom));
-  background: linear-gradient(0deg, rgba(13, 38, 78, .6), rgba(13, 38, 78, .32));
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .ca-screen.arcade .ca-status .ca-chip {
-  background: rgba(255, 255, 255, .16);
+  background: rgba(10, 26, 54, .45);
   color: #fff;
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .28);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .22);
+  font-size: clamp(10px, 2.4vw, 12.5px);
+  padding: 2px 8px;
 }
 
 /* overlays: dim arcade glass instead of the white wash */
@@ -2504,8 +2519,9 @@ body:has(.ca-screen.arcade.active) #music-btn { display: none; }
   .ca-screen.arcade .ca-hud .ca-target-chip { width: 30px; height: 30px; font-size: 17px; }
   .ca-ic-btn { width: 34px; height: 34px; font-size: 15px; }
   .ca-screen.arcade .ca-say { width: 34px; height: 34px; font-size: 15px; }
-  .ca-screen.arcade .ca-tally { top: 40px; font-size: 9.5px; padding: 2px 6px; }
-  .ca-screen.arcade .ca-status .ca-chip { font-size: 9.5px; padding: 2px 7px; }
+  .ca-screen.arcade .ca-tally { top: 64px; font-size: 9.5px; padding: 2px 6px; }
+  .ca-screen.arcade .ca-status { gap: 4px; }
+  .ca-screen.arcade .ca-status .ca-chip { font-size: 9.5px; padding: 1px 6px; }
   .ca-screen.arcade .ca-intro-chip { width: 46px; height: 46px; font-size: 26px; }
   .ca-screen.arcade .ca-pause-text { font-size: 19px; }
 }
@@ -2831,7 +2847,6 @@ body:has(.ca-screen.arcade.active) #music-btn { display: none; }
   color: #2F4B7C;
 }
 .tb-pause-emoji { font-size: 40px; }
-.tb-play-btns { display: flex; justify-content: center; gap: 10px; padding: 2px 0 calc(4px + env(safe-area-inset-bottom)); }
 
 /* win / celebration */
 .tb-win { align-items: center; justify-content: flex-start; overflow-y: auto; padding: 6px 0; }
@@ -2857,7 +2872,6 @@ body:has(.ca-screen.arcade.active) #music-btn { display: none; }
 .tb-win-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .tb-win-chips b { font-weight: 800; }
 .tb-win-cheer { margin: 0; font-family: var(--font-display); font-weight: 700; color: #5A3BB5; font-size: clamp(13px, 3.6vw, 17px); }
-.tb-win-alldone { margin: 0; font-family: var(--font-display); font-weight: 800; color: #B26A00; font-size: clamp(13.5px, 3.6vw, 17px); }
 .tb-win-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 
 /* how-to-play overlay */
@@ -2915,7 +2929,6 @@ body:has(.ca-screen.arcade.active) #music-btn { display: none; }
   .tb-target { width: 48px; height: 48px; font-size: 26px; }
   .tb-instr { font-size: 14px; }
   .tb-chip { padding: 3px 9px; font-size: 11.5px; }
-  .tb-play-btns .tb-tgl-big { min-height: 38px; padding: 7px 14px; font-size: 12.5px; }
   .tb-menu-card, .tb-win-card { gap: 4px; padding: 8px 10px; }
   .tb-mode { padding: 6px 5px; border-radius: 14px; }
   .tb-mode-note { display: none; }
@@ -2925,7 +2938,7 @@ body:has(.ca-screen.arcade.active) #music-btn { display: none; }
   .tb-best { display: none; }
   .tb-win-stars-big { font-size: 28px; letter-spacing: 4px; }
   .tb-win-title { font-size: 18px; }
-  .tb-win-cheer, .tb-win-alldone { display: none; }
+  .tb-win-cheer { display: none; }
   .tb-win-chips { gap: 4px; }
   .tb-win-chips .tb-chip { padding: 2px 8px; font-size: 10.5px; }
   .tb-lv, .tb-th { min-height: 30px; padding: 3px 8px; font-size: 11px; }
@@ -2948,6 +2961,291 @@ body:has(.ca-screen.arcade.active) #music-btn { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .tb-art span, .tb-play-big, .tb-target, .tb-win-stars-big, .tb-deco { animation: none !important; }
   .tb-mode, .tb-tgl, .tb-lv, .tb-th, .tb-play-big { transition: none !important; }
+}
+
+/* ============================================================
+   TOUCH & BLAST ALPHABET — v82 IMMERSIVE ARCADE SHELL
+   Same contract as Catch the Correct Alphabet (v80): the arcade
+   screen IS the viewport — fixed, edge-to-edge, no page chrome,
+   no centred column. Fullscreen API enters on PLAY (real user
+   gesture) or the HUD ⛶ button; if the browser refuses, the
+   fixed shell keeps filling the viewport.
+   ============================================================ */
+.tb-screen.arcade.active {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  min-height: 100vh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  overflow: hidden;
+  touch-action: none;
+  background:
+    radial-gradient(circle at 86% 6%, rgba(255, 244, 180, .5) 0, transparent 24%),
+    linear-gradient(180deg, #3D9BE9 0%, #6FC3F7 42%, #A6DCFB 74%, #CDEFF9 100%);
+}
+/* the hub's floating music button lives underneath the arcade shell */
+body:has(.tb-screen.arcade.active) #music-btn { display: none; }
+
+/* full-bleed views — kill the centred-column gutters */
+.tb-screen.arcade .tb-view { max-width: none; width: 100%; margin: 0; }
+.tb-screen.arcade.in-game .game-topbar { display: none; }
+
+/* the play field becomes the full-bleed stage (sky lives behind the canvas) */
+.tb-screen.arcade .tb-field {
+  flex: 1;
+  min-height: 120px;
+  margin: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.tb-screen.arcade #tb-canvas { position: absolute; inset: 0; z-index: 1; }
+
+/* cartoon sky: sun + drifting clouds + grass hills (shares game 01's drift keyframes) */
+.tb-sky { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.tb-sun {
+  position: absolute;
+  top: -44px;
+  right: -44px;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFFBD6 0%, #FFEC8A 42%, rgba(255, 236, 138, 0) 70%);
+}
+.tb-cloud {
+  position: absolute;
+  left: 0;
+  width: 160px;
+  height: 46px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .93);
+  animation: ca-drift linear infinite;
+  will-change: translate;
+}
+.tb-cloud::before, .tb-cloud::after { content: ""; position: absolute; background: inherit; border-radius: 50%; }
+.tb-cloud::before { width: 64px; height: 64px; top: -28px; left: 26px; }
+.tb-cloud::after { width: 46px; height: 46px; top: -19px; right: 28px; }
+.tb-cloud-1 { top: 14%; animation-duration: 80s; animation-delay: -26s; scale: 1.2; }
+.tb-cloud-2 { top: 34%; animation-duration: 115s; animation-delay: -80s; scale: .82; opacity: .85; }
+.tb-cloud-3 { top: 55%; animation-duration: 95s; animation-delay: -50s; scale: .6; opacity: .7; }
+.tb-hill { position: absolute; bottom: -28%; height: 42%; border-radius: 50% 50% 0 0; background: linear-gradient(180deg, #9BDE71, #5FBE4E); }
+.tb-hill-1 { left: -16%; width: 76%; }
+.tb-hill-2 { right: -20%; width: 90%; bottom: -32%; background: linear-gradient(180deg, #8AD463, #52B043); }
+
+/* floating arcade HUD — glass row: target+score | instruction+chips | icon controls.
+   Only the buttons catch taps — bubbles behind the glass stay tappable. */
+.tb-screen.arcade .tb-hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  width: 100%;
+  padding: calc(7px + env(safe-area-inset-top)) 10px 14px;
+  background: linear-gradient(180deg, rgba(13, 38, 78, .46), rgba(13, 38, 78, .16) 60%, transparent);
+  pointer-events: none;
+}
+.tb-hud-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tb-hud-left, .tb-hud-right { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.tb-screen.arcade .tb-hud, .tb-screen.arcade .tb-hud > * { pointer-events: none; }
+.tb-screen.arcade .tb-hud button { pointer-events: auto; }
+.tb-screen.arcade .tb-hud-mid { flex: 1; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+.tb-screen.arcade .tb-hud .tb-chip {
+  background: rgba(10, 26, 54, .55);
+  color: #fff;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .3), 0 3px 8px rgba(10, 26, 54, .25);
+  font-size: clamp(11px, 2.7vw, 14px);
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+.tb-screen.arcade .tb-hud .tb-chip-score { color: #FFE873; }
+.tb-screen.arcade .tb-hud .tb-chip-streak { color: #FFB1B1; }
+
+/* compact target letter in the HUD */
+.tb-screen.arcade .tb-target {
+  width: clamp(34px, 7.5dvh, 54px);
+  height: clamp(34px, 7.5dvh, 54px);
+  font-size: clamp(19px, 4.4dvh, 30px);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .85), 0 5px 12px rgba(10, 26, 54, .3), inset 0 -3px 0 rgba(0, 0, 0, .12), inset 0 2px 0 rgba(255, 255, 255, .35);
+}
+.tb-screen.arcade .tb-instr {
+  color: #fff;
+  font-size: clamp(11px, 2.7vw, 14px);
+  text-shadow: 0 1px 3px rgba(10, 26, 54, .55);
+}
+
+/* glossy circular icon buttons — the mandatory HUD icons */
+.tb-ic-btn {
+  appearance: none;
+  border: none;
+  cursor: pointer;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  line-height: 1;
+  color: #fff;
+  font-family: var(--font-body);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .2), 0 6px 12px rgba(10, 26, 54, .3),
+              inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 0 0 2px rgba(255, 255, 255, .8);
+  transition: transform .1s ease, filter .15s ease;
+}
+.tb-ic-btn:hover { filter: brightness(1.09); }
+.tb-ic-btn:active { transform: translateY(2px) scale(.94); }
+.tb-ic-sound { background: linear-gradient(180deg, #64B5F6, #3D8BE0); }
+.tb-ic-pause { background: linear-gradient(180deg, #FFD54F, #F0A020); color: #5C3A00; text-shadow: none; }
+.tb-ic-fs { background: linear-gradient(180deg, #4DD0C4, #26A69A); }
+.tb-ic-fs.on { background: linear-gradient(180deg, #9575CD, #6C4BC4); }
+.tb-ic-exit { background: linear-gradient(180deg, #FF8A65, #E5533D); }
+
+/* gentle feedback sits under the HUD */
+.tb-screen.arcade .tb-fb { top: calc(64px + env(safe-area-inset-top)); }
+
+/* overlays: dim arcade glass instead of the white wash */
+.tb-screen.arcade .tb-pause-overlay { background: rgba(10, 26, 54, .55); border-radius: 0; }
+.tb-screen.arcade .tb-how { background: rgba(10, 26, 54, .55); }
+.tb-screen.arcade .tb-pause-text { color: #fff; text-shadow: 0 2px 4px rgba(0, 0, 0, .35); }
+.tb-pause-sounds { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.tb-tgl-exit {
+  background: linear-gradient(180deg, #FF8A65, #E5533D);
+  color: #fff;
+  border-color: rgba(255, 255, 255, .6);
+  text-shadow: 0 1px 2px rgba(120, 30, 10, .4);
+}
+.tb-tgl-exit.off { filter: none; opacity: 1; text-decoration: none; }
+
+/* menu + win float on the same sky */
+.tb-screen.arcade .tb-menu { padding: 10px 12px; }
+.tb-screen.arcade .tb-win { padding: 10px 12px; }
+.tb-screen.arcade .tb-menu-card, .tb-screen.arcade .tb-win-card {
+  box-shadow: 0 18px 40px rgba(20, 45, 90, .28), inset 0 0 0 2px rgba(255, 255, 255, .9);
+}
+
+/* short screens: the HUD stays compact, the stage keeps the space */
+@media (max-height: 460px) {
+  .tb-screen.arcade .tb-hud { padding: calc(4px + env(safe-area-inset-top)) 6px 10px; }
+  .tb-screen.arcade .tb-hud .tb-chip { font-size: 10px; padding: 2px 7px; }
+  .tb-screen.arcade .tb-target { width: 30px; height: 30px; font-size: 17px; }
+  .tb-screen.arcade .tb-instr { font-size: 10.5px; }
+  .tb-ic-btn { width: 34px; height: 34px; font-size: 15px; }
+  .tb-screen.arcade .tb-fb { top: 52px; font-size: 12px; padding: 4px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tb-cloud { animation: none !important; }
+}
+
+/* ============================================================
+   TOUCH & BLAST ALPHABET — v83 FALLING BUBBLES · COIN BANK
+   Menu coin-bank bar toward 10,000, HUD coin + speed chips,
+   the SPEED UP! milestone banner, and the two finale cards
+   (ABC Superstar 👑 for finishing Level 6, Coin Champion 🏆
+   for banking 10,000 coins).
+   ============================================================ */
+/* menu: coin bank progress toward the 10,000-coin finale */
+.tb-bank { display: flex; flex-direction: column; gap: 3px; width: min(100%, 340px); }
+.tb-bank-bar {
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(122, 63, 208, .12);
+  box-shadow: inset 0 2px 4px rgba(52, 75, 115, .18);
+  overflow: hidden;
+}
+.tb-bank-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #FFD54F, #FFB300);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6);
+  transition: width .5s ease;
+}
+.tb-bank-num {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: #B26A00;
+  font-size: clamp(11.5px, 2.9vw, 14px);
+}
+
+/* HUD chips: the coin bank + the speed multiplier */
+.tb-screen.arcade .tb-hud .tb-chip-coins { color: #FFE873; }
+.tb-screen.arcade .tb-hud .tb-chip-speed { color: #B8F1FF; }
+
+/* SPEED UP! banner — one brief pop per 100-point milestone (game 01 pattern) */
+.tb-speedup {
+  position: absolute;
+  top: 26%;
+  left: 50%;
+  translate: -50% 0;
+  padding: 8px 20px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FFE066, #FFB020);
+  color: #7A4A00;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(16px, 4.4vw, 24px);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .5);
+  box-shadow: 0 6px 16px rgba(178, 106, 0, .3), inset 0 2px 0 rgba(255, 255, 255, .55);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 7;
+}
+.tb-speedup.show { animation: tb-speedup 1.5s ease both; }
+@keyframes tb-speedup {
+  0% { opacity: 0; scale: .5; }
+  14% { opacity: 1; scale: 1.12; }
+  24% { scale: 1; }
+  78% { opacity: 1; }
+  100% { opacity: 0; scale: 1; translate: -50% -14px; }
+}
+
+/* finales — ABC Superstar 👑 / Coin Champion 🏆 (share the win-card shell) */
+.tb-finale { align-items: center; justify-content: flex-start; overflow-y: auto; padding: 6px 0; }
+.tb-finale-emoji {
+  font-size: clamp(52px, 13vw, 84px);
+  line-height: 1.1;
+  animation: tb-finale-pop .9s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+@keyframes tb-finale-pop {
+  0% { scale: 0; rotate: -12deg; }
+  100% { scale: 1; rotate: 0deg; }
+}
+.tb-finale-msg {
+  margin: 0;
+  max-width: 46ch;
+  font-family: var(--font-body);
+  font-weight: 700;
+  color: #41537A;
+  font-size: clamp(13.5px, 3.5vw, 16.5px);
+}
+.tb-screen.arcade .tb-finale-card {
+  box-shadow: 0 18px 40px rgba(20, 45, 90, .28), inset 0 0 0 2px rgba(255, 255, 255, .9), 0 0 0 4px rgba(255, 211, 107, .55);
+}
+
+@media (max-height: 460px) {
+  .tb-finale-emoji { font-size: 44px; }
+  .tb-finale-msg { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tb-finale-emoji { animation: none !important; }
+  .tb-bank-fill { transition: none !important; }
 }
 
 /* ---------------- More Games: game card #3 art tint (v74) ---------------- */

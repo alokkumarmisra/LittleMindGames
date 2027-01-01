@@ -413,7 +413,7 @@ check("All 30 Superstars starters are adaptive quiz games",
 check("Adaptive quiz keeps the 10-round no-fail-retry model",
   /const QUIZ_ROUNDS = 10/.test(js) && /Try again!/.test(js) && !/quizLevel/.test(js.match(/function quizAnswer[\s\S]*?\n\}/)?.[0] || "") === false);
 check("service worker cache bumped (v77: Number Bubble Pop on More Games)",
-  /CACHE_NAME\s*=\s*"littlemindgames-v80"/.test(sw));
+  /CACHE_NAME\s*=\s*"littlemindgames-v88"/.test(sw));
 check("feedback is an out-of-flow overlay centred via the translate property (v54)",
   /FEEDBACK OVERLAY \(v54/.test(css)
   && /\.screen\.game \.feedback,\s*\.screen\.game \.fb \{[^}]*position: absolute;[^}]*translate: -50% -50%;[^}]*pointer-events: none;/.test(css));
@@ -632,6 +632,17 @@ check("Catch Alphabet v80: immersive fullscreen arcade shell",
   /id="ca-hud"/.test(html) &&
   /data-ca-opt="music"/.test(html) &&
   /Back to Game Hub/.test(html));
+check("Catch Alphabet v81: status strip in top HUD, 10%-smaller letters, swipe steering",
+  (() => {
+    const i = html.indexOf('id="ca-hud"');
+    const s = html.indexOf('id="ca-status"', i);
+    const t = html.indexOf('id="ca-tally"', i);
+    return i >= 0 && s > i && t > s && /class="ca-hud-row"/.test(html);
+  })() &&
+  /return Math\.max\(34, Math\.min\(92, H \* \(caRun \? caRun\.cfg\.size : 0\.15\)\)\) \* 0\.9;/.test(js) &&
+  /CA_SWIPE_GAIN/.test(js) &&
+  /dragBaseX \+ \(\(e\.clientX - dragStartX\) \/ r\.width\) \* CA_SWIPE_GAIN/.test(js) &&
+  /field\.addEventListener\("pointerup", endDrag\)/.test(js));
 check("Catch Alphabet precached by the service worker",
   /"\.\/js\/32-catch-alphabet\.js"/.test(sw));
 check("More Games page hosts Touch & Blast Alphabet (v73)",
@@ -647,7 +658,7 @@ check("Touch Blast screen has the standard game topbar + all three views",
       block.includes('class="nav-btn sound-btn"') &&
       block.includes('id="tb-menu"') && block.includes('id="tb-play"') && block.includes('id="tb-win"') &&
       block.includes('id="tb-canvas"') && block.includes('id="tb-how"') &&
-      block.includes('id="tb-levels"') && block.includes('id="tb-themes"');
+      block.includes('id="tb-themes"') && !block.includes('id="tb-levels"');
   })());
 check("Touch Blast is wired into navigation + music (hash, parent, letters track)",
   /"screen-touch-blast": "#touch-blast"/.test(js) &&
@@ -656,12 +667,89 @@ check("Touch Blast is wired into navigation + music (hash, parent, letters track
   /function startTouchBlast\(\)/.test(js) &&
   /function tbBegin\(\)/.test(js) &&
   /function tbFinish\(\)/.test(js));
-check("Touch Blast learning setup: 3 modes, 6 letter levels, 4 themes, word map",
+check("Touch Blast learning setup: 3 modes, 6 auto levels, Auto + 3 themes, word map",
   /TB_MODES\s*=\s*\{/.test(js) && /TB_LEVELS\s*=\s*\[/.test(js) &&
   /TB_THEMES\s*=\s*\[/.test(js) && /TB_WORDS\s*=\s*\{/.test(js) &&
   /littlemindgames-touch-blast-v1/.test(js));
 check("Touch Blast precached by the service worker",
   /"\.\/js\/33-touch-blast\.js"/.test(sw));
+check("Touch Blast v82: immersive fullscreen arcade shell",
+  /class="screen game tb-screen arcade"/.test(html) &&
+  (() => {
+    const i = html.indexOf('id="screen-touch-blast"');
+    if (i < 0) return false;
+    const block = html.slice(i, html.indexOf('<div class="screen', i + 10));
+    return block.includes('id="tb-hud"') && block.includes('id="tb-fs-btn"') &&
+      block.includes('id="tb-pause-btn"') && block.includes('class="tb-sky"') &&
+      block.includes('data-tb-opt="music"') && block.includes('tbExitGame()') &&
+      block.includes('tb-sun') && block.includes('tb-cloud') && block.includes('tb-hill') &&
+      !block.includes('tb-play-btns');
+  })() &&
+  /function tbIsFs\(\)/.test(js) &&
+  /function tbRequestFullscreen\(\)/.test(js) &&
+  /function tbToggleFullscreen\(\)/.test(js) &&
+  /function tbExitGame\(\)/.test(js) &&
+  /function tbPaintFsBtn\(\)/.test(js) &&
+  /tbRequestFullscreen\(\);/.test(js) &&
+  /scr\.classList\.toggle\("in-game", name === "play" \|\| name === "win" \|\| name === "finale"\)/.test(js) &&
+  /document\.addEventListener\("fullscreenchange", tbPaintFsBtn\)/.test(js) &&
+  /document\.addEventListener\("webkitfullscreenchange", tbPaintFsBtn\)/.test(js) &&
+  /\.tb-screen\.arcade\.active \{/.test(css) &&
+  /body:has\(\.tb-screen\.arcade\.active\) #music-btn/.test(css) &&
+  /\.tb-screen\.arcade\.in-game \.game-topbar \{ display: none; \}/.test(css));
+check("Touch Blast v83: falling bubbles, coin bank, speed ramp, two finales",
+  (() => {
+    const i = html.indexOf('id="screen-touch-blast"');
+    if (i < 0) return false;
+    const block = html.slice(i, html.indexOf('<div class="screen', i + 10));
+    return block.includes('id="tb-finale"') && block.includes('id="tb-finale-title"') &&
+      block.includes('id="tb-coins"') && block.includes('id="tb-speed"') &&
+      block.includes('id="tb-speedup"') && block.includes('id="tb-bank-fill"') &&
+      block.includes('id="tb-win-coins"') && !block.includes('tb-win-alldone');
+  })() &&
+  /const TB_COIN_GOAL = 10000/.test(js) &&
+  /const TB_COIN_CATCH = 5/.test(js) &&
+  /const TB_COIN_LEVEL = 50/.test(js) &&
+  /const TB_MILESTONE = 100/.test(js) &&
+  /function tbGiveCoins\(/.test(js) &&
+  /function tbUpdateSpeed\(/.test(js) &&
+  /function tbSpeedFx\(/.test(js) &&
+  /function tbCoinFinale\(/.test(js) &&
+  /function tbShowFinale\(/.test(js) &&
+  /const n = run\.level \+ 4;/.test(js) &&           /* v85: bubble count = level + 4 */
+  /b\.y - b\.r > H \+ 8/.test(js) &&             /* past the bottom → floats back in from the top */
+  /run\.speedMul/.test(js) &&
+  /tbStore\.coins = 0;/.test(js) &&              /* the bank resets after the Coin Champion finale */
+  /coins: tbStore\.coins, champions: tbStore\.champions/.test(js) &&
+  /\.tb-bank-fill/.test(css) &&
+  /\.tb-speedup/.test(css) &&
+  /\.tb-finale/.test(css));
+check("Touch Blast v84: 10% smaller bubbles, two more per level, continuous rain",
+  /run\.cfg\.size \* 0\.9/.test(js) &&              /* v84: flat 10% size cut */
+  /function tbRefillBubble\(/.test(js) &&           /* blasted bubble → instant sky restock */
+  /function tbSyncExact\(/.test(js) &&              /* re-aim the persistent rain, never wipe it */
+  /run\.bubbles\.push\(tbRefillBubble\(\)\)/.test(js) &&
+  !/run\.bubbles = \[\];\s*\n\s*run\.ready = false;\s*\n\s*run\.waiting = false;\s*\n\s*run\.spawnIn = 0\.45;/.test(js));
+check("Touch Blast v85: steady letter rain — faster fall, level+4 bubbles, even top stream",
+  /speed: 55,/.test(js) && /speed: 90,/.test(js) && /speed: 130,/.test(js) &&
+  /-b\.r - 10 - Math\.random\(\) \* 90/.test(js) &&   /* wide respawn spread = even top stream */
+  /idx \* \(base \* 0\.45\)/.test(js));               /* tighter first-rain stagger */
+check("Touch Blast v86: whole-alphabet rain, random refills, no level picker, Auto/Bubbles/Balloons/Stars",
+  /const pool = ALPHABET\.slice\(\);/.test(js) &&          /* all 26 letters rain as distractors */
+  /let seq = cfg\.sequential \? pool\.slice\(\) : shuffle\(pool\.slice\(\)\);/.test(js) &&
+  !/const nextCh = run\.targets/.test(js) &&                /* refills no longer replay one letter */
+  !/id: "space"/.test(js) &&                                /* Space theme retired */
+  /id: "auto"/.test(js) && /id: "balloon"/.test(js) && /id: "star"/.test(js) &&
+  !/tb-lv/.test(js) &&                                      /* level picker gone from the menu render */
+  /"Lv " \+ run\.level;/.test(js) &&                        /* chip shows the level, not a letter range */
+  !/lv\.letters/.test(js));                                 /* levels no longer box the letter pool */
+check("Touch Blast v87: bubbles disappear past the bottom — no pile, no resize resurrection",
+  /if \(b\.y - b\.r > H \+ 8\) b\.dead = true;/.test(js) &&   /* slipped bubbles die → sky restocks */
+  !/b\.y = h - b\.r - 4/.test(js) &&                          /* resize never pins bubbles to the floor */
+  /Math\.min\(need \/ 2, 20\)/.test(js));                     /* vertical jostle is capped */
+check("Touch Blast v88: every bubble is the same size, 5% smaller",
+  !/base \* \(0\.85/.test(js) &&                            /* the random radius spread is gone */
+  (js.match(/base \* 0\.95/g) || []).length === 2);         /* spawn + refill share one uniform size */
 check("More Games page hosts Alphabet Match (v74)",
   /onclick="startAlphabetMatch\(\)"/.test(html) &&
   /id="screen-alphabet-match"/.test(html) &&

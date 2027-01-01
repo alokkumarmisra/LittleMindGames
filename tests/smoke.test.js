@@ -153,6 +153,50 @@ check("manifest has PNG maskable icons",
 check("manifest never locks the screen to portrait — the app rotates with the device",
   manifest.orientation === "any");
 
+/* 6b. Hello Buddy (v65): vendored three.js + buddy script + markup + CSS */
+check("hello buddy: vendor/three.min.js exists and is precached by the service worker",
+  fs.existsSync(path.join(root, "vendor", "three.min.js")) &&
+  /"\.\/vendor\/three\.min\.js"/.test(sw) && /"\.\/js\/31-hello-buddy\.js"/.test(sw));
+check("hello buddy: three.js loads before the buddy script in index.html",
+  html.indexOf('src="vendor/three.min.js"') > -1 &&
+  html.indexOf('src="vendor/three.min.js"') < html.indexOf('src="js/31-hello-buddy.js"'));
+check("hello buddy: welcome screen has the stage, canvas and the greeting text",
+  /id="hello-buddy"/.test(html) && /id="buddy-canvas"/.test(html) && /id="buddy-msg"/.test(html) &&
+  /Hello! Welcome!/.test(html) && /learn with fun/i.test(html));
+check("hello buddy: buddy styles exist and the script file is on disk",
+  /\.hello-buddy \{/.test(css) && /\.buddy-bubble/.test(css) && /\.buddy-stage/.test(css) &&
+  fs.existsSync(path.join(root, "js", "31-hello-buddy.js")));
+check("hello buddy: the boy walks a runway, rotates messages every 5s and laughs on tap",
+  /function stepWalk/.test(fs.readFileSync(path.join(root, "js", "31-hello-buddy.js"), "utf8")) &&
+  /MSG_INTERVAL = 5/.test(fs.readFileSync(path.join(root, "js", "31-hello-buddy.js"), "utf8")) &&
+  /function applyLaughPose/.test(fs.readFileSync(path.join(root, "js", "31-hello-buddy.js"), "utf8")));
+check("hello buddy: the boy stands 1.5× taller with a clear face (v65)",
+  /BOY_SCALE = 1\.5/.test(fs.readFileSync(path.join(root, "js", "31-hello-buddy.js"), "utf8")) &&
+  /kid\.scale\.setScalar\(BOY_SCALE\)/.test(fs.readFileSync(path.join(root, "js", "31-hello-buddy.js"), "utf8")));
+check("hello buddy: the greeting bubble follows the walking boy (v67)",
+  /function placeBubble/.test(fs.readFileSync(path.join(root, "js", "31-hello-buddy.js"), "utf8")) &&
+  /--tail-x/.test(css));
+check("hello buddy: v68 character sheet — striped tee, trousers, backpack, smartwatch",
+  (() => {
+    const b = fs.readFileSync(path.join(root, "js", "31-hello-buddy.js"), "utf8");
+    return /stripeTeal/.test(b) && /stripeGrape/.test(b) &&
+      /trousers = MAT\(0x3E5C99\)/.test(b) && /packMat/.test(b) &&
+      /smartwatch on the right wrist/.test(b) && /CHARACTER SHEET/.test(b) &&
+      /* v69: the hair hugs the skull and the sheen dome is gone for good */
+      /hairCap\.scale\.set\(0\.98/.test(b) && !/const sheen/.test(b);
+  })());
+/* v70 (user: "the face looks horror") — the features are DRAWN on a canvas
+   texture lying flat on the skin, never solid spheres stuck proud of the
+   head (bulging eyeballs + floating smile arc = uncanny). Blink/laugh are
+   expression redraws of the same texture. */
+check("hello buddy: v70 drawn face — canvas texture, no protruding feature spheres",
+  (() => {
+    const b = fs.readFileSync(path.join(root, "js", "31-hello-buddy.js"), "utf8");
+    return /function drawFace\(/.test(b) && /new THREE\.CanvasTexture/.test(b) &&
+      /function setFace/.test(b) && !/irisGeo/.test(b) && !/whiteGeo/.test(b) &&
+      !/smileMesh/.test(b) && !/openMouth/.test(b) && !/eyeL/.test(b);
+  })());
+
 /* 7. Service worker caches only existing files */
 const swAssets = [...sw.matchAll(/"\.\/(.+?)"/g)].map((m) => m[1]);
 const missingSw = swAssets.filter((a) => a !== "" && !fs.existsSync(path.join(root, a)));
@@ -162,6 +206,10 @@ check("service worker has cache version", /CACHE_NAME\s*=\s*"littlemindgames-v\d
    old locked manifest is purged. v62 is the minimum version with this fix. */
 const swVersion = Number(sw.match(/CACHE_NAME\s*=\s*"littlemindgames-v(\d+)"/)?.[1] || 0);
 check("service worker cache is v62+ (manifest orientation fix requires cache purge)", swVersion >= 62);
+/* The update check must bypass the HTTP cache or a heuristic-cached sw.js
+   silently pins users on the old build (no banner, stale assets). */
+check("SW registration uses updateViaCache none (v66: update check hits network)",
+  /register\("\.\/sw\.js",\s*\{\s*updateViaCache:\s*"none"\s*\}\)/.test(js));
 
 /* 8. No analytics/tracking in the shipped HTML */
 check("no Google Tag Manager", !/googletagmanager|gtag\(/.test(html));
@@ -189,8 +237,8 @@ check("GAME_CATEGORY covers all 67 dedicated games",
   Object.keys(gameCat).every((id) => htmlIds.has(id)),
   `found ${Object.keys(gameCat).length}`);
 check("no legacy cat-back-btn / Home-as-Back in topbars", !/cat-back-btn/.test(html));
-check("Back buttons: 6 categories + 68 game screens + certificate + 3 My Class screens + Daily Adventure",
-  (html.match(/class="nav-btn back-btn"/g) || []).length === 79,
+check("Back buttons: 6 categories + 74 game screens + class/subject/path + certificate + Daily Adventure",
+  (html.match(/class="nav-btn back-btn"/g) || []).length === 85,
   `found ${(html.match(/class="nav-btn back-btn"/g) || []).length}`);
 {
   // Per-screen topbar shape, based on the screen div that opens each block.
@@ -209,7 +257,7 @@ check("Back buttons: 6 categories + 68 game screens + certificate + 3 My Class s
     `gamesOk=${gamesOk} catsOk=${catsOk}`);
 }
 const navCounts = ['back', 'home', 'sound'].map((k) => (html.match(new RegExp(`nav-label">${k[0].toUpperCase() + k.slice(1)}</span>`, 'g')) || []).length);
-check("all 79 topbars use labelled nav pills (Back/Home/Sound)", navCounts.every((n) => n === 79), `counts=${navCounts}`);
+check("all 85 topbars use labelled nav pills (Back/Home/Sound)", navCounts.every((n) => n === 85), `counts=${navCounts}`);
 check("nav bar is sticky and uses labelled pill buttons",
   /position: sticky/.test(css) && /\.nav-btn\s*\{/.test(css) && /\.back-btn\s*\{[^}]*linear-gradient/.test(css));
 check("sound toggle swaps only the icon span (label preserved)",
@@ -364,8 +412,8 @@ check("All 30 Superstars starters are adaptive quiz games",
   games.filter((g) => g.category === "superstars").every((g) => new RegExp(`function ${g.starter}\(\).*?adaptive: true`, "s").test(js)));
 check("Adaptive quiz keeps the 10-round no-fail-retry model",
   /const QUIZ_ROUNDS = 10/.test(js) && /Try again!/.test(js) && !/quizLevel/.test(js.match(/function quizAnswer[\s\S]*?\n\}/)?.[0] || "") === false);
-check("service worker cache bumped (v62: manifest orientation fix + landscape polish)",
-  /CACHE_NAME\s*=\s*"littlemindgames-v62"/.test(sw));
+check("service worker cache bumped (v77: Number Bubble Pop on More Games)",
+  /CACHE_NAME\s*=\s*"littlemindgames-v78"/.test(sw));
 check("feedback is an out-of-flow overlay centred via the translate property (v54)",
   /FEEDBACK OVERLAY \(v54/.test(css)
   && /\.screen\.game \.feedback,\s*\.screen\.game \.fb \{[^}]*position: absolute;[^}]*translate: -50% -50%;[^}]*pointer-events: none;/.test(css));
@@ -523,6 +571,247 @@ check("LET'S START has extra space below the stars card, welcome spacing otherwi
   /\.cta-start \{ min-height: 48px; margin-top: 12px; \}/.test(css));
 check("welcome upper stack has breathing room on short screens too",
   /@media \(max-height: 700px\) and \(max-width: 600px\) \{[\s\S]*?\.welcome-inner \{ gap: 9px; \}[\s\S]*?\.welcome-hero \{ width: min\(56vw, 210px\); \}/.test(css));
+check("welcome has a More Games link right below LET'S START (v71)",
+  /class="cta-start"[\s\S]{0,400}?class="more-games-link" onclick="openMoreGames\(\)"/.test(html) &&
+  /\.more-games-link \{/.test(css));
+check("More Games page exists with a Back-only topbar (no Home/Sound pills)",
+  (() => {
+    const i = html.indexOf('id="screen-more-games"');
+    if (i < 0) return false;
+    const block = html.slice(i, html.indexOf('<div class="screen', i + 10));
+    return block.includes('class="back-chip" onclick="goBack()"') &&
+      !block.includes("nav-btn") && !block.includes("home-btn") && !block.includes("sound-btn");
+  })());
+check("More Games navigation is wired (openMoreGames + hash + parent fallback)",
+  /function openMoreGames\(\)/.test(js) &&
+  /"screen-more-games": "#more-games"/.test(js) &&
+  /id === "screen-more-games"\) return "screen-welcome"/.test(js));
+check("More Games page hosts Catch the Correct Alphabet (v72)",
+  /onclick="startCatchAlphabet\(\)"/.test(html) &&
+  /id="screen-catch-alphabet"/.test(html) &&
+  /<script src="js\/32-catch-alphabet\.js"><\/script>/.test(html));
+check("Catch Alphabet screen has the standard game topbar + all three views",
+  (() => {
+    const i = html.indexOf('id="screen-catch-alphabet"');
+    if (i < 0) return false;
+    const block = html.slice(i, html.indexOf('<div class="screen', i + 10));
+    return block.includes('class="nav-btn back-btn"') && block.includes('class="nav-btn home-btn"') &&
+      block.includes('class="nav-btn sound-btn"') &&
+      block.includes('id="ca-menu"') && block.includes('id="ca-play"') && block.includes('id="ca-win"') &&
+      block.includes('id="ca-canvas"') && block.includes('id="ca-how"');
+  })());
+check("Catch Alphabet is wired into navigation + music (hash, parent, letters track)",
+  /"screen-catch-alphabet": "#catch-alphabet"/.test(js) &&
+  /id === "screen-catch-alphabet"\) return "screen-more-games"/.test(js) &&
+  /MUSIC_FOR_MODE\["catch-alphabet"\] = "letters"/.test(js) &&
+  /function startCatchAlphabet\(\)/.test(js) &&
+  /function startLevel\(/.test(js));
+check("Catch Alphabet implements the 3-level danger-ball spec functions",
+  ["initializeGame", "startLevel", "generateTargetLetters", "spawnAlphabet", "spawnDangerBall",
+    "updateFallingObjects", "updateFallingSpeed", "checkCollisions", "catchAlphabet", "catchDangerBall",
+    "updateScore", "completeLevel", "gameOver", "restartGame", "pauseGame", "resumeGame"]
+    .every((n) => new RegExp("function " + n + "\\(").test(js)));
+check("Catch Alphabet precached by the service worker",
+  /"\.\/js\/32-catch-alphabet\.js"/.test(sw));
+check("More Games page hosts Touch & Blast Alphabet (v73)",
+  /onclick="startTouchBlast\(\)"/.test(html) &&
+  /id="screen-touch-blast"/.test(html) &&
+  /<script src="js\/33-touch-blast\.js"><\/script>/.test(html));
+check("Touch Blast screen has the standard game topbar + all three views",
+  (() => {
+    const i = html.indexOf('id="screen-touch-blast"');
+    if (i < 0) return false;
+    const block = html.slice(i, html.indexOf('<div class="screen', i + 10));
+    return block.includes('class="nav-btn back-btn"') && block.includes('class="nav-btn home-btn"') &&
+      block.includes('class="nav-btn sound-btn"') &&
+      block.includes('id="tb-menu"') && block.includes('id="tb-play"') && block.includes('id="tb-win"') &&
+      block.includes('id="tb-canvas"') && block.includes('id="tb-how"') &&
+      block.includes('id="tb-levels"') && block.includes('id="tb-themes"');
+  })());
+check("Touch Blast is wired into navigation + music (hash, parent, letters track)",
+  /"screen-touch-blast": "#touch-blast"/.test(js) &&
+  /id === "screen-touch-blast"\) return "screen-more-games"/.test(js) &&
+  /MUSIC_FOR_MODE\["touch-blast"\] = "letters"/.test(js) &&
+  /function startTouchBlast\(\)/.test(js) &&
+  /function tbBegin\(\)/.test(js) &&
+  /function tbFinish\(\)/.test(js));
+check("Touch Blast learning setup: 3 modes, 6 letter levels, 4 themes, word map",
+  /TB_MODES\s*=\s*\{/.test(js) && /TB_LEVELS\s*=\s*\[/.test(js) &&
+  /TB_THEMES\s*=\s*\[/.test(js) && /TB_WORDS\s*=\s*\{/.test(js) &&
+  /littlemindgames-touch-blast-v1/.test(js));
+check("Touch Blast precached by the service worker",
+  /"\.\/js\/33-touch-blast\.js"/.test(sw));
+check("More Games page hosts Alphabet Match (v74)",
+  /onclick="startAlphabetMatch\(\)"/.test(html) &&
+  /id="screen-alphabet-match"/.test(html) &&
+  /<script src="js\/34-alphabet-match\.js"><\/script>/.test(html));
+check("Alphabet Match screen has the standard game topbar + all three views",
+  (() => {
+    const i = html.indexOf('id="screen-alphabet-match"');
+    if (i < 0) return false;
+    const block = html.slice(i, html.indexOf('<div class="screen', i + 10));
+    return block.includes('class="nav-btn back-btn"') && block.includes('class="nav-btn home-btn"') &&
+      block.includes('class="nav-btn sound-btn"') &&
+      block.includes('id="am-menu"') && block.includes('id="am-play"') && block.includes('id="am-win"') &&
+      block.includes('id="am-board"') && block.includes('id="am-links"') && block.includes('id="am-how"') &&
+      block.includes('id="am-levels"') && block.includes('id="am-themes"');
+  })());
+check("Alphabet Match is wired into navigation + music (hash, parent, letters track)",
+  /"screen-alphabet-match": "#alphabet-match"/.test(js) &&
+  /id === "screen-alphabet-match"\) return "screen-more-games"/.test(js) &&
+  /MUSIC_FOR_MODE\["alphabet-match"\] = "letters"/.test(js) &&
+  /function startAlphabetMatch\(\)/.test(js) &&
+  /function amBegin\(\)/.test(js) &&
+  /function amFinish\(\)/.test(js));
+check("Alphabet Match learning setup: 3 modes, 6 letter levels, 4 themes, both match methods, word map",
+  /AM_MODES\s*=\s*\{/.test(js) && /AM_LEVELS\s*=\s*\[/.test(js) &&
+  /AM_THEMES\s*=\s*\[/.test(js) && /AM_WORDS\s*=\s*\{/.test(js) &&
+  /amMethod === "drag"/.test(js) && /amMemory/.test(js) &&
+  /littlemindgames-alphabet-match-v1/.test(js));
+check("Alphabet Match precached by the service worker",
+  /"\.\/js\/34-alphabet-match\.js"/.test(sw));
+check("More Games page hosts Alphabet Train (v75)",
+  /onclick="startAlphabetTrain\(\)"/.test(html) &&
+  /id="screen-alphabet-train"/.test(html) &&
+  /<script src="js\/35-alphabet-train\.js"><\/script>/.test(html));
+check("Alphabet Train screen has the standard game topbar + all three views",
+  (() => {
+    const i = html.indexOf('id="screen-alphabet-train"');
+    if (i < 0) return false;
+    const block = html.slice(i, html.indexOf('<div class="screen', i + 10));
+    return block.includes('class="nav-btn back-btn"') && block.includes('class="nav-btn home-btn"') &&
+      block.includes('class="nav-btn sound-btn"') &&
+      block.includes('id="at-menu"') && block.includes('id="at-play"') && block.includes('id="at-win"') &&
+      block.includes('id="at-train"') && block.includes('id="at-blocks"') && block.includes('id="at-how"') &&
+      block.includes('id="at-levels"') && block.includes('id="at-arrange"');
+  })());
+check("Alphabet Train is wired into navigation + music (hash, parent, letters track)",
+  /"screen-alphabet-train": "#alphabet-train"/.test(js) &&
+  /id === "screen-alphabet-train"\) return "screen-more-games"/.test(js) &&
+  /MUSIC_FOR_MODE\["alphabet-train"\] = "letters"/.test(js) &&
+  /function startAlphabetTrain\(\)/.test(js) &&
+  /function atrnBegin\(\)/.test(js) &&
+  /function atrnFinish\(\)/.test(js));
+check("Alphabet Train learning setup: 3 modes, 8 levels, arrange variation, station puzzles, word map",
+  /ATRN_MODES\s*=\s*\{/.test(js) && /ATRN_LEVELS\s*=\s*\[/.test(js) &&
+  /ATRN_WORDS\s*=\s*\{/.test(js) &&
+  /kind === "station"/.test(js) && /atrnArrange/.test(js) &&
+  /littlemindgames-alphabet-train-v1/.test(js));
+check("Alphabet Train never deducts points and never shows a failure screen",
+  (() => {
+    const i = js.indexOf('MUSIC_FOR_MODE["alphabet-train"]');
+    const src = i < 0 ? "" : js.slice(i);   /* 35-alphabet-train.js is the last script */
+    return !/score\s*-=/.test(src) && !/best\[[^\]]+\]\s*-=\s/.test(src) &&
+      /starN = acc >= 85 \? 3 : acc >= 60 \? 2 : 1/.test(src);
+  })());
+check("Alphabet Train precached by the service worker",
+  /"\.\/js\/35-alphabet-train\.js"/.test(sw));
+check("More Games page hosts Find the Letter (v76)",
+  /onclick="startFindTheLetter\(\)"/.test(html) &&
+  /id="screen-find-the-letter"/.test(html) &&
+  /<script src="js\/36-find-the-letter\.js"><\/script>/.test(html));
+check("Find the Letter screen has the standard game topbar + all three views",
+  (() => {
+    const i = html.indexOf('id="screen-find-the-letter"');
+    if (i < 0) return false;
+    const block = html.slice(i, html.indexOf('<div class="screen', i + 10));
+    return block.includes('class="nav-btn back-btn"') && block.includes('class="nav-btn home-btn"') &&
+      block.includes('class="nav-btn sound-btn"') &&
+      block.includes('id="fltr-menu"') && block.includes('id="fltr-play"') && block.includes('id="fltr-win"') &&
+      block.includes('id="fltr-pic"') && block.includes('id="fltr-opts"') && block.includes('id="fltr-how"') &&
+      block.includes('id="fltr-levels"') && block.includes('id="fltr-cats"');
+  })());
+check("Find the Letter is wired into navigation + music (hash, parent, letters track)",
+  /"screen-find-the-letter": "#find-the-letter"/.test(js) &&
+  /id === "screen-find-the-letter"\) return "screen-more-games"/.test(js) &&
+  /MUSIC_FOR_MODE\["find-the-letter"\] = "letters"/.test(js) &&
+  /function startFindTheLetter\(\)/.test(js) &&
+  /function fltrBegin\(\)/.test(js) &&
+  /function fltrFinish\(\)/.test(js));
+check("Find the Letter learning setup: 3 modes, 9 levels, 6 categories, picture database",
+  /FLTR_MODES\s*=\s*\{/.test(js) && /FLTR_LEVELS\s*=\s*\[/.test(js) &&
+  /FLTR_CATS\s*=\s*\[/.test(js) && /FLTR_DB\s*=\s*\[/.test(js) &&
+  /littlemindgames-find-the-letter-v1/.test(js));
+check("Find the Letter question database: 26 letters × 3+ entries, spelling-safe, valid categories",
+  (() => {
+    const src = read("js/36-find-the-letter.js");
+    const start = src.indexOf("const FLTR_DB = [");
+    if (start < 0) return false;
+    let i = src.indexOf("[", start);
+    let depth = 0, inStr = null;
+    for (; i < src.length; i++) {
+      const ch = src[i];
+      if (inStr) { if (ch === "\\") i++; else if (ch === inStr) inStr = null; continue; }
+      if (ch === '"' || ch === "'" || ch === "`") { inStr = ch; continue; }
+      if (ch === "[") depth++;
+      else if (ch === "]") { depth--; if (depth === 0) break; }
+    }
+    let db;
+    try { db = new Function("return " + src.slice(src.indexOf("[", start), i + 1))(); } catch (e) { return false; }
+    if (!Array.isArray(db) || db.length < 78) return false;
+    const cats = new Set(["fruits", "animals", "vegetables", "birds", "everyday"]);
+    const perLetter = {};
+    const words = new Set();
+    for (const it of db) {
+      if (!it || typeof it.w !== "string" || !/^[A-Za-z]/.test(it.w)) return false;
+      if (typeof it.e !== "string" || !it.e) return false;
+      if (!cats.has(it.c)) return false;
+      const L = it.w[0].toUpperCase();
+      perLetter[L] = (perLetter[L] || 0) + 1;
+      const key = it.w.toLowerCase();
+      if (words.has(key)) return false;
+      words.add(key);
+    }
+    for (const L of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") if ((perLetter[L] || 0) < 3) return false;
+    return true;
+  })());
+check("Find the Letter never deducts points and never shows a failure screen",
+  (() => {
+    const i = js.indexOf('MUSIC_FOR_MODE["find-the-letter"]');
+    const src = i < 0 ? "" : js.slice(i);   /* spans 36 + 37 (the More Games family) — none may deduct */
+    return !/score\s*-=/.test(src) && !/best\[[^\]]+\]\s*-=\s/.test(src) &&
+      /starN = acc >= 85 \? 3 : acc >= 60 \? 2 : 1/.test(src);
+  })());
+check("Find the Letter precached by the service worker",
+  /"\.\/js\/36-find-the-letter\.js"/.test(sw));
+check("More Games page hosts Number Bubble Pop (v77)",
+  /onclick="startNumberBubblePop\(\)"/.test(html) &&
+  /id="screen-number-bubble-pop"/.test(html) &&
+  /<script src="js\/37-number-bubble-pop\.js"><\/script>/.test(html));
+check("Number Bubble Pop screen has the standard game topbar + all three views",
+  (() => {
+    const i = html.indexOf('id="screen-number-bubble-pop"');
+    if (i < 0) return false;
+    const block = html.slice(i, html.indexOf('<div class="screen', i + 10));
+    return block.includes('class="nav-btn back-btn"') && block.includes('class="nav-btn home-btn"') &&
+      block.includes('class="nav-btn sound-btn"') &&
+      block.includes('id="nbp-menu"') && block.includes('id="nbp-play"') && block.includes('id="nbp-win"') &&
+      block.includes('id="nbp-stage"') && block.includes('id="nbp-bubbles"') && block.includes('id="nbp-how"') &&
+      block.includes('id="nbp-levels"') && block.includes('id="nbp-target"');
+  })());
+check("Number Bubble Pop is wired into navigation + music (hash, parent, numbers track)",
+  /"screen-number-bubble-pop": "#number-bubble-pop"/.test(js) &&
+  /id === "screen-number-bubble-pop"\) return "screen-more-games"/.test(js) &&
+  /MUSIC_FOR_MODE\["number-bubble-pop"\] = "numbers"/.test(js) &&
+  /function startNumberBubblePop\(\)/.test(js) &&
+  /function nbpBegin\(\)/.test(js) &&
+  /function nbpFinish\(\)/.test(js));
+check("Number Bubble Pop learning setup: 4 modes, 4 difficulties, count kinds, own storage key",
+  /NBP_MODES\s*=\s*\{/.test(js) && /NBP_LEVELS\s*=\s*\[/.test(js) &&
+  /NBP_COUNT_KINDS\s*=\s*\[/.test(js) &&
+  /littlemindgames-number-bubble-pop-v1/.test(js));
+check("Number Bubble Pop question setup: bubbles 3/5/7/10, ranges 1-10/1-20/1-50/1-100",
+  /bubbles: 3,\s+min: 1, max: 10/.test(js) && /bubbles: 5,\s+min: 1, max: 20/.test(js) &&
+  /bubbles: 7,\s+min: 1, max: 50/.test(js) && /bubbles: 10, min: 1, max: 100/.test(js));
+check("Number Bubble Pop never deducts points and never shows a failure screen",
+  (() => {
+    const i = js.indexOf('MUSIC_FOR_MODE["number-bubble-pop"]');
+    const src = i < 0 ? "" : js.slice(i);   /* 37-number-bubble-pop.js is the last script */
+    return !/score\s*-=/.test(src) && !/best\[[^\]]+\]\s*-=\s/.test(src) &&
+      /starN = acc >= 85 \? 3 : acc >= 60 \? 2 : 1/.test(src);
+  })());
+check("Number Bubble Pop precached by the service worker",
+  /"\.\/js\/37-number-bubble-pop\.js"/.test(sw));
 check("Play Games button is hidden (v48, user request) — button and note wrapper both",
   /class="text-link play-games-btn"/.test(html) &&
   /\.play-games-btn,\s*\.play-games-note \{ display: none; \}/.test(css));

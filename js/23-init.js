@@ -143,7 +143,12 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     if (swUpdateAccepted) location.reload();
   });
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").then((reg) => {
+    /* updateViaCache "none": the update check must ALWAYS fetch sw.js from
+       the network. Dev servers (python -m http.server) send no Cache-Control,
+       so Chrome's heuristic HTTP cache can hold a stale sw.js as "fresh" —
+       the byte-diff then never runs, no update is ever offered, and the page
+       keeps serving the old build indefinitely. */
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((reg) => {
       const offerUpdate = (worker) => {
         if (worker && navigator.serviceWorker.controller) {
           swWaitingWorker = worker;

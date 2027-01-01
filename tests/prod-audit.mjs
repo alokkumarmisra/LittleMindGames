@@ -70,9 +70,14 @@ for (const f of jsFiles) {
   if (!tagRe.test(page)) { staticIssues.push("no <script src> tag for js/" + f); continue; }
   page = page.replace(tagRe, "<script>\n" + code + "\n</script>");
 }
+/* Vendor libraries (vendor/*.js — e.g. three.js powering the Hello Buddy)
+   are local and precached, but deliberately NOT inlined: jsdom has no
+   WebGL, so executing the real library there would only exercise error
+   paths. Strip the tags so app scripts take their no-library fallback
+   branches (the buddy falls back to its emoji). */
+page = page.replace(/<script src="vendor\/[^"]+"><\/script>/g, "");
 const leftover = (page.match(/<script src=/g) || []).length;
 if (leftover) staticIssues.push(leftover + " external <script src> left unresolved");
-
 const vc = new VirtualConsole();
 vc.on("jsdomError", (e) => errors.push("jsdomError: " + String((e && (e.stack || e.message)) || e)));
 vc.on("error", (...a) => errors.push("console.error: " + a.map(String).join(" ")));

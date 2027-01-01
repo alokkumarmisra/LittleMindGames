@@ -39,8 +39,9 @@ app shell for offline play.
 | File | Purpose |
 | --- | --- |
 | `index.html` | App shell: all screens and inline `onclick` handlers |
-| `js/01…30-*.js` | App logic, one numbered module each (core, progress, audio, voice, navigation, effects, helpers, GAMES registry, paths, daily, init, quiz engine + generators, dedicated games). Load order = file order; classic scripts share one global scope |
+| `js/01…31-*.js` | App logic, one numbered module each (core, progress, audio, voice, navigation, effects, helpers, GAMES registry, paths, daily, init, quiz engine + generators, dedicated games, hello buddy). Load order = file order; classic scripts share one global scope |
 | `css/01…04-*.css` | All styling (base, components, games, responsive) |
+| `vendor/three.min.js` | three.js r149 UMD (vendored — r160+ is ESM-only, which classic scripts can't load). Precached by the SW; only `js/31-hello-buddy.js` uses it |
 | `sw.js` | Offline cache (bump `CACHE_NAME` when assets change) |
 | `manifest.json` | PWA manifest |
 | `icon-*.png` / `icon-*.svg` | App icons (PNG for install, SVG fallback) |
@@ -50,12 +51,19 @@ app shell for offline play.
 ## Tests
 
 ```bash
-npm test        # node tests/smoke.test.js
+npm test            # node tests/smoke.test.js
+npm run test:audit  # node tests/prod-audit.mjs — full 180-game play-through in jsdom (~10 min)
 ```
 
 Checks that every inline handler has a definition, every `$("id")`
 reference exists in the HTML, IDs are unique, the manifest and service
 worker reference real files, and the game count matches the UI claims.
+
+The audit inlines every `js/` module into a jsdom page, then plays all
+180 games. `vendor/` script tags are **stripped, not executed**: jsdom
+has no WebGL, so app code that depends on a vendor library must have a
+graceful no-library fallback (the hello buddy shows its 🧒 emoji there —
+real three.js rendering is verified separately in a headless browser).
 
 ## Notes
 

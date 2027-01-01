@@ -2,7 +2,7 @@
    Only same-origin static assets are cached; external requests are ignored
    so they can never break offline loading. Bump CACHE_NAME on any
    asset change so stale caches are purged on activate. */
-const CACHE_NAME = "littlemindgames-v62";
+const CACHE_NAME = "littlemindgames-v78";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -41,6 +41,14 @@ const CORE_ASSETS = [
   "./js/28-quiz-shapes.js",
   "./js/29-quiz-bigkids.js",
   "./js/30-quiz-superstars.js",
+  "./vendor/three.min.js",
+  "./js/31-hello-buddy.js",
+  "./js/32-catch-alphabet.js",
+  "./js/33-touch-blast.js",
+  "./js/34-alphabet-match.js",
+  "./js/35-alphabet-train.js",
+  "./js/36-find-the-letter.js",
+  "./js/37-number-bubble-pop.js",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png",

@@ -6,7 +6,9 @@
    catch floored at 0, bomb-blast on danger catch, top-left
    tally · v80: immersive fullscreen arcade shell — fixed
    edge-to-edge viewport, floating glass HUD, Fullscreen API
-   on START GAME, sky/clouds/hills, hand-drawn basket)
+   on START GAME, sky/clouds/hills, hand-drawn basket · v81:
+   status strip moved into the top HUD, letters 10% smaller,
+   swipe-relative basket steering)
    Letters and dangerous red balls fall from the sky. The child
    steers a basket (finger / mouse / arrow keys) to catch ONLY the
    target letters announced before the level starts. Catching a red
@@ -425,7 +427,8 @@ function caFieldSize() {
 }
 function caLetterSize() {
   const { H } = caFieldSize();
-  return Math.max(34, Math.min(92, H * (caRun ? caRun.cfg.size : 0.15)));
+  /* v81: letters render 10% smaller than the v80 arcade size */
+  return Math.max(34, Math.min(92, H * (caRun ? caRun.cfg.size : 0.15))) * 0.9;
 }
 function caBasketW(W) { return Math.max(84, Math.min(150, W * 0.19)); }
 
@@ -1076,20 +1079,35 @@ function caBind() {
   const field = $("ca-field");
   /* taps on HUD buttons / overlay controls never steer the basket */
   const inUi = (t) => !!(t && t.closest && t.closest(".ca-hud button, .ca-intro, .ca-pause-overlay, .ca-over"));
+  /* v81: SWIPE steering — the basket follows the finger's relative movement from
+     where the drag started, so a tap never teleports it and the speed feels
+     natural on every screen size. Mouse drag works the same way. */
+  const CA_SWIPE_GAIN = 1.0;
+  let dragId = null, dragStartX = 0, dragBaseX = 0;
+  const canSteer = () => !!(caRun && !caRun.over && !caRun.done && caRun.phase === "play" && !caPaused && caPlayVisible());
   const move = (e) => {
-    if (!caRun || caRun.over || caRun.done || caRun.phase !== "play" || caPaused || !caPlayVisible()) return;
-    if (inUi(e.target)) return;
+    if (!canSteer()) return;
     const r = field.getBoundingClientRect();
     if (!r.width) return;
-    caRun.basketX = Math.min(0.94, Math.max(0.06, (e.clientX - r.left) / r.width));
+    const nx = dragBaseX + ((e.clientX - dragStartX) / r.width) * CA_SWIPE_GAIN;
+    caRun.basketX = Math.min(0.94, Math.max(0.06, nx));
   };
-  /* mouse hover + touch/finger drag both steer the basket */
   field.addEventListener("pointerdown", (e) => {
     if (inUi(e.target)) return;           /* let HUD/overlay buttons receive the tap */
     e.preventDefault();
+    if (!canSteer()) return;
+    dragId = e.pointerId;
+    dragStartX = e.clientX;
+    dragBaseX = caRun.basketX;
+    try { field.setPointerCapture(e.pointerId); } catch (err) { /* synthetic events: no live pointer */ }
+  });
+  field.addEventListener("pointermove", (e) => {
+    if (dragId === null || e.pointerId !== dragId) return;
     move(e);
   });
-  field.addEventListener("pointermove", move);
+  const endDrag = (e) => { if (dragId !== null && e.pointerId === dragId) dragId = null; };
+  field.addEventListener("pointerup", endDrag);
+  field.addEventListener("pointercancel", endDrag);
   /* belt-and-braces against page scroll / pull-to-refresh on old iOS */
   field.addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
   /* keep the ⛶ button in sync when fullscreen changes (Esc key, phone gestures…) —

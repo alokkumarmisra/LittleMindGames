@@ -2364,22 +2364,30 @@
         <span class="ca-hill ca-hill-2"></span>
       </div>
       <canvas id="ca-canvas" aria-label="Falling letters and danger balls game area"></canvas>
-      <!-- floating arcade HUD: level+score | target letters | sound/pause/fullscreen/exit -->
+      <!-- floating arcade HUD: level+score | target letters | sound/pause/fullscreen/exit,
+           with the speed / milestone / goal strip as a second row (v81: moved up from the bottom) -->
       <div class="ca-hud" id="ca-hud">
-        <span class="ca-hud-left">
-          <span class="ca-chip ca-hud-chip">🎮 Lv <b id="ca-lvl">1</b></span>
-          <span class="ca-chip ca-hud-chip ca-chip-score">⭐ <b id="ca-score">0</b></span>
-          <span class="ca-chip ca-hud-chip ca-hud-best">🏆 <b id="ca-best-chip">0</b></span>
+        <span class="ca-hud-row">
+          <span class="ca-hud-left">
+            <span class="ca-chip ca-hud-chip">🎮 Lv <b id="ca-lvl">1</b></span>
+            <span class="ca-chip ca-hud-chip ca-chip-score">⭐ <b id="ca-score">0</b></span>
+            <span class="ca-chip ca-hud-chip ca-hud-best">🏆 <b id="ca-best-chip">0</b></span>
+          </span>
+          <span class="ca-hud-mid">
+            <span class="ca-targets" id="ca-targets" aria-label="Target letters"></span>
+            <button type="button" class="ca-say" id="ca-say-btn" onclick="caSayTargets()" aria-label="Hear the target letters again">🔊</button>
+          </span>
+          <span class="ca-hud-right">
+            <button type="button" class="ca-ic-btn ca-ic-sound" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+            <button type="button" class="ca-ic-btn ca-ic-pause" id="ca-pause-btn" onclick="caTogglePause()" aria-label="Pause game">⏸</button>
+            <button type="button" class="ca-ic-btn ca-ic-fs" id="ca-fs-btn" onclick="caToggleFullscreen()" aria-label="Enter fullscreen">⛶</button>
+            <button type="button" class="ca-ic-btn ca-ic-exit" onclick="caExitGame()" aria-label="Exit game">✕</button>
+          </span>
         </span>
-        <span class="ca-hud-mid">
-          <span class="ca-targets" id="ca-targets" aria-label="Target letters"></span>
-          <button type="button" class="ca-say" id="ca-say-btn" onclick="caSayTargets()" aria-label="Hear the target letters again">🔊</button>
-        </span>
-        <span class="ca-hud-right">
-          <button type="button" class="ca-ic-btn ca-ic-sound" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
-          <button type="button" class="ca-ic-btn ca-ic-pause" id="ca-pause-btn" onclick="caTogglePause()" aria-label="Pause game">⏸</button>
-          <button type="button" class="ca-ic-btn ca-ic-fs" id="ca-fs-btn" onclick="caToggleFullscreen()" aria-label="Enter fullscreen">⛶</button>
-          <button type="button" class="ca-ic-btn ca-ic-exit" onclick="caExitGame()" aria-label="Exit game">✕</button>
+        <span class="ca-status" id="ca-status">
+          <span class="ca-chip">🚀 Speed <b id="ca-speed">1.5</b></span>
+          <span class="ca-chip">⏩ Next <b id="ca-next">100</b></span>
+          <span class="ca-chip">🎯 <b id="ca-goal">0</b> / <span id="ca-goal-max">200</span></span>
         </span>
       </div>
       <div class="ca-tally" id="ca-tally" aria-label="Letters caught so far"></div>
@@ -2428,11 +2436,6 @@
         </div>
       </div>
     </div>
-    <div class="ca-status" id="ca-status">
-      <span class="ca-chip">🚀 Speed <b id="ca-speed">1.5</b> px/frame</span>
-      <span class="ca-chip">⏩ Next speed-up: <b id="ca-next">100</b> pts</span>
-      <span class="ca-chip">🎯 <b id="ca-goal">0</b> / <span id="ca-goal-max">200</span></span>
-    </div>
   </div>
 
   <!-- Win / celebration -->
@@ -2462,7 +2465,7 @@
     <div class="ca-how-card">
       <h3>How to play</h3>
       <p>👀 Look at the big target letters before you start.</p>
-      <p>🧺 Move the basket with your finger, mouse, or the ← → keys.</p>
+      <p>🧺 Swipe your finger (or drag the mouse) to move the basket — the ← → keys work too.</p>
       <p>⭐ Catch a target letter for +10 points. A wrong letter costs −10 points!</p>
       <p>🔴 Never catch the red danger balls — they BLAST and end the game!</p>
       <p>🔤 The top-left panel counts how many of each target letter you catch.</p>
@@ -2474,7 +2477,7 @@
 </div>
 
 <!-- ========== TOUCH & BLAST ALPHABET (v73 — More Games page game) ========== -->
-<div class="screen game tb-screen" id="screen-touch-blast">
+<div class="screen game tb-screen arcade" id="screen-touch-blast">
   <div class="topbar game-topbar">
     <span class="topbar-left">
       <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
@@ -2498,7 +2501,11 @@
     <div class="tb-menu-card">
       <div class="tb-art" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span></div>
       <h2 class="tb-title">🎈 Touch &amp; Blast Alphabet</h2>
-      <p class="tb-sub">Touch the letter bubble to blast it!</p>
+      <p class="tb-sub">Blast the falling letter bubbles to win coins!</p>
+      <div class="tb-bank" id="tb-bank" title="Bank coins to become the Coin Champion">
+        <span class="tb-bank-bar" aria-hidden="true"><span class="tb-bank-fill" id="tb-bank-fill"></span></span>
+        <span class="tb-bank-num" id="tb-bank-num">🪙 0 / 10,000</span>
+      </div>
       <div class="tb-pick-label">Difficulty</div>
       <div class="tb-modes">
         <button type="button" class="tb-mode tb-mode-easy" id="tb-mode-easy" onclick="tbPickMode('easy')">
@@ -2517,8 +2524,6 @@
           <span class="tb-mode-note">Ages 5–7 · 15 rounds · ABC + abc</span>
         </button>
       </div>
-      <div class="tb-pick-label">Level</div>
-      <div class="tb-levels" id="tb-levels"></div>
       <div class="tb-pick-label">Theme</div>
       <div class="tb-themes" id="tb-themes"></div>
       <button type="button" class="tb-play-big" onclick="tbBegin()"><span aria-hidden="true">▶</span> PLAY</button>
@@ -2536,33 +2541,59 @@
 
   <!-- Play -->
   <div class="tb-view tb-play" id="tb-play" hidden>
-    <div class="tb-hud">
-      <span class="tb-target" id="tb-target">A</span>
-      <span class="tb-hud-mid">
-        <span class="tb-instr" id="tb-instr">Touch and blast the letter A!</span>
-        <span class="tb-chips">
-          <span class="tb-chip tb-chip-score">⭐ <span id="tb-score">0</span></span>
-          <span class="tb-chip" id="tb-progress">1 / 5</span>
-          <span class="tb-chip" id="tb-level-chip">Lv 1 · A–E</span>
-          <span class="tb-chip" id="tb-run-stars">✨ 0</span>
-          <span class="tb-chip tb-chip-streak" id="tb-streak" hidden>🔥 ×2</span>
-        </span>
-      </span>
-    </div>
     <div class="tb-field" id="tb-field">
+      <!-- full-bleed cartoon sky: sun, drifting clouds, grass hills (v82) -->
+      <div class="tb-sky" aria-hidden="true">
+        <span class="tb-sun"></span>
+        <span class="tb-cloud tb-cloud-1"></span>
+        <span class="tb-cloud tb-cloud-2"></span>
+        <span class="tb-cloud tb-cloud-3"></span>
+        <span class="tb-hill tb-hill-1"></span>
+        <span class="tb-hill tb-hill-2"></span>
+      </div>
       <canvas id="tb-canvas" aria-label="Floating alphabet bubbles game area"></canvas>
+      <!-- floating arcade HUD: target + score | instruction + chips | sound/pause/fullscreen/exit (v82) -->
+      <div class="tb-hud" id="tb-hud">
+        <span class="tb-hud-row">
+          <span class="tb-hud-left">
+            <span class="tb-target" id="tb-target">A</span>
+            <span class="tb-chip tb-chip-score tb-hud-chip">⭐ <span id="tb-score">0</span></span>
+          </span>
+          <span class="tb-hud-mid">
+            <span class="tb-instr" id="tb-instr">Touch and blast the letter A!</span>
+            <span class="tb-chips">
+              <span class="tb-chip" id="tb-progress">1 / 5</span>
+              <span class="tb-chip" id="tb-level-chip">Lv 1</span>
+              <span class="tb-chip tb-chip-coins" id="tb-coins">🪙 0</span>
+              <span class="tb-chip tb-chip-speed" id="tb-speed" hidden>⚡ ×1.25</span>
+              <span class="tb-chip" id="tb-run-stars">✨ 0</span>
+              <span class="tb-chip tb-chip-streak" id="tb-streak" hidden>🔥 ×2</span>
+            </span>
+          </span>
+          <span class="tb-hud-right">
+            <button type="button" class="tb-ic-btn tb-ic-sound" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
+            <button type="button" class="tb-ic-btn tb-ic-pause" id="tb-pause-btn" onclick="tbTogglePause()" aria-label="Pause game">⏸</button>
+            <button type="button" class="tb-ic-btn tb-ic-fs" id="tb-fs-btn" onclick="tbToggleFullscreen()" aria-label="Enter fullscreen">⛶</button>
+            <button type="button" class="tb-ic-btn tb-ic-exit" onclick="tbExitGame()" aria-label="Exit game">✕</button>
+          </span>
+        </span>
+      </div>
       <div class="tb-fb" id="tb-fb" aria-live="polite"></div>
+      <div class="tb-speedup" id="tb-speedup" aria-hidden="true">⚡ SPEED UP! ⚡</div>
       <div class="tb-pause-overlay" id="tb-pause-overlay" hidden>
         <div class="tb-pause-card">
           <span class="tb-pause-emoji" aria-hidden="true">⏸️</span>
           <span class="tb-pause-text">Paused</span>
           <button type="button" class="tb-tgl tb-tgl-big" onclick="tbTogglePause()">▶ Resume</button>
+          <button type="button" class="tb-tgl tb-tgl-big" onclick="tbRestart()">🔄 Restart</button>
+          <div class="tb-pause-sounds" role="group" aria-label="Sound settings">
+            <button type="button" class="tb-tgl" data-tb-opt="music" onclick="tbToggleMusic()" aria-pressed="true">🎵 Music</button>
+            <button type="button" class="tb-tgl" data-tb-opt="sfx" onclick="tbToggleOpt('sfx')" aria-pressed="true">🔊 Sounds</button>
+            <button type="button" class="tb-tgl" data-tb-opt="voice" onclick="tbToggleOpt('voice')" aria-pressed="true">🗣 Voice</button>
+          </div>
+          <button type="button" class="tb-tgl tb-tgl-big tb-tgl-exit" onclick="tbExitGame()">🚪 Exit Game</button>
         </div>
       </div>
-    </div>
-    <div class="tb-play-btns">
-      <button type="button" class="tb-tgl tb-tgl-big" id="tb-pause-btn" onclick="tbTogglePause()">⏸ Pause</button>
-      <button type="button" class="tb-tgl tb-tgl-big" onclick="tbRestart()">🔄 Restart</button>
     </div>
   </div>
 
@@ -2581,12 +2612,30 @@
         <span class="tb-chip">❌ Oops <b id="tb-win-wrong">0</b></span>
         <span class="tb-chip">✨ Stars <b id="tb-win-stars">✨ 0</b></span>
         <span class="tb-chip">🎁 Bonus <b id="tb-win-bonus">+20</b></span>
+        <span class="tb-chip">🪙 Coins <b id="tb-win-coins">+50</b></span>
       </div>
       <p class="tb-win-cheer">You are an alphabet champion! 🏆</p>
-      <p class="tb-win-alldone" id="tb-win-alldone" hidden>👑 All 6 levels complete — you're an ABC superstar!</p>
       <div class="tb-win-btns">
         <button type="button" class="tb-tgl tb-tgl-big tb-tgl-play" onclick="tbPlayAgain()">🔄 Play Again</button>
         <button type="button" class="tb-tgl tb-tgl-big" id="tb-next-level-btn" onclick="tbNextLevel()">⏫ Next Level</button>
+        <button type="button" class="tb-tgl tb-tgl-big" onclick="goHome()">🏠 Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v83 finales: ABC Superstar (finish level 6) / Coin Champion (bank 10,000 coins) -->
+  <div class="tb-view tb-finale" id="tb-finale" hidden>
+    <div class="tb-win-card tb-finale-card">
+      <div class="tb-finale-emoji" id="tb-finale-emoji" aria-hidden="true">👑</div>
+      <h2 class="tb-win-title" id="tb-finale-title">ABC SUPERSTAR!</h2>
+      <p class="tb-finale-msg" id="tb-finale-msg">You finished all 6 levels — you know every letter of the alphabet!</p>
+      <div class="tb-win-chips" id="tb-finale-chips">
+        <span class="tb-chip">⭐ Score <b id="tb-finale-score">0</b></span>
+        <span class="tb-chip">✨ Stars <b id="tb-finale-stars">✨ 0</b></span>
+        <span class="tb-chip">🪙 Coins <b id="tb-finale-coins">0</b></span>
+      </div>
+      <div class="tb-win-btns">
+        <button type="button" class="tb-tgl tb-tgl-big tb-tgl-play" onclick="tbPlayAgain()">🔄 Play Again</button>
         <button type="button" class="tb-tgl tb-tgl-big" onclick="goHome()">🏠 Home</button>
       </div>
     </div>
@@ -2596,9 +2645,12 @@
   <div class="tb-how" id="tb-how" hidden>
     <div class="tb-how-card">
       <h3>How to play</h3>
-      <p>👀 Look at the big letter at the top.</p>
+      <p>👀 The bubbles fall from the sky — look at the big letter at the top.</p>
       <p>🎈 Touch the bubble with that same letter to blast it!</p>
+      <p>⚡ The more points you score, the faster they fall!</p>
+      <p>🪙 Collect 10,000 coins to become the Coin Champion — or finish Level 6 to become an ABC Superstar!</p>
       <p>✨ Wrong bubble? No worries — just try again.</p>
+      <p>⛶ The fullscreen button makes the arcade fill your whole screen!</p>
       <button type="button" class="tb-tgl tb-tgl-big" onclick="tbHideHow()">🎉 Let's play!</button>
     </div>
   </div>

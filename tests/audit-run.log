@@ -1,0 +1,23 @@
+
+> little-mind-games-modular@2.0.0 test:audit
+> node tests/prod-audit.mjs
+
+SW cache: littlemindgames-modular-v1
+precached assets: 59 | index refs: 53 | js files: 44
+games: 180 | categories: bigkids, color, letters, numbers, shapes, superstars
+pass1: 20/180 games, 0 with issues
+pass1: 40/180 games, 0 with issues
+pass1: 60/180 games, 0 with issues
+pass1: 80/180 games, 0 with issues
+pass1: 100/180 games, 0 with issues
+pass1: 120/180 games, 0 with issues
+pass1: 140/180 games, 0 with issues
+pass1: 160/180 games, 0 with issues
+pass1: 180/180 games, 0 with issues
+
+=== STATIC ISSUES: 0 ===
+=== GAME ISSUES: 0 entries across 0 games ===
+=== TOTAL CAPTURED ERRORS: 0 | WARNS: 0 ===
+localStorage keys: 1 (littlemindgames-progress-v1…) | star-count text: 73
+RESULT: CLEAN
+AUDIT: CLEAN — 180 games, 0 issues

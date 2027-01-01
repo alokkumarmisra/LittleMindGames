@@ -1,0 +1,42 @@
+<div class="screen scrollable" id="screen-cert">
+  <div class="topbar no-print">
+    <button class="nav-btn home-btn" onclick="goHome()" aria-label="Go home"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+    <button class="nav-btn back-btn" onclick="goBack()" aria-label="Back to home"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+    <span>My Certificate</span>
+    <span class="topbar-right">
+      <span class="stars">⭐ <span class="star-count">0</span></span>
+      <button class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+    </span>
+  </div>
+
+  <div class="no-print" id="cert-lock-msg" style="display:none;">
+    <div class="cert-lock" id="cert-lock-text"></div>
+  </div>
+
+  <div class="cert-name-row no-print" id="cert-name-row">
+    <label for="cert-name" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">Your name for the certificate</label>
+    <input class="cert-name-input" id="cert-name" type="text" maxlength="24"
+           placeholder="Write your name here!" oninput="updateCertName()" autocomplete="name" aria-label="Your name for the certificate">
+  </div>
+
+  <div class="certificate" id="certificate">
+    <div class="cert-head">⭐ Certificate of Achievement ⭐</div>
+    <div class="cert-sub">Little Mind Games • Nursery to Class 5</div>
+    <div class="cert-to">This certificate is proudly presented to</div>
+    <div><span class="cert-name" id="cert-name-display">Superstar</span></div>
+    <div class="cert-body" id="cert-body-text">
+      for playing games, having lots of fun,<br>and becoming a <b>counting, letters &amp; logic champion!</b>
+    </div>
+    <div class="cert-stars" id="cert-stars-row">⭐⭐⭐⭐⭐</div>
+    <div class="cert-foot">
+      <div class="cert-sign"><div class="line" id="cert-date"></div>Date</div>
+      <div class="cert-seal">🏅</div>
+      <div class="cert-sign"><div class="line">Little Mind Games</div>With love! 💖</div>
+    </div>
+  </div>
+
+  <div class="no-print" style="margin-top:16px;">
+    <button class="btn btn-green" onclick="printCertificate()">🖨️ Print Certificate</button>
+    <button class="btn btn-blue" onclick="goHome()">🏠 Home</button>
+  </div>
+</div>

@@ -1,0 +1,27 @@
+<div class="screen game" id="screen-bonds">
+  <div class="topbar game-topbar">
+    <span class="topbar-left">
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+    </span>
+    <span class="game-head">
+      <span class="game-name">Number Bonds</span>
+      <span class="game-round"><span id="bd-round">Round 1 / 10</span></span>
+    </span>
+    <span class="topbar-right">
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+    </span>
+  </div>
+  <div class="prompt" id="bd-prompt">Two parts make the whole. Which part is missing? 👇</div>
+  <div class="add-area">
+    <div class="add-group" id="bd-left"></div>
+    <div class="add-sign">+</div>
+    <div class="add-group" id="bd-right"></div>
+  </div>
+  <div class="eq-row">
+    <span class="eq-box" id="bd-box">?</span>
+  </div>
+  <div class="feedback" id="bd-fb"></div>
+  <div class="options" id="bd-options"></div>
+</div>

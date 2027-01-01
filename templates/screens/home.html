@@ -1,0 +1,91 @@
+<div class="screen scrollable" id="screen-home">
+  <div class="hub-inner">
+    <div class="hub-topbar">
+      <button type="button" class="back-chip" onclick="goBack()" aria-label="Back to welcome"><span aria-hidden="true">←</span> Back</button>
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="more-chip" onclick="openMore()" aria-label="More and settings"><span aria-hidden="true">⚙️</span> More</button>
+    </div>
+
+    <div class="myclass-banner" id="myclass-banner">
+      <div class="mc-head">
+        <span class="mc-emoji" aria-hidden="true">🎓</span>
+        <div class="mc-text"><b id="myclass-title">My Class</b><span id="myclass-desc">Pick your class to follow an Easy → Challenge skill path.</span></div>
+      </div>
+      <div class="mc-actions">
+        <button type="button" class="mc-btn" id="myclass-continue" onclick="showSubjectPicker()">Choose class ▶</button>
+        <button type="button" class="mc-btn mc-btn-alt" onclick="showClassPicker()">Change class</button>
+      </div>
+    </div>
+    <div class="myclass-banner daily-banner">
+      <div class="mc-head">
+        <span class="mc-emoji" aria-hidden="true">🌟</span>
+        <div class="mc-text"><b>Daily Adventure</b><span id="daily-done-label">0/3 done today</span> <span id="daily-streak-label">Start your streak!</span></div>
+      </div>
+      <div class="mc-actions">
+        <button type="button" class="mc-btn" onclick="startDaily()">Play today's games ▶</button>
+      </div>
+    </div>
+
+    <header class="hero-header">
+      <div class="hub-brand">
+        <span class="hub-kid" aria-hidden="true">👧</span>
+        <div class="hub-brand-text">
+          <div class="brand-logo hub-logo"><span class="bl-1">Little</span> <span class="bl-2">Mind</span> <span class="bl-3">Games</span></div>
+          <span class="hub-levels">Nursery • Preschool • Class 1–5</span>
+        </div>
+        <span class="hub-kid" aria-hidden="true">👦</span>
+      </div>
+      <h1 class="hub-heading"><span class="ray" aria-hidden="true">✨</span> All Games — Free Play <span class="ray" aria-hidden="true">✨</span></h1>
+    </header>
+
+    <div class="hub-grid cat-grid">
+      <button type="button" class="cat-card cat-numbers" onclick="showCategory('numbers')" aria-label="Number and Math, 30 games">
+        <span class="cat-art cat-art-numbers" aria-hidden="true"><i class="nt nt1">1</i><i class="nt nt2">2</i><i class="nt nt3">3</i><i class="nt nt-plus">+</i><i class="nt nt-minus">−</i></span>
+        <span class="cat-name">Number &amp; Math</span>
+        <span class="cat-count-label">30 Games</span>
+      </button>
+      <button type="button" class="cat-card cat-letters" onclick="showCategory('letters')" aria-label="Letters and Words, 30 games">
+        <span class="cat-art cat-art-letters" aria-hidden="true"><i class="abc abc1">A</i><i class="abc abc2">B</i><i class="abc abc3">C</i><span class="abc-book"></span></span>
+        <span class="cat-name">Letters &amp; Words</span>
+        <span class="cat-count-label">30 Games</span>
+      </button>
+      <button type="button" class="cat-card cat-color" onclick="showCategory('color')" aria-label="Color, 30 games">
+        <span class="cat-art cat-art-color" aria-hidden="true"><span class="palette">🎨</span><i class="pdot pd1"></i><i class="pdot pd2"></i><i class="pdot pd3"></i></span>
+        <span class="cat-name">Color</span>
+        <span class="cat-count-label">30 Games</span>
+      </button>
+      <button type="button" class="cat-card cat-shapes" onclick="showCategory('shapes')" aria-label="Shapes and Fun, 30 games">
+        <span class="cat-art cat-art-shapes" aria-hidden="true"><i class="shp shp-circle"></i><i class="shp shp-triangle"></i><i class="shp shp-square"></i><i class="shp shp-star">★</i></span>
+        <span class="cat-name">Shapes &amp; Fun</span>
+        <span class="cat-count-label">30 Games</span>
+      </button>
+      <button type="button" class="cat-card cat-bigkids" onclick="showCategory('bigkids')" aria-label="Class 2 to 5, Big Kids, 30 games">
+        <span class="cat-art cat-art-books" aria-hidden="true"><span class="books">📚</span><span class="apple">🍎</span></span>
+        <span class="cat-name">Class 2-5 Big Kids</span>
+        <span class="cat-count-label">30 Games</span>
+      </button>
+      <button type="button" class="cat-card cat-superstars" onclick="showCategory('superstars')" aria-label="Class 4 to 5, Superstars, 30 games">
+        <span class="cat-art cat-art-books" aria-hidden="true"><span class="books">🏆</span><span class="apple">⭐</span></span>
+        <span class="cat-name">Class 4-5 Superstars</span>
+        <span class="cat-count-label">30 Games</span>
+      </button>
+      <div class="cat-decor" aria-hidden="true">
+        <svg viewBox="0 0 160 160" focusable="false">
+          <ellipse cx="86" cy="140" rx="78" ry="20" fill="#8FDD69"/>
+          <rect x="52" y="76" width="24" height="58" rx="5" fill="#FFF1E2"/>
+          <path d="M50 78 L64 52 L78 78 Z" fill="#F0569B"/>
+          <rect x="98" y="76" width="24" height="58" rx="5" fill="#FFF1E2"/>
+          <path d="M96 78 L110 52 L124 78 Z" fill="#F0569B"/>
+          <rect x="74" y="66" width="36" height="68" rx="6" fill="#FFF6EC"/>
+          <path d="M70 68 L92 40 L114 68 Z" fill="#F0569B"/>
+          <path d="M92 25v17" stroke="#B98BFF" stroke-width="3" stroke-linecap="round"/>
+          <path d="M92 25l14 4-14 5z" fill="#FFD23F"/>
+          <path d="M86 134v-24a8 8 0 0 1 16 0v24z" fill="#9C6BE0"/>
+          <circle cx="64" cy="96" r="4" fill="#FFD23F"/><circle cx="110" cy="96" r="4" fill="#FFD23F"/>
+          <circle cx="24" cy="146" r="7" fill="#FF8FB8"/><circle cx="24" cy="146" r="3" fill="#FFD23F"/>
+          <circle cx="142" cy="142" r="6" fill="#FFD23F"/><circle cx="142" cy="142" r="2.5" fill="#FF8FB8"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>

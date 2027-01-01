@@ -1,0 +1,150 @@
+<div class="screen game am-screen" id="screen-alphabet-match">
+  <div class="topbar game-topbar">
+    <span class="topbar-left">
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+    </span>
+    <span class="game-head">
+      <span class="game-name">Alphabet Match</span>
+      <span class="game-round"><span id="am-round">Choose your setup</span></span>
+    </span>
+    <span class="topbar-right">
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+    </span>
+  </div>
+
+  <!-- Menu -->
+  <div class="am-view am-menu" id="am-menu">
+    <span class="am-deco am-deco-1" aria-hidden="true">Aa</span>
+    <span class="am-deco am-deco-2" aria-hidden="true">Bb</span>
+    <span class="am-deco am-deco-3" aria-hidden="true">Cc</span>
+    <div class="am-menu-card">
+      <div class="am-art" aria-hidden="true">
+        <span><b>A</b><i>a</i></span>
+        <span><b>B</b><i>b</i></span>
+        <span><b>C</b><i>c</i></span>
+      </div>
+      <h2 class="am-title">🔤 Alphabet Match</h2>
+      <p class="am-sub">Match the big letters with the little letters!</p>
+      <div class="am-pick-label">Difficulty</div>
+      <div class="am-modes">
+        <button type="button" class="am-mode am-mode-easy" id="am-mode-easy" onclick="amPickMode('easy')">
+          <span class="am-mode-emoji" aria-hidden="true">🐢</span>
+          <span class="am-mode-name">Easy</span>
+          <span class="am-mode-note">Ages 3–4 · 3 pairs · ABC order</span>
+        </button>
+        <button type="button" class="am-mode am-mode-medium" id="am-mode-medium" onclick="amPickMode('medium')">
+          <span class="am-mode-emoji" aria-hidden="true">🐥</span>
+          <span class="am-mode-name">Medium</span>
+          <span class="am-mode-note">Ages 4–5 · 6 pairs · mixed</span>
+        </button>
+        <button type="button" class="am-mode am-mode-challenge" id="am-mode-challenge" onclick="amPickMode('challenge')">
+          <span class="am-mode-emoji" aria-hidden="true">🦉</span>
+          <span class="am-mode-name">Challenge</span>
+          <span class="am-mode-note">Ages 5–7 · 12 pairs · memory option</span>
+        </button>
+      </div>
+      <div class="am-pick-label">Level</div>
+      <div class="am-levels" id="am-levels"></div>
+      <div class="am-pick-label">Theme</div>
+      <div class="am-themes" id="am-themes"></div>
+      <div class="am-pick-label">How to match</div>
+      <div class="am-methods">
+        <button type="button" class="am-tgl" id="am-method-tap" onclick="amPickMethod('tap')" aria-pressed="true">👆 Tap</button>
+        <button type="button" class="am-tgl" id="am-method-drag" onclick="amPickMethod('drag')" aria-pressed="false">✋ Drag</button>
+        <button type="button" class="am-tgl" id="am-memory" onclick="amToggleMemory()" aria-pressed="false">🙈 Memory</button>
+      </div>
+      <button type="button" class="am-play-big" onclick="amBegin()"><span aria-hidden="true">▶</span> PLAY</button>
+      <div class="am-menu-row" id="am-toggles">
+        <button type="button" class="am-tgl" id="am-tgl-music" onclick="amToggleMusic()" aria-pressed="true">🎵 Music</button>
+        <button type="button" class="am-tgl" id="am-tgl-fx" onclick="amToggleOpt('sfx')" aria-pressed="true">🔊 Sounds</button>
+        <button type="button" class="am-tgl" id="am-tgl-voice" onclick="amToggleOpt('voice')" aria-pressed="true">🗣 Voice</button>
+        <button type="button" class="am-tgl" id="am-tgl-words" onclick="amToggleOpt('words')" aria-pressed="true">📖 Words</button>
+        <button type="button" class="am-tgl" id="am-tgl-calm" onclick="amToggleOpt('calm')" aria-pressed="false">🌙 Calm</button>
+        <button type="button" class="am-tgl" onclick="amShowHow()">❓ How to play</button>
+      </div>
+      <p class="am-best" id="am-best" hidden></p>
+    </div>
+  </div>
+
+  <!-- Play -->
+  <div class="am-view am-play" id="am-play" hidden>
+    <div class="am-hud">
+      <span class="am-hud-mid">
+        <span class="am-instr" id="am-instr">Match the letters!</span>
+        <span class="am-chips">
+          <span class="am-chip am-chip-score">⭐ <span id="am-score">0</span></span>
+          <span class="am-chip" id="am-progress">0 / 3</span>
+          <span class="am-chip" id="am-level-chip">Lv 1 · A–E</span>
+          <span class="am-chip" id="am-stars">✨ 0</span>
+          <span class="am-chip am-chip-streak" id="am-streak" hidden>🔥 ×2</span>
+        </span>
+      </span>
+    </div>
+    <div class="am-board-wrap" id="am-board-wrap">
+      <div class="am-board am-theme-cards am-method-tap" id="am-board">
+        <div class="am-side">
+          <span class="am-side-label">Big letters</span>
+          <div class="am-col" id="am-col-u" aria-label="Big letters column"></div>
+        </div>
+        <div class="am-side">
+          <span class="am-side-label">Little letters</span>
+          <div class="am-col" id="am-col-l" aria-label="Little letters column"></div>
+        </div>
+        <svg class="am-links" id="am-links" aria-hidden="true"></svg>
+      </div>
+      <div class="am-study" id="am-study" hidden>👀 Look carefully!</div>
+      <div class="am-fb" id="am-fb" aria-live="polite"></div>
+      <div class="am-pause-overlay" id="am-pause-overlay" hidden>
+        <div class="am-pause-card">
+          <span class="am-pause-emoji" aria-hidden="true">⏸️</span>
+          <span class="am-pause-text">Paused</span>
+          <button type="button" class="am-tgl am-tgl-big" onclick="amTogglePause()">▶ Resume</button>
+        </div>
+      </div>
+    </div>
+    <div class="am-play-btns">
+      <button type="button" class="am-tgl am-tgl-big" id="am-pause-btn" onclick="amTogglePause()">⏸ Pause</button>
+      <button type="button" class="am-tgl am-tgl-big" onclick="amRestart()">🔄 Restart</button>
+    </div>
+  </div>
+
+  <!-- Win / celebration -->
+  <div class="am-view am-win" id="am-win" hidden>
+    <div class="am-win-card">
+      <h2 class="am-win-title">🎉 Congratulations!</h2>
+      <div class="am-win-stars-big" id="am-win-stars-big" aria-label="Stars earned">★★★</div>
+      <p class="am-win-newbest" id="am-win-newbest" hidden>🏆 New best score!</p>
+      <p class="am-win-unlock" id="am-win-unlock" hidden></p>
+      <div class="am-win-chips">
+        <span class="am-chip">⭐ Score <b id="am-win-score">0</b></span>
+        <span class="am-chip">🏆 Best <b id="am-win-best">0</b></span>
+        <span class="am-chip">🎯 Accuracy <b id="am-win-acc">100%</b></span>
+        <span class="am-chip">🧩 Pairs <b id="am-win-pairs">0</b></span>
+        <span class="am-chip">❌ Oops <b id="am-win-wrong">0</b></span>
+        <span class="am-chip">✨ Stars <b id="am-win-stars">✨ 0</b></span>
+        <span class="am-chip">🎁 Bonus <b id="am-win-bonus">+20</b></span>
+      </div>
+      <p class="am-win-cheer">Fantastic! You matched all the letters!</p>
+      <p class="am-win-alldone" id="am-win-alldone" hidden>👑 All 6 levels complete — you matched all 26 letters!</p>
+      <div class="am-win-btns">
+        <button type="button" class="am-tgl am-tgl-big am-tgl-play" onclick="amPlayAgain()">🔄 Play Again</button>
+        <button type="button" class="am-tgl am-tgl-big" id="am-next-level-btn" onclick="amNextLevel()">⏫ Next Level</button>
+        <button type="button" class="am-tgl am-tgl-big" onclick="goHome()">🏠 Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- How-to-play overlay -->
+  <div class="am-how" id="am-how" hidden>
+    <div class="am-how-card">
+      <h3>How to play</h3>
+      <p>👆 Touch a BIG letter, then touch its LITTLE friend to match them.</p>
+      <p>✋ Or drag the big letter right onto its little friend.</p>
+      <p>🙈 Memory mode: the little letters hide — remember where they are!</p>
+      <p>💜 Wrong pair? No worries — just try again.</p>
+      <button type="button" class="am-tgl am-tgl-big" onclick="amHideHow()">🎉 Let's play!</button>
+    </div>
+  </div>
+</div>

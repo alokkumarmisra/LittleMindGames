@@ -21,6 +21,13 @@ const VIEW_HASH = {
   "screen-subject": "#subjects",
   "screen-path": "#path",
   "screen-more": "#more",
+  "screen-more-games": "#more-games",
+  "screen-catch-alphabet": "#catch-alphabet",
+  "screen-touch-blast": "#touch-blast",
+  "screen-alphabet-match": "#alphabet-match",
+  "screen-alphabet-train": "#alphabet-train",
+  "screen-find-the-letter": "#find-the-letter",
+  "screen-number-bubble-pop": "#number-bubble-pop",
   "screen-cert": "#certificate",
 };
 
@@ -182,6 +189,15 @@ function openMore() {
   show("screen-more");
 }
 
+/* v71: Welcome → More Games. A simple page with a Back-only topbar —
+   the game list lands here later. Back walks history (welcome) exactly
+   like every other view. */
+function openMoreGames() {
+  ensureAudio(); sndPop();
+  mode = null;
+  show("screen-more-games");
+}
+
 /* ---------------- category navigation ---------------- */
 const CATEGORY_SCREENS = {
   numbers: "screen-numbers",
@@ -224,6 +240,13 @@ function parentView(id) {
   if (id === "screen-home") return "screen-welcome";
   if (id === "screen-cert") return "screen-more";
   if (id === "screen-more") return moreReturnView || "screen-welcome";
+  if (id === "screen-more-games") return "screen-welcome";
+  if (id === "screen-catch-alphabet") return "screen-more-games";
+  if (id === "screen-touch-blast") return "screen-more-games";
+  if (id === "screen-alphabet-match") return "screen-more-games";
+  if (id === "screen-alphabet-train") return "screen-more-games";
+  if (id === "screen-find-the-letter") return "screen-more-games";
+  if (id === "screen-number-bubble-pop") return "screen-more-games";
   if (Object.values(CATEGORY_SCREENS).includes(id)) return "screen-home";
   return null;
 }

@@ -97,6 +97,20 @@
       <span class="hero-bunny" aria-hidden="true">🐰</span>
     </div>
 
+    <!-- Hello Buddy (v64): a three.js cartoon boy who strolls his runway,
+         waves, and rotates welcome messages every few seconds; touch him
+         for a giggle. The 3D stage is decorative; the greeting text is
+         real, readable HTML. -->
+    <div class="hello-buddy" id="hello-buddy">
+      <div class="buddy-bubble" role="note" aria-label="Buddy greeting — a new welcome message every few seconds. Touch the buddy for a giggle and let's learn with fun!">
+        <span class="buddy-msg" id="buddy-msg">Hello! Welcome! 👋</span>
+      </div>
+      <div class="buddy-stage" id="buddy-stage" title="Tap me!">
+        <canvas id="buddy-canvas" aria-hidden="true"></canvas>
+        <span class="buddy-fallback" aria-hidden="true">🧒</span>
+      </div>
+    </div>
+
     <div class="brand-logo welcome-logo" role="heading" aria-level="1">
       <span class="bl-1">Little</span> <span class="bl-2">Mind</span> <span class="bl-3">Games</span>
     </div>
@@ -117,6 +131,9 @@
     </div>
 
     <button type="button" class="cta-start" onclick="startAdventure()">LET&apos;S START <span class="cta-arrow" aria-hidden="true">→</span></button>
+    <!-- v71: secondary link right under the CTA — opens the More Games
+         page (a Back-only topbar; the game list lands there later). -->
+    <button type="button" class="more-games-link" onclick="openMoreGames()">🎮 More Games</button>
   </div>
 </div>
 
@@ -2213,6 +2230,957 @@
   </div>
 </div>
 
+<!-- ========== MORE GAMES (v71: placeholder page — Back-only topbar) ========== -->
+<div class="screen more-games-screen" id="screen-more-games">
+  <div class="mg-inner">
+    <div class="topbar mg-topbar">
+      <button type="button" class="back-chip" onclick="goBack()" aria-label="Back to welcome"><span aria-hidden="true">←</span> Back</button>
+    </div>
+    <div class="mg-body">
+      <h2 class="mg-title"><span aria-hidden="true">🎮</span> More Games</h2>
+      <!-- v72: GAME 01 lives here — Catch the Correct Alphabet -->
+      <button type="button" class="mg-game-card" onclick="startCatchAlphabet()" aria-label="Play Catch the Correct Alphabet">
+        <span class="mg-game-art" aria-hidden="true">🧺</span>
+        <span class="mg-game-info">
+          <span class="mg-game-name">Catch the Correct Alphabet</span>
+          <span class="mg-game-meta">Catch the falling letters · Ages 3–5 · A–Z</span>
+        </span>
+        <span class="mg-game-play" aria-hidden="true">▶</span>
+      </button>
+      <!-- v73: GAME 02 lives here — Touch & Blast Alphabet -->
+      <button type="button" class="mg-game-card" onclick="startTouchBlast()" aria-label="Play Touch and Blast Alphabet">
+        <span class="mg-game-art mg-game-art-2" aria-hidden="true">🎈</span>
+        <span class="mg-game-info">
+          <span class="mg-game-name">Touch &amp; Blast Alphabet</span>
+          <span class="mg-game-meta">Blast the right letter bubble · Ages 3–7 · A–Z</span>
+        </span>
+        <span class="mg-game-play" aria-hidden="true">▶</span>
+      </button>
+      <!-- v74: GAME 03 lives here — Alphabet Match -->
+      <button type="button" class="mg-game-card" onclick="startAlphabetMatch()" aria-label="Play Alphabet Match">
+        <span class="mg-game-art mg-game-art-3" aria-hidden="true">🧩</span>
+        <span class="mg-game-info">
+          <span class="mg-game-name">Alphabet Match</span>
+          <span class="mg-game-meta">Match big and small letters · Ages 3–7 · A–Z</span>
+        </span>
+        <span class="mg-game-play" aria-hidden="true">▶</span>
+      </button>
+      <!-- v75: GAME 04 lives here — Alphabet Train -->
+      <button type="button" class="mg-game-card" onclick="startAlphabetTrain()" aria-label="Play Alphabet Train">
+        <span class="mg-game-art mg-game-art-4" aria-hidden="true">🚂</span>
+        <span class="mg-game-info">
+          <span class="mg-game-name">Alphabet Train</span>
+          <span class="mg-game-meta">Complete the letter journey · Ages 3–7 · A–Z</span>
+        </span>
+        <span class="mg-game-play" aria-hidden="true">▶</span>
+      </button>
+      <!-- v76: GAME 05 lives here — Find the Letter -->
+      <button type="button" class="mg-game-card" onclick="startFindTheLetter()" aria-label="Play Find the Letter">
+        <span class="mg-game-art mg-game-art-5" aria-hidden="true">🔍</span>
+        <span class="mg-game-info">
+          <span class="mg-game-name">Find the Letter</span>
+          <span class="mg-game-meta">Picture alphabet challenge · Ages 3–5 · A–Z</span>
+        </span>
+        <span class="mg-game-play" aria-hidden="true">▶</span>
+      </button>
+      <!-- v77: GAME 06 lives here — Number Bubble Pop -->
+      <button type="button" class="mg-game-card" onclick="startNumberBubblePop()" aria-label="Play Number Bubble Pop">
+        <span class="mg-game-art mg-game-art-6" aria-hidden="true">🫧</span>
+        <span class="mg-game-info">
+          <span class="mg-game-name">Number Bubble Pop</span>
+          <span class="mg-game-meta">Pop the right number bubble · Ages 3–8 · 1–100</span>
+        </span>
+        <span class="mg-game-play" aria-hidden="true">▶</span>
+      </button>
+      <p class="mg-soon">More games are coming soon — check back real soon! ⭐</p>
+    </div>
+  </div>
+</div>
+
+<!-- ========== CATCH THE CORRECT ALPHABET (v78 remake — More Games page game) ========== -->
+<div class="screen game ca-screen" id="screen-catch-alphabet">
+  <div class="topbar game-topbar">
+    <span class="topbar-left">
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+    </span>
+    <span class="game-head">
+      <span class="game-name">Catch the Correct Alphabet</span>
+      <span class="game-round"><span id="ca-round">Choose a mode</span></span>
+    </span>
+    <span class="topbar-right">
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+    </span>
+  </div>
+
+  <!-- Menu -->
+  <div class="ca-view ca-menu" id="ca-menu">
+    <span class="ca-deco ca-deco-1" aria-hidden="true">☁️</span>
+    <span class="ca-deco ca-deco-2" aria-hidden="true">⭐</span>
+    <span class="ca-deco ca-deco-3" aria-hidden="true">🎈</span>
+    <div class="ca-menu-card">
+      <h2 class="ca-title">🧺 Catch the Correct Alphabet</h2>
+      <p class="ca-sub">Catch the target letters — dodge the red danger balls!</p>
+      <div class="ca-levels">
+        <button type="button" class="ca-mode ca-mode-1" id="ca-lv-1" onclick="startLevel(1)">
+          <span class="ca-mode-emoji" aria-hidden="true">🐣</span>
+          <span class="ca-mode-name">Level 1</span>
+          <span class="ca-mode-note">Catch 1 letter · slow</span>
+          <span class="ca-mode-best" id="ca-best-1"></span>
+        </button>
+        <button type="button" class="ca-mode ca-mode-2" id="ca-lv-2" onclick="startLevel(2)">
+          <span class="ca-mode-emoji" aria-hidden="true">🐢</span>
+          <span class="ca-mode-name">Level 2</span>
+          <span class="ca-mode-note">Catch 2 letters · faster</span>
+          <span class="ca-mode-best" id="ca-best-2"></span>
+        </button>
+        <button type="button" class="ca-mode ca-mode-3" id="ca-lv-3" onclick="startLevel(3)">
+          <span class="ca-mode-emoji" aria-hidden="true">🚀</span>
+          <span class="ca-mode-name">Level 3</span>
+          <span class="ca-mode-note">Catch 3 letters · fastest</span>
+          <span class="ca-mode-best" id="ca-best-3"></span>
+        </button>
+      </div>
+      <div class="ca-menu-row">
+        <button type="button" class="ca-tgl" id="ca-tgl-music" onclick="caToggleMusic()" aria-pressed="true">🎵 Music</button>
+        <button type="button" class="ca-tgl" id="ca-tgl-fx" onclick="caToggleOpt('sfx')" aria-pressed="true">🔊 Sounds</button>
+        <button type="button" class="ca-tgl" id="ca-tgl-voice" onclick="caToggleOpt('voice')" aria-pressed="true">🗣 Voice</button>
+        <button type="button" class="ca-tgl" onclick="caShowHow()">❓ How to play</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Play -->
+  <div class="ca-view ca-play" id="ca-play" hidden>
+    <div class="ca-hud">
+      <span class="ca-targets" id="ca-targets" aria-label="Target letters"></span>
+      <button type="button" class="ca-say" id="ca-say-btn" onclick="caSayTargets()" aria-label="Hear the target letters again">🔊</button>
+      <span class="ca-hud-mid">
+        <span class="ca-chips">
+          <span class="ca-chip">🎮 Lv <b id="ca-lvl">1</b></span>
+          <span class="ca-chip ca-chip-score">⭐ <span id="ca-score">0</span></span>
+          <span class="ca-chip">🏆 <span id="ca-best-chip">0</span></span>
+        </span>
+        <span class="ca-instr" id="ca-instr">Catch the target letters!</span>
+      </span>
+    </div>
+    <div class="ca-field" id="ca-field">
+      <canvas id="ca-canvas" aria-label="Falling letters and danger balls game area"></canvas>
+      <div class="ca-fb" id="ca-fb" aria-live="polite"></div>
+      <div class="ca-speedup" id="ca-speedup" aria-hidden="true">⚡ SPEED UP! ⚡</div>
+      <!-- target instruction screen — shown before any letter falls -->
+      <div class="ca-intro" id="ca-intro" hidden>
+        <div class="ca-intro-card">
+          <span class="ca-intro-kicker" id="ca-intro-kicker">Level 1</span>
+          <h3 class="ca-intro-title" id="ca-intro-title">Catch This Letter!</h3>
+          <div class="ca-intro-targets" id="ca-intro-targets"></div>
+          <p class="ca-intro-note">Catch the target letters with your basket — and never touch the red danger balls!</p>
+          <button type="button" class="ca-pill ca-pill-big ca-pill-play" id="ca-start-btn" onclick="caStartPlay()">▶ START GAME</button>
+        </div>
+      </div>
+      <div class="ca-pause-overlay" id="ca-pause-overlay" hidden>
+        <div class="ca-pause-card">
+          <span class="ca-pause-emoji" aria-hidden="true">⏸️</span>
+          <span class="ca-pause-text">Paused</span>
+          <button type="button" class="ca-pill ca-pill-big" onclick="caTogglePause()">▶ Resume</button>
+        </div>
+      </div>
+      <!-- game over: caught a danger ball -->
+      <div class="ca-over" id="ca-over" hidden>
+        <div class="ca-over-card">
+          <span class="ca-over-emoji" aria-hidden="true">🔴😵</span>
+          <h3 class="ca-over-title">OH NO! You Caught the Danger Ball!</h3>
+          <p class="ca-over-note">The red ball is a no-go — it ends the game. Only letters are fun! Take a deep breath and try again. 💪</p>
+          <div class="ca-win-chips">
+            <span class="ca-chip">⭐ Score <b id="ca-over-score">0</b></span>
+            <span class="ca-chip">🎮 Level <b id="ca-over-level">1</b></span>
+            <span class="ca-chip">🏆 Best <b id="ca-over-best">0</b></span>
+          </div>
+          <div class="ca-win-btns">
+            <button type="button" class="ca-pill ca-pill-big ca-pill-play" onclick="restartGame(false)">🔄 Play Again</button>
+            <button type="button" class="ca-pill ca-pill-big" onclick="restartGame(true)">🔁 Restart Level</button>
+            <button type="button" class="ca-pill ca-pill-big" onclick="goHome()">🏠 Back to Home</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ca-status" id="ca-status">
+      <span class="ca-chip">🚀 Speed <b id="ca-speed">1.5</b> px/frame</span>
+      <span class="ca-chip">⏩ Next speed-up: <b id="ca-next">100</b> pts</span>
+      <span class="ca-chip">🎯 <b id="ca-goal">0</b> / <span id="ca-goal-max">200</span></span>
+    </div>
+    <div class="ca-play-btns">
+      <button type="button" class="ca-pill" id="ca-pause-btn" onclick="caTogglePause()">⏸ Pause</button>
+      <button type="button" class="ca-pill" onclick="restartGame(true)">🔄 Restart</button>
+    </div>
+  </div>
+
+  <!-- Win / celebration -->
+  <div class="ca-view ca-win" id="ca-win" hidden>
+    <div class="ca-win-card">
+      <h2 class="ca-win-title" id="ca-win-title">🎉 Level Complete!</h2>
+      <div class="ca-win-stars" id="ca-win-stars" aria-label="Stars earned">★★★</div>
+      <p class="ca-win-newbest" id="ca-win-newbest" hidden>🏆 New best score!</p>
+      <div class="ca-win-chips">
+        <span class="ca-chip">⭐ Score <b id="ca-win-score">0</b></span>
+        <span class="ca-chip">🏆 Best <b id="ca-win-best">0</b></span>
+        <span class="ca-chip">🎮 Level <b id="ca-win-level">1</b></span>
+        <span class="ca-chip">✅ Caught <b id="ca-win-correct">0</b></span>
+        <span class="ca-chip">❌ Oops <b id="ca-win-wrong">0</b></span>
+      </div>
+      <p class="ca-win-cheer" id="ca-win-cheer">Great catching! 🏆</p>
+      <div class="ca-win-btns">
+        <button type="button" class="ca-pill ca-pill-big ca-pill-play" onclick="restartGame(true)">🔄 Play Again</button>
+        <button type="button" class="ca-pill ca-pill-big" id="ca-next-level-btn" onclick="caNextLevel()">⏫ Next Level</button>
+        <button type="button" class="ca-pill ca-pill-big" onclick="goHome()">🏠 Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- How-to-play overlay -->
+  <div class="ca-how" id="ca-how" hidden>
+    <div class="ca-how-card">
+      <h3>How to play</h3>
+      <p>👀 Look at the big target letters before you start.</p>
+      <p>🧺 Move the basket with your finger, mouse, or the ← → keys.</p>
+      <p>⭐ Catch a target letter for 10 points. Other letters are okay — they just score 0.</p>
+      <p>🔴 Never catch the red danger balls — they end the game!</p>
+      <p>⚡ Every 100 points the letters fall a little faster.</p>
+      <button type="button" class="ca-pill ca-pill-big" onclick="caHideHow()">🎉 Let's play!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== TOUCH & BLAST ALPHABET (v73 — More Games page game) ========== -->
+<div class="screen game tb-screen" id="screen-touch-blast">
+  <div class="topbar game-topbar">
+    <span class="topbar-left">
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+    </span>
+    <span class="game-head">
+      <span class="game-name">Touch &amp; Blast Alphabet</span>
+      <span class="game-round"><span id="tb-round">Choose your setup</span></span>
+    </span>
+    <span class="topbar-right">
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+    </span>
+  </div>
+
+  <!-- Menu -->
+  <div class="tb-view tb-menu" id="tb-menu">
+    <span class="tb-deco tb-deco-1" aria-hidden="true">A</span>
+    <span class="tb-deco tb-deco-2" aria-hidden="true">B</span>
+    <span class="tb-deco tb-deco-3" aria-hidden="true">C</span>
+    <div class="tb-menu-card">
+      <div class="tb-art" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span></div>
+      <h2 class="tb-title">🎈 Touch &amp; Blast Alphabet</h2>
+      <p class="tb-sub">Touch the letter bubble to blast it!</p>
+      <div class="tb-pick-label">Difficulty</div>
+      <div class="tb-modes">
+        <button type="button" class="tb-mode tb-mode-easy" id="tb-mode-easy" onclick="tbPickMode('easy')">
+          <span class="tb-mode-emoji" aria-hidden="true">🐣</span>
+          <span class="tb-mode-name">Easy</span>
+          <span class="tb-mode-note">Ages 3–4 · 5 rounds · ABC in order</span>
+        </button>
+        <button type="button" class="tb-mode tb-mode-medium" id="tb-mode-medium" onclick="tbPickMode('medium')">
+          <span class="tb-mode-emoji" aria-hidden="true">🐥</span>
+          <span class="tb-mode-name">Medium</span>
+          <span class="tb-mode-note">Ages 4–5 · 10 rounds · mixed letters</span>
+        </button>
+        <button type="button" class="tb-mode tb-mode-challenge" id="tb-mode-challenge" onclick="tbPickMode('challenge')">
+          <span class="tb-mode-emoji" aria-hidden="true">🦉</span>
+          <span class="tb-mode-name">Challenge</span>
+          <span class="tb-mode-note">Ages 5–7 · 15 rounds · ABC + abc</span>
+        </button>
+      </div>
+      <div class="tb-pick-label">Level</div>
+      <div class="tb-levels" id="tb-levels"></div>
+      <div class="tb-pick-label">Theme</div>
+      <div class="tb-themes" id="tb-themes"></div>
+      <button type="button" class="tb-play-big" onclick="tbBegin()"><span aria-hidden="true">▶</span> PLAY</button>
+      <div class="tb-menu-row" id="tb-toggles">
+        <button type="button" class="tb-tgl" id="tb-tgl-music" onclick="tbToggleMusic()" aria-pressed="true">🎵 Music</button>
+        <button type="button" class="tb-tgl" id="tb-tgl-fx" onclick="tbToggleOpt('sfx')" aria-pressed="true">🔊 Sounds</button>
+        <button type="button" class="tb-tgl" id="tb-tgl-voice" onclick="tbToggleOpt('voice')" aria-pressed="true">🗣 Voice</button>
+        <button type="button" class="tb-tgl" id="tb-tgl-words" onclick="tbToggleOpt('words')" aria-pressed="true">📖 Words</button>
+        <button type="button" class="tb-tgl" id="tb-tgl-calm" onclick="tbToggleOpt('calm')" aria-pressed="false">🌙 Calm</button>
+        <button type="button" class="tb-tgl" onclick="tbShowHow()">❓ How to play</button>
+      </div>
+      <p class="tb-best" id="tb-best" hidden></p>
+    </div>
+  </div>
+
+  <!-- Play -->
+  <div class="tb-view tb-play" id="tb-play" hidden>
+    <div class="tb-hud">
+      <span class="tb-target" id="tb-target">A</span>
+      <span class="tb-hud-mid">
+        <span class="tb-instr" id="tb-instr">Touch and blast the letter A!</span>
+        <span class="tb-chips">
+          <span class="tb-chip tb-chip-score">⭐ <span id="tb-score">0</span></span>
+          <span class="tb-chip" id="tb-progress">1 / 5</span>
+          <span class="tb-chip" id="tb-level-chip">Lv 1 · A–E</span>
+          <span class="tb-chip" id="tb-run-stars">✨ 0</span>
+          <span class="tb-chip tb-chip-streak" id="tb-streak" hidden>🔥 ×2</span>
+        </span>
+      </span>
+    </div>
+    <div class="tb-field" id="tb-field">
+      <canvas id="tb-canvas" aria-label="Floating alphabet bubbles game area"></canvas>
+      <div class="tb-fb" id="tb-fb" aria-live="polite"></div>
+      <div class="tb-pause-overlay" id="tb-pause-overlay" hidden>
+        <div class="tb-pause-card">
+          <span class="tb-pause-emoji" aria-hidden="true">⏸️</span>
+          <span class="tb-pause-text">Paused</span>
+          <button type="button" class="tb-tgl tb-tgl-big" onclick="tbTogglePause()">▶ Resume</button>
+        </div>
+      </div>
+    </div>
+    <div class="tb-play-btns">
+      <button type="button" class="tb-tgl tb-tgl-big" id="tb-pause-btn" onclick="tbTogglePause()">⏸ Pause</button>
+      <button type="button" class="tb-tgl tb-tgl-big" onclick="tbRestart()">🔄 Restart</button>
+    </div>
+  </div>
+
+  <!-- Win / celebration -->
+  <div class="tb-view tb-win" id="tb-win" hidden>
+    <div class="tb-win-card">
+      <h2 class="tb-win-title">🎉 Congratulations!</h2>
+      <div class="tb-win-stars-big" id="tb-win-stars-big" aria-label="Stars earned">★★★</div>
+      <p class="tb-win-newbest" id="tb-win-newbest" hidden>🏆 New best score!</p>
+      <p class="tb-win-unlock" id="tb-win-unlock" hidden></p>
+      <div class="tb-win-chips">
+        <span class="tb-chip">⭐ Score <b id="tb-win-score">0</b></span>
+        <span class="tb-chip">🏆 Best <b id="tb-win-best">0</b></span>
+        <span class="tb-chip">🎯 Accuracy <b id="tb-win-acc">100%</b></span>
+        <span class="tb-chip">✅ Correct <b id="tb-win-correct">0</b></span>
+        <span class="tb-chip">❌ Oops <b id="tb-win-wrong">0</b></span>
+        <span class="tb-chip">✨ Stars <b id="tb-win-stars">✨ 0</b></span>
+        <span class="tb-chip">🎁 Bonus <b id="tb-win-bonus">+20</b></span>
+      </div>
+      <p class="tb-win-cheer">You are an alphabet champion! 🏆</p>
+      <p class="tb-win-alldone" id="tb-win-alldone" hidden>👑 All 6 levels complete — you're an ABC superstar!</p>
+      <div class="tb-win-btns">
+        <button type="button" class="tb-tgl tb-tgl-big tb-tgl-play" onclick="tbPlayAgain()">🔄 Play Again</button>
+        <button type="button" class="tb-tgl tb-tgl-big" id="tb-next-level-btn" onclick="tbNextLevel()">⏫ Next Level</button>
+        <button type="button" class="tb-tgl tb-tgl-big" onclick="goHome()">🏠 Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- How-to-play overlay -->
+  <div class="tb-how" id="tb-how" hidden>
+    <div class="tb-how-card">
+      <h3>How to play</h3>
+      <p>👀 Look at the big letter at the top.</p>
+      <p>🎈 Touch the bubble with that same letter to blast it!</p>
+      <p>✨ Wrong bubble? No worries — just try again.</p>
+      <button type="button" class="tb-tgl tb-tgl-big" onclick="tbHideHow()">🎉 Let's play!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ALPHABET MATCH (v74 — More Games page game) ========== -->
+<div class="screen game am-screen" id="screen-alphabet-match">
+  <div class="topbar game-topbar">
+    <span class="topbar-left">
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+    </span>
+    <span class="game-head">
+      <span class="game-name">Alphabet Match</span>
+      <span class="game-round"><span id="am-round">Choose your setup</span></span>
+    </span>
+    <span class="topbar-right">
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+    </span>
+  </div>
+
+  <!-- Menu -->
+  <div class="am-view am-menu" id="am-menu">
+    <span class="am-deco am-deco-1" aria-hidden="true">Aa</span>
+    <span class="am-deco am-deco-2" aria-hidden="true">Bb</span>
+    <span class="am-deco am-deco-3" aria-hidden="true">Cc</span>
+    <div class="am-menu-card">
+      <div class="am-art" aria-hidden="true">
+        <span><b>A</b><i>a</i></span>
+        <span><b>B</b><i>b</i></span>
+        <span><b>C</b><i>c</i></span>
+      </div>
+      <h2 class="am-title">🔤 Alphabet Match</h2>
+      <p class="am-sub">Match the big letters with the little letters!</p>
+      <div class="am-pick-label">Difficulty</div>
+      <div class="am-modes">
+        <button type="button" class="am-mode am-mode-easy" id="am-mode-easy" onclick="amPickMode('easy')">
+          <span class="am-mode-emoji" aria-hidden="true">🐢</span>
+          <span class="am-mode-name">Easy</span>
+          <span class="am-mode-note">Ages 3–4 · 3 pairs · ABC order</span>
+        </button>
+        <button type="button" class="am-mode am-mode-medium" id="am-mode-medium" onclick="amPickMode('medium')">
+          <span class="am-mode-emoji" aria-hidden="true">🐥</span>
+          <span class="am-mode-name">Medium</span>
+          <span class="am-mode-note">Ages 4–5 · 6 pairs · mixed</span>
+        </button>
+        <button type="button" class="am-mode am-mode-challenge" id="am-mode-challenge" onclick="amPickMode('challenge')">
+          <span class="am-mode-emoji" aria-hidden="true">🦉</span>
+          <span class="am-mode-name">Challenge</span>
+          <span class="am-mode-note">Ages 5–7 · 12 pairs · memory option</span>
+        </button>
+      </div>
+      <div class="am-pick-label">Level</div>
+      <div class="am-levels" id="am-levels"></div>
+      <div class="am-pick-label">Theme</div>
+      <div class="am-themes" id="am-themes"></div>
+      <div class="am-pick-label">How to match</div>
+      <div class="am-methods">
+        <button type="button" class="am-tgl" id="am-method-tap" onclick="amPickMethod('tap')" aria-pressed="true">👆 Tap</button>
+        <button type="button" class="am-tgl" id="am-method-drag" onclick="amPickMethod('drag')" aria-pressed="false">✋ Drag</button>
+        <button type="button" class="am-tgl" id="am-memory" onclick="amToggleMemory()" aria-pressed="false">🙈 Memory</button>
+      </div>
+      <button type="button" class="am-play-big" onclick="amBegin()"><span aria-hidden="true">▶</span> PLAY</button>
+      <div class="am-menu-row" id="am-toggles">
+        <button type="button" class="am-tgl" id="am-tgl-music" onclick="amToggleMusic()" aria-pressed="true">🎵 Music</button>
+        <button type="button" class="am-tgl" id="am-tgl-fx" onclick="amToggleOpt('sfx')" aria-pressed="true">🔊 Sounds</button>
+        <button type="button" class="am-tgl" id="am-tgl-voice" onclick="amToggleOpt('voice')" aria-pressed="true">🗣 Voice</button>
+        <button type="button" class="am-tgl" id="am-tgl-words" onclick="amToggleOpt('words')" aria-pressed="true">📖 Words</button>
+        <button type="button" class="am-tgl" id="am-tgl-calm" onclick="amToggleOpt('calm')" aria-pressed="false">🌙 Calm</button>
+        <button type="button" class="am-tgl" onclick="amShowHow()">❓ How to play</button>
+      </div>
+      <p class="am-best" id="am-best" hidden></p>
+    </div>
+  </div>
+
+  <!-- Play -->
+  <div class="am-view am-play" id="am-play" hidden>
+    <div class="am-hud">
+      <span class="am-hud-mid">
+        <span class="am-instr" id="am-instr">Match the letters!</span>
+        <span class="am-chips">
+          <span class="am-chip am-chip-score">⭐ <span id="am-score">0</span></span>
+          <span class="am-chip" id="am-progress">0 / 3</span>
+          <span class="am-chip" id="am-level-chip">Lv 1 · A–E</span>
+          <span class="am-chip" id="am-stars">✨ 0</span>
+          <span class="am-chip am-chip-streak" id="am-streak" hidden>🔥 ×2</span>
+        </span>
+      </span>
+    </div>
+    <div class="am-board-wrap" id="am-board-wrap">
+      <div class="am-board am-theme-cards am-method-tap" id="am-board">
+        <div class="am-side">
+          <span class="am-side-label">Big letters</span>
+          <div class="am-col" id="am-col-u" aria-label="Big letters column"></div>
+        </div>
+        <div class="am-side">
+          <span class="am-side-label">Little letters</span>
+          <div class="am-col" id="am-col-l" aria-label="Little letters column"></div>
+        </div>
+        <svg class="am-links" id="am-links" aria-hidden="true"></svg>
+      </div>
+      <div class="am-study" id="am-study" hidden>👀 Look carefully!</div>
+      <div class="am-fb" id="am-fb" aria-live="polite"></div>
+      <div class="am-pause-overlay" id="am-pause-overlay" hidden>
+        <div class="am-pause-card">
+          <span class="am-pause-emoji" aria-hidden="true">⏸️</span>
+          <span class="am-pause-text">Paused</span>
+          <button type="button" class="am-tgl am-tgl-big" onclick="amTogglePause()">▶ Resume</button>
+        </div>
+      </div>
+    </div>
+    <div class="am-play-btns">
+      <button type="button" class="am-tgl am-tgl-big" id="am-pause-btn" onclick="amTogglePause()">⏸ Pause</button>
+      <button type="button" class="am-tgl am-tgl-big" onclick="amRestart()">🔄 Restart</button>
+    </div>
+  </div>
+
+  <!-- Win / celebration -->
+  <div class="am-view am-win" id="am-win" hidden>
+    <div class="am-win-card">
+      <h2 class="am-win-title">🎉 Congratulations!</h2>
+      <div class="am-win-stars-big" id="am-win-stars-big" aria-label="Stars earned">★★★</div>
+      <p class="am-win-newbest" id="am-win-newbest" hidden>🏆 New best score!</p>
+      <p class="am-win-unlock" id="am-win-unlock" hidden></p>
+      <div class="am-win-chips">
+        <span class="am-chip">⭐ Score <b id="am-win-score">0</b></span>
+        <span class="am-chip">🏆 Best <b id="am-win-best">0</b></span>
+        <span class="am-chip">🎯 Accuracy <b id="am-win-acc">100%</b></span>
+        <span class="am-chip">🧩 Pairs <b id="am-win-pairs">0</b></span>
+        <span class="am-chip">❌ Oops <b id="am-win-wrong">0</b></span>
+        <span class="am-chip">✨ Stars <b id="am-win-stars">✨ 0</b></span>
+        <span class="am-chip">🎁 Bonus <b id="am-win-bonus">+20</b></span>
+      </div>
+      <p class="am-win-cheer">Fantastic! You matched all the letters!</p>
+      <p class="am-win-alldone" id="am-win-alldone" hidden>👑 All 6 levels complete — you matched all 26 letters!</p>
+      <div class="am-win-btns">
+        <button type="button" class="am-tgl am-tgl-big am-tgl-play" onclick="amPlayAgain()">🔄 Play Again</button>
+        <button type="button" class="am-tgl am-tgl-big" id="am-next-level-btn" onclick="amNextLevel()">⏫ Next Level</button>
+        <button type="button" class="am-tgl am-tgl-big" onclick="goHome()">🏠 Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- How-to-play overlay -->
+  <div class="am-how" id="am-how" hidden>
+    <div class="am-how-card">
+      <h3>How to play</h3>
+      <p>👆 Touch a BIG letter, then touch its LITTLE friend to match them.</p>
+      <p>✋ Or drag the big letter right onto its little friend.</p>
+      <p>🙈 Memory mode: the little letters hide — remember where they are!</p>
+      <p>💜 Wrong pair? No worries — just try again.</p>
+      <button type="button" class="am-tgl am-tgl-big" onclick="amHideHow()">🎉 Let's play!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ALPHABET TRAIN (v75 — More Games page game) ========== -->
+<div class="screen game at-screen" id="screen-alphabet-train">
+  <div class="topbar game-topbar">
+    <span class="topbar-left">
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+    </span>
+    <span class="game-head">
+      <span class="game-name">Alphabet Train</span>
+      <span class="game-round"><span id="at-round">Choose your setup</span></span>
+    </span>
+    <span class="topbar-right">
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+    </span>
+  </div>
+
+  <!-- Menu -->
+  <div class="at-view at-menu" id="at-menu">
+    <span class="at-deco at-deco-1" aria-hidden="true">🚂</span>
+    <span class="at-deco at-deco-2" aria-hidden="true">⭐</span>
+    <span class="at-deco at-deco-3" aria-hidden="true">🌳</span>
+    <div class="at-menu-card">
+      <div class="at-art" aria-hidden="true">
+        <span class="at-art-loco">🚂</span>
+        <span class="at-art-car"><b>A</b></span>
+        <span class="at-art-car"><b>B</b></span>
+        <span class="at-art-car at-art-empty"><b>?</b></span>
+      </div>
+      <h2 class="at-title">🚂 Alphabet Train</h2>
+      <p class="at-sub">Complete the letter journey — find the missing letters!</p>
+      <div class="at-pick-label">Difficulty</div>
+      <div class="at-modes">
+        <button type="button" class="at-mode at-mode-easy" id="at-mode-easy" onclick="atrnPickMode('easy')">
+          <span class="at-mode-emoji" aria-hidden="true">🐢</span>
+          <span class="at-mode-name">Easy</span>
+          <span class="at-mode-note">Ages 3–4 · 1 missing · hints on</span>
+        </button>
+        <button type="button" class="at-mode at-mode-medium" id="at-mode-medium" onclick="atrnPickMode('medium')">
+          <span class="at-mode-emoji" aria-hidden="true">🐥</span>
+          <span class="at-mode-name">Medium</span>
+          <span class="at-mode-note">Ages 4–5 · 2–3 missing</span>
+        </button>
+        <button type="button" class="at-mode at-mode-challenge" id="at-mode-challenge" onclick="atrnPickMode('challenge')">
+          <span class="at-mode-emoji" aria-hidden="true">🦉</span>
+          <span class="at-mode-name">Challenge</span>
+          <span class="at-mode-note">Ages 5–7 · 3–5 missing</span>
+        </button>
+      </div>
+      <div class="at-pick-label">Level</div>
+      <div class="at-levels" id="at-levels"></div>
+      <div class="at-pick-label">Game style</div>
+      <div class="at-styles">
+        <button type="button" class="at-tgl" id="at-arrange" onclick="atrnToggleArrange()" aria-pressed="false">🔀 Arrange the Train</button>
+        <button type="button" class="at-tgl" id="at-lower" onclick="atrnToggleLower()" aria-pressed="false">🔡 Small letters</button>
+      </div>
+      <button type="button" class="at-play-big" onclick="atrnBegin()"><span aria-hidden="true">▶</span> PLAY</button>
+      <div class="at-menu-row" id="at-toggles">
+        <button type="button" class="at-tgl" id="at-tgl-music" onclick="atrnToggleMusic()" aria-pressed="true">🎵 Music</button>
+        <button type="button" class="at-tgl" id="at-tgl-fx" onclick="atrnToggleOpt('sfx')" aria-pressed="true">🔊 Sounds</button>
+        <button type="button" class="at-tgl" id="at-tgl-voice" onclick="atrnToggleOpt('voice')" aria-pressed="true">🗣 Voice</button>
+        <button type="button" class="at-tgl" id="at-tgl-words" onclick="atrnToggleOpt('words')" aria-pressed="true">📖 Words</button>
+        <button type="button" class="at-tgl" id="at-tgl-calm" onclick="atrnToggleOpt('calm')" aria-pressed="false">🌙 Calm</button>
+        <button type="button" class="at-tgl" onclick="atrnShowHow()">❓ How to play</button>
+      </div>
+      <p class="at-best" id="at-best" hidden></p>
+    </div>
+  </div>
+
+  <!-- Play -->
+  <div class="at-view at-play" id="at-play" hidden>
+    <div class="at-hud">
+      <span class="at-hud-mid">
+        <span class="at-instr" id="at-instr">Find the missing letters!</span>
+        <span class="at-chips">
+          <span class="at-chip at-chip-score">⭐ <span id="at-score">0</span></span>
+          <span class="at-chip" id="at-progress">0 / 1 filled</span>
+          <span class="at-chip" id="at-level-chip">Lv 1 · A–E</span>
+          <span class="at-chip" id="at-station" hidden>🚉 1 / 1</span>
+          <span class="at-chip at-chip-streak" id="at-streak" hidden>🔥 ×2</span>
+          <span class="at-chip" id="at-stars">✨ 0</span>
+        </span>
+      </span>
+    </div>
+    <div class="at-scene" id="at-scene">
+      <span class="at-sun" aria-hidden="true"></span>
+      <span class="at-cloud at-cloud-1" aria-hidden="true">☁️</span>
+      <span class="at-cloud at-cloud-2" aria-hidden="true">☁️</span>
+      <span class="at-cloud at-cloud-3" aria-hidden="true">☁️</span>
+      <span class="at-bird at-bird-1" aria-hidden="true">🐦</span>
+      <span class="at-bird at-bird-2" aria-hidden="true">🕊️</span>
+      <span class="at-hills" aria-hidden="true"></span>
+      <span class="at-flora" aria-hidden="true">🌳 🌷 🌼 🌳 🌻 🌷 🌳 🌼</span>
+      <div class="at-track" aria-hidden="true"><span class="at-rail"></span><span class="at-rail at-rail-2"></span><span class="at-sleepers"></span></div>
+      <div class="at-train-row" id="at-train" aria-label="Alphabet train"></div>
+      <div class="at-fb" id="at-fb" aria-live="polite"></div>
+      <div class="at-pause-overlay" id="at-pause-overlay" hidden>
+        <div class="at-pause-card">
+          <span class="at-pause-emoji" aria-hidden="true">⏸️</span>
+          <span class="at-pause-text">Paused</span>
+          <button type="button" class="at-tgl at-tgl-big" onclick="atrnTogglePause()">▶ Resume</button>
+        </div>
+      </div>
+    </div>
+    <div class="at-blocks-wrap">
+      <span class="at-blocks-label" id="at-blocks-label">Pick the missing letters</span>
+      <div class="at-blocks" id="at-blocks"></div>
+    </div>
+    <div class="at-play-btns">
+      <button type="button" class="at-tgl at-tgl-big" id="at-pause-btn" onclick="atrnTogglePause()">⏸ Pause</button>
+      <button type="button" class="at-tgl at-tgl-big" onclick="atrnRestart()">🔄 Restart</button>
+      <button type="button" class="at-tgl at-tgl-big" id="at-hint-btn" onclick="atrnDoHint(false)">💡 Hint</button>
+    </div>
+  </div>
+
+  <!-- Win / celebration -->
+  <div class="at-view at-win" id="at-win" hidden>
+    <div class="at-win-card">
+      <h2 class="at-win-title">🎉 The Alphabet Train is Complete!</h2>
+      <div class="at-win-stars-big" id="at-win-stars-big" aria-label="Stars earned">★★★</div>
+      <p class="at-win-newbest" id="at-win-newbest" hidden>🏆 New best score!</p>
+      <p class="at-win-unlock" id="at-win-unlock" hidden></p>
+      <div class="at-win-train" id="at-win-train" aria-hidden="true"></div>
+      <div class="at-win-chips">
+        <span class="at-chip">⭐ Score <b id="at-win-score">0</b></span>
+        <span class="at-chip">🏆 Best <b id="at-win-best">0</b></span>
+        <span class="at-chip">🎯 Accuracy <b id="at-win-acc">100%</b></span>
+        <span class="at-chip">🧩 Placed <b id="at-win-correct">0</b></span>
+        <span class="at-chip">❌ Oops <b id="at-win-wrong">0</b></span>
+        <span class="at-chip">✨ Stars <b id="at-win-stars">✨ 0</b></span>
+        <span class="at-chip">🎁 Bonus <b id="at-win-bonus">+20</b></span>
+      </div>
+      <p class="at-win-cheer">Choo-choo! You completed the alphabet train!</p>
+      <p class="at-win-alldone" id="at-win-alldone" hidden>👑 All 8 levels complete — you know the whole alphabet!</p>
+      <div class="at-win-btns">
+        <button type="button" class="at-tgl at-tgl-big at-tgl-play" onclick="atrnPlayAgain()">🔄 Play Again</button>
+        <button type="button" class="at-tgl at-tgl-big" id="at-next-level-btn" onclick="atrnNextLevel()">⏫ Next Level</button>
+        <button type="button" class="at-tgl at-tgl-big" onclick="goHome()">🏠 Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- How-to-play overlay -->
+  <div class="at-how" id="at-how" hidden>
+    <div class="at-how-card">
+      <h3>How to play</h3>
+      <p>🚂 The train has empty compartments. Find the missing letters!</p>
+      <p>👆 Touch a letter block, then touch the empty compartment.</p>
+      <p>✋ Or drag the letter block right into the compartment.</p>
+      <p>🔀 Arrange mode: swap mixed-up compartments into A–B–C order.</p>
+      <p>💜 Wrong letter? No worries — just try again.</p>
+      <button type="button" class="at-tgl at-tgl-big" onclick="atrnHideHow()">🎉 All aboard!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== FIND THE LETTER (v76 — More Games page game) ========== -->
+<div class="screen game fltr-screen" id="screen-find-the-letter">
+  <div class="topbar game-topbar">
+    <span class="topbar-left">
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+    </span>
+    <span class="game-head">
+      <span class="game-name">Find the Letter</span>
+      <span class="game-round"><span id="fltr-round">Choose your setup</span></span>
+    </span>
+    <span class="topbar-right">
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+    </span>
+  </div>
+
+  <!-- Menu -->
+  <div class="fltr-view fltr-menu" id="fltr-menu">
+    <span class="fltr-deco fltr-deco-1" aria-hidden="true">☁️</span>
+    <span class="fltr-deco fltr-deco-2" aria-hidden="true">⭐</span>
+    <span class="fltr-deco fltr-deco-3" aria-hidden="true">🎈</span>
+    <div class="fltr-menu-card">
+      <div class="fltr-art" aria-hidden="true">
+        <span class="fltr-art-pic">🍎<b>A</b></span>
+        <span class="fltr-art-pic">🐶<b>B</b></span>
+        <span class="fltr-art-pic fltr-art-q">❓<b>?</b></span>
+      </div>
+      <h2 class="fltr-title">🔍 Find the Letter</h2>
+      <p class="fltr-sub">Look at the picture — find its first letter!</p>
+      <div class="fltr-pick-label">Difficulty</div>
+      <div class="fltr-modes">
+        <button type="button" class="fltr-mode fltr-mode-easy" data-m="easy" onclick="fltrPickMode('easy')">
+          <span class="fltr-mode-emoji" aria-hidden="true">🐢</span>
+          <span class="fltr-mode-name">Easy</span>
+          <span class="fltr-mode-note">Ages 3–4 · 2 choices · hints on</span>
+        </button>
+        <button type="button" class="fltr-mode fltr-mode-medium" data-m="medium" onclick="fltrPickMode('medium')">
+          <span class="fltr-mode-emoji" aria-hidden="true">🐥</span>
+          <span class="fltr-mode-name">Medium</span>
+          <span class="fltr-mode-note">Ages 4–5 · 3 choices · mixed</span>
+        </button>
+        <button type="button" class="fltr-mode fltr-mode-challenge" data-m="challenge" onclick="fltrPickMode('challenge')">
+          <span class="fltr-mode-emoji" aria-hidden="true">🦉</span>
+          <span class="fltr-mode-name">Challenge</span>
+          <span class="fltr-mode-note">Ages 5–7 · 4 choices · rare hints</span>
+        </button>
+      </div>
+      <div class="fltr-pick-label">Category</div>
+      <div class="fltr-cats" id="fltr-cats"></div>
+      <div class="fltr-pick-label">Level</div>
+      <div class="fltr-levels" id="fltr-levels"></div>
+      <button type="button" class="fltr-play-big" onclick="fltrBegin()"><span aria-hidden="true">▶</span> PLAY</button>
+      <div class="fltr-menu-row" id="fltr-toggles">
+        <button type="button" class="fltr-tgl" id="fltr-tgl-music" onclick="fltrToggleMusic()" aria-pressed="true">🎵 Music</button>
+        <button type="button" class="fltr-tgl" id="fltr-tgl-fx" onclick="fltrToggleOpt('sfx')" aria-pressed="true">🔊 Sounds</button>
+        <button type="button" class="fltr-tgl" id="fltr-tgl-voice" onclick="fltrToggleOpt('voice')" aria-pressed="true">🗣 Voice</button>
+        <button type="button" class="fltr-tgl" id="fltr-tgl-lower" onclick="fltrToggleLower()" aria-pressed="false">🔡 Small letters</button>
+        <button type="button" class="fltr-tgl" id="fltr-tgl-calm" onclick="fltrToggleOpt('calm')" aria-pressed="false">🌙 Calm</button>
+        <button type="button" class="fltr-tgl" onclick="fltrShowHow()">❓ How to play</button>
+      </div>
+      <p class="fltr-best" id="fltr-best" hidden></p>
+    </div>
+  </div>
+
+  <!-- Play -->
+  <div class="fltr-view fltr-play" id="fltr-play" hidden>
+    <div class="fltr-hud">
+      <span class="fltr-hud-mid">
+        <span class="fltr-instr" id="fltr-instr">Find the first letter!</span>
+        <span class="fltr-chips">
+          <span class="fltr-chip fltr-chip-score">⭐ <span id="fltr-score">0</span></span>
+          <span class="fltr-chip" id="fltr-progress">Q 1 / 5</span>
+          <span class="fltr-chip" id="fltr-level-chip">Lv 1 · A–E</span>
+          <span class="fltr-chip fltr-chip-streak" id="fltr-streak" hidden>🔥 ×2</span>
+          <span class="fltr-chip" id="fltr-stars">✨ 0</span>
+        </span>
+      </span>
+    </div>
+    <div class="fltr-stage" id="fltr-stage" aria-label="Picture question">
+      <span class="fltr-pic" id="fltr-pic" aria-hidden="true">🍎</span>
+      <span class="fltr-name" id="fltr-name">APPLE</span>
+      <span class="fltr-prompt" id="fltr-prompt">Find the first letter!</span>
+    </div>
+    <div class="fltr-fb" id="fltr-fb" aria-live="polite"></div>
+    <div class="fltr-opts n2" id="fltr-opts" aria-label="Letter choices"></div>
+    <div class="fltr-play-btns">
+      <button type="button" class="fltr-tgl fltr-tgl-big" id="fltr-pause-btn" onclick="fltrTogglePause()">⏸ Pause</button>
+      <button type="button" class="fltr-tgl fltr-tgl-big" onclick="fltrRestart()">🔄 Restart</button>
+      <button type="button" class="fltr-tgl fltr-tgl-big" id="fltr-hint-btn" onclick="fltrDoHint()">💡 Hint</button>
+    </div>
+    <div class="fltr-pause-overlay" id="fltr-pause-overlay" hidden>
+      <div class="fltr-pause-card">
+        <span class="fltr-pause-emoji" aria-hidden="true">⏸️</span>
+        <span class="fltr-pause-text">Paused</span>
+        <button type="button" class="fltr-tgl fltr-tgl-big" onclick="fltrTogglePause()">▶ Resume</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Win / celebration -->
+  <div class="fltr-view fltr-win" id="fltr-win" hidden>
+    <div class="fltr-win-card">
+      <h2 class="fltr-win-title">🎉 Fantastic! You found all the letters!</h2>
+      <div class="fltr-win-stars-big" id="fltr-win-stars-big" aria-label="Stars earned">★★★</div>
+      <p class="fltr-win-newbest" id="fltr-win-newbest" hidden>🏆 New best score!</p>
+      <p class="fltr-win-unlock" id="fltr-win-unlock" hidden></p>
+      <div class="fltr-win-pics" id="fltr-win-pics" aria-hidden="true"></div>
+      <div class="fltr-win-chips">
+        <span class="fltr-chip">⭐ Score <b id="fltr-win-score">0</b></span>
+        <span class="fltr-chip">🏆 Best <b id="fltr-win-best">0</b></span>
+        <span class="fltr-chip">🎯 Accuracy <b id="fltr-win-acc">100%</b></span>
+        <span class="fltr-chip">🖼 Pictures <b id="fltr-win-count">0 / 0</b></span>
+        <span class="fltr-chip">✅ Right <b id="fltr-win-correct">0</b></span>
+        <span class="fltr-chip">❌ Oops <b id="fltr-win-wrong">0</b></span>
+        <span class="fltr-chip">✨ Stars <b id="fltr-win-stars">✨ 0</b></span>
+        <span class="fltr-chip">🎁 Bonus <b id="fltr-win-bonus">+20</b></span>
+      </div>
+      <p class="fltr-win-cheer">A for Apple, B for Ball — you're an alphabet star!</p>
+      <p class="fltr-win-alldone" id="fltr-win-alldone" hidden>👑 All 9 levels complete — you're a letter expert!</p>
+      <div class="fltr-win-btns">
+        <button type="button" class="fltr-tgl fltr-tgl-big fltr-tgl-play" onclick="fltrPlayAgain()">🔄 Play Again</button>
+        <button type="button" class="fltr-tgl fltr-tgl-big" id="fltr-next-level-btn" onclick="fltrNextLevel()">⏫ Next Level</button>
+        <button type="button" class="fltr-tgl fltr-tgl-big" onclick="goHome()">🏠 Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- How-to-play overlay -->
+  <div class="fltr-how" id="fltr-how" hidden>
+    <div class="fltr-how-card">
+      <h3>How to play</h3>
+      <p>🖼 Look at the big picture.</p>
+      <p>🔤 Touch the letter its name starts with.</p>
+      <p>💡 Need help? Touch Hint to hear the letter sound.</p>
+      <p>👆 Touch the picture again to hear the word.</p>
+      <p>💜 Wrong letter? No worries — try again. You never lose points.</p>
+      <button type="button" class="fltr-tgl fltr-tgl-big" onclick="fltrHideHow()">🎉 Got it!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== NUMBER BUBBLE POP (v77 — More Games page game) ========== -->
+<div class="screen game nbp-screen" id="screen-number-bubble-pop">
+  <div class="topbar game-topbar">
+    <span class="topbar-left">
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+    </span>
+    <span class="game-head">
+      <span class="game-name">Number Bubble Pop</span>
+      <span class="game-round"><span id="nbp-round">Choose your setup</span></span>
+    </span>
+    <span class="topbar-right">
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+    </span>
+  </div>
+
+  <!-- Menu -->
+  <div class="nbp-view nbp-menu" id="nbp-menu">
+    <span class="nbp-deco nbp-deco-1" aria-hidden="true">🐠</span>
+    <span class="nbp-deco nbp-deco-2" aria-hidden="true">🪸</span>
+    <span class="nbp-deco nbp-deco-3" aria-hidden="true">🐢</span>
+    <div class="nbp-menu-card">
+      <div class="nbp-art" aria-hidden="true">
+        <span class="nbp-art-bub">7</span>
+        <span class="nbp-art-bub nbp-art-bub2">3</span>
+        <span class="nbp-art-bub nbp-art-q">?</span>
+      </div>
+      <h2 class="nbp-title">🫧 Number Bubble Pop</h2>
+      <p class="nbp-sub">Pop the bubble with the right number!</p>
+      <div class="nbp-pick-label">Learning mode</div>
+      <div class="nbp-modes">
+        <button type="button" class="nbp-mode nbp-mode-recognize" data-m="recognize" onclick="nbpPickMode('recognize')">
+          <span class="nbp-mode-emoji" aria-hidden="true">🔢</span>
+          <span class="nbp-mode-name">Find the Number</span>
+          <span class="nbp-mode-note">Spot the number</span>
+        </button>
+        <button type="button" class="nbp-mode nbp-mode-sequence" data-m="sequence" onclick="nbpPickMode('sequence')">
+          <span class="nbp-mode-emoji" aria-hidden="true">➡️</span>
+          <span class="nbp-mode-name">What Comes Next?</span>
+          <span class="nbp-mode-note">Next · missing · before · after</span>
+        </button>
+        <button type="button" class="nbp-mode nbp-mode-count" data-m="count" onclick="nbpPickMode('count')">
+          <span class="nbp-mode-emoji" aria-hidden="true">🍎</span>
+          <span class="nbp-mode-name">Count &amp; Pop</span>
+          <span class="nbp-mode-note">Count the objects</span>
+        </button>
+        <button type="button" class="nbp-mode nbp-mode-compare" data-m="compare" onclick="nbpPickMode('compare')">
+          <span class="nbp-mode-emoji" aria-hidden="true">⚖️</span>
+          <span class="nbp-mode-name">Bigger or Smaller</span>
+          <span class="nbp-mode-note">Compare two numbers</span>
+        </button>
+      </div>
+      <div class="nbp-pick-label">Difficulty</div>
+      <div class="nbp-levels" id="nbp-levels"></div>
+      <p class="nbp-level-note" id="nbp-level-note"></p>
+      <button type="button" class="nbp-play-big" onclick="nbpBegin()"><span aria-hidden="true">▶</span> PLAY</button>
+      <div class="nbp-menu-row" id="nbp-toggles">
+        <button type="button" class="nbp-tgl" id="nbp-tgl-music" onclick="nbpToggleMusic()" aria-pressed="true">🎵 Music</button>
+        <button type="button" class="nbp-tgl" id="nbp-tgl-fx" onclick="nbpToggleOpt('sfx')" aria-pressed="true">🔊 Sounds</button>
+        <button type="button" class="nbp-tgl" id="nbp-tgl-voice" onclick="nbpToggleOpt('voice')" aria-pressed="true">🗣 Voice</button>
+        <button type="button" class="nbp-tgl" id="nbp-tgl-calm" onclick="nbpToggleOpt('calm')" aria-pressed="false">🌙 Calm</button>
+        <button type="button" class="nbp-tgl" onclick="nbpShowHow()">❓ How to play</button>
+      </div>
+      <p class="nbp-best" id="nbp-best" hidden></p>
+    </div>
+  </div>
+
+  <!-- Play -->
+  <div class="nbp-view nbp-play" id="nbp-play" hidden>
+    <div class="nbp-hud">
+      <span class="nbp-hud-mid">
+        <span class="nbp-instr" id="nbp-instr">Pop the right bubble!</span>
+        <span class="nbp-chips">
+          <span class="nbp-chip nbp-chip-score">⭐ <span id="nbp-score">0</span></span>
+          <span class="nbp-chip" id="nbp-progress">Q 1 / 8</span>
+          <span class="nbp-chip" id="nbp-level-chip">Lv 1 · 1–10</span>
+          <span class="nbp-chip nbp-chip-streak" id="nbp-streak" hidden>🔥 ×2</span>
+          <span class="nbp-chip" id="nbp-correct">✨ 0</span>
+        </span>
+        <span class="nbp-bar" aria-hidden="true"><span class="nbp-bar-fill" id="nbp-bar-fill"></span></span>
+      </span>
+    </div>
+    <div class="nbp-stage" id="nbp-stage" aria-label="Number question">
+      <span class="nbp-target" id="nbp-target" aria-hidden="true">7</span>
+      <span class="nbp-seq" id="nbp-seq" aria-hidden="true"></span>
+      <span class="nbp-objects" id="nbp-objects" aria-hidden="true"></span>
+      <span class="nbp-vs" id="nbp-vs" aria-hidden="true"></span>
+      <span class="nbp-prompt" id="nbp-prompt">Pop the number!</span>
+    </div>
+    <div class="nbp-fb" id="nbp-fb" aria-live="polite"></div>
+    <div class="nbp-bubbles n3" id="nbp-bubbles" aria-label="Number bubbles"></div>
+    <div class="nbp-play-btns">
+      <button type="button" class="nbp-tgl nbp-tgl-big" id="nbp-pause-btn" onclick="nbpTogglePause()">⏸ Pause</button>
+      <button type="button" class="nbp-tgl nbp-tgl-big" onclick="nbpRestart()">🔄 Restart</button>
+      <button type="button" class="nbp-tgl nbp-tgl-big" id="nbp-hint-btn" onclick="nbpDoHint()">💡 Hint</button>
+    </div>
+    <div class="nbp-pause-overlay" id="nbp-pause-overlay" hidden>
+      <div class="nbp-pause-card">
+        <span class="nbp-pause-emoji" aria-hidden="true">⏸️</span>
+        <span class="nbp-pause-text">Paused</span>
+        <button type="button" class="nbp-tgl nbp-tgl-big" onclick="nbpTogglePause()">▶ Resume</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Win / celebration -->
+  <div class="nbp-view nbp-win" id="nbp-win" hidden>
+    <div class="nbp-win-card">
+      <h2 class="nbp-win-title">🎉 Bubbletastic! You popped them all!</h2>
+      <div class="nbp-win-stars-big" id="nbp-win-stars-big" aria-label="Stars earned">★★★</div>
+      <p class="nbp-win-newbest" id="nbp-win-newbest" hidden>🏆 New best score!</p>
+      <p class="nbp-win-unlock" id="nbp-win-unlock" hidden></p>
+      <div class="nbp-win-bubbles" id="nbp-win-bubbles" aria-hidden="true"></div>
+      <div class="nbp-win-chips">
+        <span class="nbp-chip">⭐ Score <b id="nbp-win-score">0</b></span>
+        <span class="nbp-chip">🏆 Best <b id="nbp-win-best">0</b></span>
+        <span class="nbp-chip">🎯 Accuracy <b id="nbp-win-acc">100%</b></span>
+        <span class="nbp-chip">🫧 Popped <b id="nbp-win-count">0 / 0</b></span>
+        <span class="nbp-chip">✅ Right <b id="nbp-win-correct">0</b></span>
+        <span class="nbp-chip">❌ Oops <b id="nbp-win-wrong">0</b></span>
+        <span class="nbp-chip">🔥 Best combo <b id="nbp-win-streak">0</b></span>
+        <span class="nbp-chip">🎁 Bonus <b id="nbp-win-bonus">+20</b></span>
+      </div>
+      <p class="nbp-win-cheer">1, 2, 3 — you're a number bubble champion!</p>
+      <p class="nbp-win-alldone" id="nbp-win-alldone" hidden>👑 All 4 difficulties complete — you're a number superstar!</p>
+      <div class="nbp-win-btns">
+        <button type="button" class="nbp-tgl nbp-tgl-big nbp-tgl-play" onclick="nbpPlayAgain()">🔄 Play Again</button>
+        <button type="button" class="nbp-tgl nbp-tgl-big" id="nbp-next-level-btn" onclick="nbpNextLevel()">⏫ Next Level</button>
+        <button type="button" class="nbp-tgl nbp-tgl-big" onclick="goHome()">🏠 Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- How-to-play overlay -->
+  <div class="nbp-how" id="nbp-how" hidden>
+    <div class="nbp-how-card">
+      <h3>How to play</h3>
+      <p>🫧 Look at the number question.</p>
+      <p>👆 Pop the bubble with the right number.</p>
+      <p>💡 Need help? Touch Hint for a clue.</p>
+      <p>🔢 Touch the question again to hear it.</p>
+      <p>💜 Wrong bubble? No worries — try again. You never lose points.</p>
+      <button type="button" class="nbp-tgl nbp-tgl-big" onclick="nbpHideHow()">🎉 Let's pop!</button>
+    </div>
+  </div>
+</div>
+
 <!-- ========== CERTIFICATE ========== -->
 <div class="screen scrollable" id="screen-cert">
   <div class="topbar no-print">
@@ -2323,6 +3291,15 @@
 <script src="js/28-quiz-shapes.js"></script>
 <script src="js/29-quiz-bigkids.js"></script>
 <script src="js/30-quiz-superstars.js"></script>
+<!-- three.js (vendored UMD r149) powers the Hello Buddy kid on the welcome screen -->
+<script src="vendor/three.min.js"></script>
+<script src="js/31-hello-buddy.js"></script>
+<script src="js/32-catch-alphabet.js"></script>
+<script src="js/33-touch-blast.js"></script>
+<script src="js/34-alphabet-match.js"></script>
+<script src="js/35-alphabet-train.js"></script>
+<script src="js/36-find-the-letter.js"></script>
+<script src="js/37-number-bubble-pop.js"></script>
 </body>
 </html>
 

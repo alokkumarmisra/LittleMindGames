@@ -1,0 +1,23 @@
+<div class="screen game" id="screen-compare">
+  <div class="topbar game-topbar">
+    <span class="topbar-left">
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+    </span>
+    <span class="game-head">
+      <span class="game-name">Big or Small</span>
+      <span class="game-round"><span id="cmp-round">Round 1 / 10</span></span>
+    </span>
+    <span class="topbar-right">
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+    </span>
+  </div>
+  <div class="prompt" id="cmp-prompt">Which number is BIGGER? Tap it! 👆</div>
+  <div class="cmp-row">
+    <button class="cmp-num cmp-a" id="cmp-a"></button>
+    <span class="cmp-vs">vs</span>
+    <button class="cmp-num cmp-b" id="cmp-b"></button>
+  </div>
+  <div class="feedback" id="cmp-fb"></div>
+</div>

@@ -1,0 +1,154 @@
+<div class="screen game at-screen" id="screen-alphabet-train">
+  <div class="topbar game-topbar">
+    <span class="topbar-left">
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+    </span>
+    <span class="game-head">
+      <span class="game-name">Alphabet Train</span>
+      <span class="game-round"><span id="at-round">Choose your setup</span></span>
+    </span>
+    <span class="topbar-right">
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+    </span>
+  </div>
+
+  <!-- Menu -->
+  <div class="at-view at-menu" id="at-menu">
+    <span class="at-deco at-deco-1" aria-hidden="true">🚂</span>
+    <span class="at-deco at-deco-2" aria-hidden="true">⭐</span>
+    <span class="at-deco at-deco-3" aria-hidden="true">🌳</span>
+    <div class="at-menu-card">
+      <div class="at-art" aria-hidden="true">
+        <span class="at-art-loco">🚂</span>
+        <span class="at-art-car"><b>A</b></span>
+        <span class="at-art-car"><b>B</b></span>
+        <span class="at-art-car at-art-empty"><b>?</b></span>
+      </div>
+      <h2 class="at-title">🚂 Alphabet Train</h2>
+      <p class="at-sub">Complete the letter journey — find the missing letters!</p>
+      <div class="at-pick-label">Difficulty</div>
+      <div class="at-modes">
+        <button type="button" class="at-mode at-mode-easy" id="at-mode-easy" onclick="atrnPickMode('easy')">
+          <span class="at-mode-emoji" aria-hidden="true">🐢</span>
+          <span class="at-mode-name">Easy</span>
+          <span class="at-mode-note">Ages 3–4 · 1 missing · hints on</span>
+        </button>
+        <button type="button" class="at-mode at-mode-medium" id="at-mode-medium" onclick="atrnPickMode('medium')">
+          <span class="at-mode-emoji" aria-hidden="true">🐥</span>
+          <span class="at-mode-name">Medium</span>
+          <span class="at-mode-note">Ages 4–5 · 2–3 missing</span>
+        </button>
+        <button type="button" class="at-mode at-mode-challenge" id="at-mode-challenge" onclick="atrnPickMode('challenge')">
+          <span class="at-mode-emoji" aria-hidden="true">🦉</span>
+          <span class="at-mode-name">Challenge</span>
+          <span class="at-mode-note">Ages 5–7 · 3–5 missing</span>
+        </button>
+      </div>
+      <div class="at-pick-label">Level</div>
+      <div class="at-levels" id="at-levels"></div>
+      <div class="at-pick-label">Game style</div>
+      <div class="at-styles">
+        <button type="button" class="at-tgl" id="at-arrange" onclick="atrnToggleArrange()" aria-pressed="false">🔀 Arrange the Train</button>
+        <button type="button" class="at-tgl" id="at-lower" onclick="atrnToggleLower()" aria-pressed="false">🔡 Small letters</button>
+      </div>
+      <button type="button" class="at-play-big" onclick="atrnBegin()"><span aria-hidden="true">▶</span> PLAY</button>
+      <div class="at-menu-row" id="at-toggles">
+        <button type="button" class="at-tgl" id="at-tgl-music" onclick="atrnToggleMusic()" aria-pressed="true">🎵 Music</button>
+        <button type="button" class="at-tgl" id="at-tgl-fx" onclick="atrnToggleOpt('sfx')" aria-pressed="true">🔊 Sounds</button>
+        <button type="button" class="at-tgl" id="at-tgl-voice" onclick="atrnToggleOpt('voice')" aria-pressed="true">🗣 Voice</button>
+        <button type="button" class="at-tgl" id="at-tgl-words" onclick="atrnToggleOpt('words')" aria-pressed="true">📖 Words</button>
+        <button type="button" class="at-tgl" id="at-tgl-calm" onclick="atrnToggleOpt('calm')" aria-pressed="false">🌙 Calm</button>
+        <button type="button" class="at-tgl" onclick="atrnShowHow()">❓ How to play</button>
+      </div>
+      <p class="at-best" id="at-best" hidden></p>
+    </div>
+  </div>
+
+  <!-- Play -->
+  <div class="at-view at-play" id="at-play" hidden>
+    <div class="at-hud">
+      <span class="at-hud-mid">
+        <span class="at-instr" id="at-instr">Find the missing letters!</span>
+        <span class="at-chips">
+          <span class="at-chip at-chip-score">⭐ <span id="at-score">0</span></span>
+          <span class="at-chip" id="at-progress">0 / 1 filled</span>
+          <span class="at-chip" id="at-level-chip">Lv 1 · A–E</span>
+          <span class="at-chip" id="at-station" hidden>🚉 1 / 1</span>
+          <span class="at-chip at-chip-streak" id="at-streak" hidden>🔥 ×2</span>
+          <span class="at-chip" id="at-stars">✨ 0</span>
+        </span>
+      </span>
+    </div>
+    <div class="at-scene" id="at-scene">
+      <span class="at-sun" aria-hidden="true"></span>
+      <span class="at-cloud at-cloud-1" aria-hidden="true">☁️</span>
+      <span class="at-cloud at-cloud-2" aria-hidden="true">☁️</span>
+      <span class="at-cloud at-cloud-3" aria-hidden="true">☁️</span>
+      <span class="at-bird at-bird-1" aria-hidden="true">🐦</span>
+      <span class="at-bird at-bird-2" aria-hidden="true">🕊️</span>
+      <span class="at-hills" aria-hidden="true"></span>
+      <span class="at-flora" aria-hidden="true">🌳 🌷 🌼 🌳 🌻 🌷 🌳 🌼</span>
+      <div class="at-track" aria-hidden="true"><span class="at-rail"></span><span class="at-rail at-rail-2"></span><span class="at-sleepers"></span></div>
+      <div class="at-train-row" id="at-train" aria-label="Alphabet train"></div>
+      <div class="at-fb" id="at-fb" aria-live="polite"></div>
+      <div class="at-pause-overlay" id="at-pause-overlay" hidden>
+        <div class="at-pause-card">
+          <span class="at-pause-emoji" aria-hidden="true">⏸️</span>
+          <span class="at-pause-text">Paused</span>
+          <button type="button" class="at-tgl at-tgl-big" onclick="atrnTogglePause()">▶ Resume</button>
+        </div>
+      </div>
+    </div>
+    <div class="at-blocks-wrap">
+      <span class="at-blocks-label" id="at-blocks-label">Pick the missing letters</span>
+      <div class="at-blocks" id="at-blocks"></div>
+    </div>
+    <div class="at-play-btns">
+      <button type="button" class="at-tgl at-tgl-big" id="at-pause-btn" onclick="atrnTogglePause()">⏸ Pause</button>
+      <button type="button" class="at-tgl at-tgl-big" onclick="atrnRestart()">🔄 Restart</button>
+      <button type="button" class="at-tgl at-tgl-big" id="at-hint-btn" onclick="atrnDoHint(false)">💡 Hint</button>
+    </div>
+  </div>
+
+  <!-- Win / celebration -->
+  <div class="at-view at-win" id="at-win" hidden>
+    <div class="at-win-card">
+      <h2 class="at-win-title">🎉 The Alphabet Train is Complete!</h2>
+      <div class="at-win-stars-big" id="at-win-stars-big" aria-label="Stars earned">★★★</div>
+      <p class="at-win-newbest" id="at-win-newbest" hidden>🏆 New best score!</p>
+      <p class="at-win-unlock" id="at-win-unlock" hidden></p>
+      <div class="at-win-train" id="at-win-train" aria-hidden="true"></div>
+      <div class="at-win-chips">
+        <span class="at-chip">⭐ Score <b id="at-win-score">0</b></span>
+        <span class="at-chip">🏆 Best <b id="at-win-best">0</b></span>
+        <span class="at-chip">🎯 Accuracy <b id="at-win-acc">100%</b></span>
+        <span class="at-chip">🧩 Placed <b id="at-win-correct">0</b></span>
+        <span class="at-chip">❌ Oops <b id="at-win-wrong">0</b></span>
+        <span class="at-chip">✨ Stars <b id="at-win-stars">✨ 0</b></span>
+        <span class="at-chip">🎁 Bonus <b id="at-win-bonus">+20</b></span>
+      </div>
+      <p class="at-win-cheer">Choo-choo! You completed the alphabet train!</p>
+      <p class="at-win-alldone" id="at-win-alldone" hidden>👑 All 8 levels complete — you know the whole alphabet!</p>
+      <div class="at-win-btns">
+        <button type="button" class="at-tgl at-tgl-big at-tgl-play" onclick="atrnPlayAgain()">🔄 Play Again</button>
+        <button type="button" class="at-tgl at-tgl-big" id="at-next-level-btn" onclick="atrnNextLevel()">⏫ Next Level</button>
+        <button type="button" class="at-tgl at-tgl-big" onclick="goHome()">🏠 Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- How-to-play overlay -->
+  <div class="at-how" id="at-how" hidden>
+    <div class="at-how-card">
+      <h3>How to play</h3>
+      <p>🚂 The train has empty compartments. Find the missing letters!</p>
+      <p>👆 Touch a letter block, then touch the empty compartment.</p>
+      <p>✋ Or drag the letter block right into the compartment.</p>
+      <p>🔀 Arrange mode: swap mixed-up compartments into A–B–C order.</p>
+      <p>💜 Wrong letter? No worries — just try again.</p>
+      <button type="button" class="at-tgl at-tgl-big" onclick="atrnHideHow()">🎉 All aboard!</button>
+    </div>
+  </div>
+</div>

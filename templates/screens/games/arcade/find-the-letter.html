@@ -1,0 +1,140 @@
+<div class="screen game fltr-screen" id="screen-find-the-letter">
+  <div class="topbar game-topbar">
+    <span class="topbar-left">
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+    </span>
+    <span class="game-head">
+      <span class="game-name">Find the Letter</span>
+      <span class="game-round"><span id="fltr-round">Choose your setup</span></span>
+    </span>
+    <span class="topbar-right">
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+    </span>
+  </div>
+
+  <!-- Menu -->
+  <div class="fltr-view fltr-menu" id="fltr-menu">
+    <span class="fltr-deco fltr-deco-1" aria-hidden="true">☁️</span>
+    <span class="fltr-deco fltr-deco-2" aria-hidden="true">⭐</span>
+    <span class="fltr-deco fltr-deco-3" aria-hidden="true">🎈</span>
+    <div class="fltr-menu-card">
+      <div class="fltr-art" aria-hidden="true">
+        <span class="fltr-art-pic">🍎<b>A</b></span>
+        <span class="fltr-art-pic">🐶<b>B</b></span>
+        <span class="fltr-art-pic fltr-art-q">❓<b>?</b></span>
+      </div>
+      <h2 class="fltr-title">🔍 Find the Letter</h2>
+      <p class="fltr-sub">Look at the picture — find its first letter!</p>
+      <div class="fltr-pick-label">Difficulty</div>
+      <div class="fltr-modes">
+        <button type="button" class="fltr-mode fltr-mode-easy" data-m="easy" onclick="fltrPickMode('easy')">
+          <span class="fltr-mode-emoji" aria-hidden="true">🐢</span>
+          <span class="fltr-mode-name">Easy</span>
+          <span class="fltr-mode-note">Ages 3–4 · 2 choices · hints on</span>
+        </button>
+        <button type="button" class="fltr-mode fltr-mode-medium" data-m="medium" onclick="fltrPickMode('medium')">
+          <span class="fltr-mode-emoji" aria-hidden="true">🐥</span>
+          <span class="fltr-mode-name">Medium</span>
+          <span class="fltr-mode-note">Ages 4–5 · 3 choices · mixed</span>
+        </button>
+        <button type="button" class="fltr-mode fltr-mode-challenge" data-m="challenge" onclick="fltrPickMode('challenge')">
+          <span class="fltr-mode-emoji" aria-hidden="true">🦉</span>
+          <span class="fltr-mode-name">Challenge</span>
+          <span class="fltr-mode-note">Ages 5–7 · 4 choices · rare hints</span>
+        </button>
+      </div>
+      <div class="fltr-pick-label">Category</div>
+      <div class="fltr-cats" id="fltr-cats"></div>
+      <div class="fltr-pick-label">Level</div>
+      <div class="fltr-levels" id="fltr-levels"></div>
+      <button type="button" class="fltr-play-big" onclick="fltrBegin()"><span aria-hidden="true">▶</span> PLAY</button>
+      <div class="fltr-menu-row" id="fltr-toggles">
+        <button type="button" class="fltr-tgl" id="fltr-tgl-music" onclick="fltrToggleMusic()" aria-pressed="true">🎵 Music</button>
+        <button type="button" class="fltr-tgl" id="fltr-tgl-fx" onclick="fltrToggleOpt('sfx')" aria-pressed="true">🔊 Sounds</button>
+        <button type="button" class="fltr-tgl" id="fltr-tgl-voice" onclick="fltrToggleOpt('voice')" aria-pressed="true">🗣 Voice</button>
+        <button type="button" class="fltr-tgl" id="fltr-tgl-lower" onclick="fltrToggleLower()" aria-pressed="false">🔡 Small letters</button>
+        <button type="button" class="fltr-tgl" id="fltr-tgl-calm" onclick="fltrToggleOpt('calm')" aria-pressed="false">🌙 Calm</button>
+        <button type="button" class="fltr-tgl" onclick="fltrShowHow()">❓ How to play</button>
+      </div>
+      <p class="fltr-best" id="fltr-best" hidden></p>
+    </div>
+  </div>
+
+  <!-- Play -->
+  <div class="fltr-view fltr-play" id="fltr-play" hidden>
+    <div class="fltr-hud">
+      <span class="fltr-hud-mid">
+        <span class="fltr-instr" id="fltr-instr">Find the first letter!</span>
+        <span class="fltr-chips">
+          <span class="fltr-chip fltr-chip-score">⭐ <span id="fltr-score">0</span></span>
+          <span class="fltr-chip" id="fltr-progress">Q 1 / 5</span>
+          <span class="fltr-chip" id="fltr-level-chip">Lv 1 · A–E</span>
+          <span class="fltr-chip fltr-chip-streak" id="fltr-streak" hidden>🔥 ×2</span>
+          <span class="fltr-chip" id="fltr-stars">✨ 0</span>
+        </span>
+      </span>
+    </div>
+    <div class="fltr-stage" id="fltr-stage" aria-label="Picture question">
+      <span class="fltr-pic" id="fltr-pic" aria-hidden="true">🍎</span>
+      <span class="fltr-name" id="fltr-name">APPLE</span>
+      <span class="fltr-prompt" id="fltr-prompt">Find the first letter!</span>
+    </div>
+    <div class="fltr-fb" id="fltr-fb" aria-live="polite"></div>
+    <div class="fltr-opts n2" id="fltr-opts" aria-label="Letter choices"></div>
+    <div class="fltr-play-btns">
+      <button type="button" class="fltr-tgl fltr-tgl-big" id="fltr-pause-btn" onclick="fltrTogglePause()">⏸ Pause</button>
+      <button type="button" class="fltr-tgl fltr-tgl-big" onclick="fltrRestart()">🔄 Restart</button>
+      <button type="button" class="fltr-tgl fltr-tgl-big" id="fltr-hint-btn" onclick="fltrDoHint()">💡 Hint</button>
+    </div>
+    <div class="fltr-pause-overlay" id="fltr-pause-overlay" hidden>
+      <div class="fltr-pause-card">
+        <span class="fltr-pause-emoji" aria-hidden="true">⏸️</span>
+        <span class="fltr-pause-text">Paused</span>
+        <button type="button" class="fltr-tgl fltr-tgl-big" onclick="fltrTogglePause()">▶ Resume</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Win / celebration -->
+  <div class="fltr-view fltr-win" id="fltr-win" hidden>
+    <div class="fltr-win-card">
+      <h2 class="fltr-win-title">🎉 Fantastic! You found all the letters!</h2>
+      <div class="fltr-win-stars-big" id="fltr-win-stars-big" aria-label="Stars earned">★★★</div>
+      <p class="fltr-win-newbest" id="fltr-win-newbest" hidden>🏆 New best score!</p>
+      <p class="fltr-win-unlock" id="fltr-win-unlock" hidden></p>
+      <div class="fltr-win-pics" id="fltr-win-pics" aria-hidden="true"></div>
+      <div class="fltr-win-chips">
+        <span class="fltr-chip">⭐ Score <b id="fltr-win-score">0</b></span>
+        <span class="fltr-chip">🏆 Best <b id="fltr-win-best">0</b></span>
+        <span class="fltr-chip">🎯 Accuracy <b id="fltr-win-acc">100%</b></span>
+        <span class="fltr-chip">🖼 Pictures <b id="fltr-win-count">0 / 0</b></span>
+        <span class="fltr-chip">✅ Right <b id="fltr-win-correct">0</b></span>
+        <span class="fltr-chip">❌ Oops <b id="fltr-win-wrong">0</b></span>
+        <span class="fltr-chip">✨ Stars <b id="fltr-win-stars">✨ 0</b></span>
+        <span class="fltr-chip">🎁 Bonus <b id="fltr-win-bonus">+20</b></span>
+      </div>
+      <p class="fltr-win-cheer">A for Apple, B for Ball — you're an alphabet star!</p>
+      <p class="fltr-win-alldone" id="fltr-win-alldone" hidden>👑 All 9 levels complete — you're a letter expert!</p>
+      <div class="fltr-win-btns">
+        <button type="button" class="fltr-tgl fltr-tgl-big fltr-tgl-play" onclick="fltrPlayAgain()">🔄 Play Again</button>
+        <button type="button" class="fltr-tgl fltr-tgl-big" id="fltr-next-level-btn" onclick="fltrNextLevel()">⏫ Next Level</button>
+        <button type="button" class="fltr-tgl fltr-tgl-big" onclick="goHome()">🏠 Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- How-to-play overlay -->
+  <div class="fltr-how" id="fltr-how" hidden>
+    <div class="fltr-how-card">
+      <h3>How to play</h3>
+      <p>🖼 Look at the big picture.</p>
+      <p>🔤 Touch the letter its name starts with.</p>
+      <p>💡 Need help? Touch Hint to hear the letter sound.</p>
+      <p>👆 Touch the picture again to hear the word.</p>
+      <p>💜 Wrong letter? No worries — try again. You never lose points.</p>
+      <button type="button" class="fltr-tgl fltr-tgl-big" onclick="fltrHideHow()">🎉 Got it!</button>
+    </div>
+  </div>
+</div>

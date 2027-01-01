@@ -1,0 +1,91 @@
+<div class="screen welcome-screen active" id="screen-welcome">
+  <div class="welcome-inner">
+    <div class="welcome-hero" aria-hidden="true">
+      <svg class="welcome-scene" viewBox="0 0 360 180" role="img" aria-label="A happy castle under a rainbow">
+        <defs>
+          <linearGradient id="wSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8FD6FF"/><stop offset="1" stop-color="#D8F3FF"/>
+          </linearGradient>
+          <linearGradient id="wHill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#9BE36B"/><stop offset="1" stop-color="#5FC24D"/>
+          </linearGradient>
+        </defs>
+        <circle cx="312" cy="30" r="19" fill="#FFD75E" opacity="0.95"/>
+        <g fill="#fff" opacity="0.92">
+          <ellipse cx="52" cy="38" rx="26" ry="11"/><ellipse cx="72" cy="33" rx="17" ry="9"/>
+          <ellipse cx="300" cy="78" rx="22" ry="9"/><ellipse cx="316" cy="73" rx="14" ry="7"/>
+        </g>
+        <g fill="none" stroke-linecap="round">
+          <path d="M84 142 A96 96 0 0 1 276 142" stroke="#FF6B8B" stroke-width="9"/>
+          <path d="M95 142 A85 85 0 0 1 265 142" stroke="#FFA53D" stroke-width="9"/>
+          <path d="M106 142 A74 74 0 0 1 254 142" stroke="#FFD84D" stroke-width="9"/>
+          <path d="M117 142 A63 63 0 0 1 243 142" stroke="#63D66E" stroke-width="9"/>
+          <path d="M128 142 A52 52 0 0 1 232 142" stroke="#4FB0F5" stroke-width="9"/>
+          <path d="M139 142 A41 41 0 0 1 221 142" stroke="#A77BF3" stroke-width="9"/>
+        </g>
+        <g>
+          <rect x="132" y="108" width="20" height="42" rx="4" fill="#F6E7D8"/>
+          <path d="M130 110 L142 90 L154 110 Z" fill="#F0569B"/>
+          <rect x="208" y="108" width="20" height="42" rx="4" fill="#F6E7D8"/>
+          <path d="M206 110 L218 90 L230 110 Z" fill="#F0569B"/>
+          <rect x="154" y="96" width="52" height="54" rx="5" fill="#FFF1E2"/>
+          <path d="M150 98 L180 68 L210 98 Z" fill="#F0569B"/>
+          <path d="M180 50v18" stroke="#B98BFF" stroke-width="3" stroke-linecap="round"/>
+          <path d="M180 50l16 5-16 6z" fill="#FFD23F"/>
+          <path d="M142 90v-12" stroke="#B98BFF" stroke-width="2" stroke-linecap="round"/>
+          <path d="M142 78l10 3-10 4z" fill="#FFD23F"/>
+          <path d="M218 90v-12" stroke="#B98BFF" stroke-width="2" stroke-linecap="round"/>
+          <path d="M218 78l10 3-10 4z" fill="#FFD23F"/>
+          <path d="M170 150v-22a10 10 0 0 1 20 0v22z" fill="#9C6BE0"/>
+          <circle cx="180" cy="114" r="5" fill="#FFD23F"/>
+          <circle cx="142" cy="124" r="4" fill="#FFD23F"/><circle cx="218" cy="124" r="4" fill="#FFD23F"/>
+        </g>
+        <path d="M0 178 Q 60 140 130 158 T 360 150 V180 H0 Z" fill="url(#wHill)"/>
+        <path d="M0 180 Q 110 162 200 174 T 360 168 V180 Z" fill="#7FD55C" opacity="0.85"/>
+      </svg>
+      <span class="hero-cloud">☁️</span>
+      <span class="hero-star" aria-hidden="true">⭐</span>
+      <span class="hero-kid hero-kid-girl" aria-hidden="true">👧</span>
+      <span class="hero-kid hero-kid-boy" aria-hidden="true">👦</span>
+      <span class="hero-bunny" aria-hidden="true">🐰</span>
+    </div>
+
+    <!-- Hello Buddy (v64): a three.js cartoon boy who strolls his runway,
+         waves, and rotates welcome messages every few seconds; touch him
+         for a giggle. The 3D stage is decorative; the greeting text is
+         real, readable HTML. -->
+    <div class="hello-buddy" id="hello-buddy">
+      <div class="buddy-bubble" role="note" aria-label="Buddy greeting — a new welcome message every few seconds. Touch the buddy for a giggle and let's learn with fun!">
+        <span class="buddy-msg" id="buddy-msg">Hello! Welcome! 👋</span>
+      </div>
+      <div class="buddy-stage" id="buddy-stage" title="Tap me!">
+        <canvas id="buddy-canvas" aria-hidden="true"></canvas>
+        <span class="buddy-fallback" aria-hidden="true">🧒</span>
+      </div>
+    </div>
+
+    <div class="brand-logo welcome-logo" role="heading" aria-level="1">
+      <span class="bl-1">Little</span> <span class="bl-2">Mind</span> <span class="bl-3">Games</span>
+    </div>
+    <h2 class="welcome-title">Welcome, Little Learner!</h2>
+    <p class="welcome-tagline">Learn <span class="dot">•</span> Play <span class="dot">•</span> Discover</p>
+    <div class="welcome-levels"><span aria-hidden="true">🌈</span> Nursery • Preschool • Class 1–5 <span aria-hidden="true">🌈</span></div>
+
+    <div class="welcome-games-pill">
+      <span class="games-num">180</span> Fun Games
+    </div>
+
+    <div class="welcome-stars-card">
+      <span class="welcome-star-ic" aria-hidden="true">⭐</span>
+      <div class="welcome-stars-info">
+        <span class="welcome-stars-label">Total Stars: <b id="welcome-stars">0</b></span>
+        <div class="welcome-stars-track" role="progressbar" aria-label="Star progress"><div class="welcome-stars-fill" id="welcome-star-fill"></div></div>
+      </div>
+    </div>
+
+    <button type="button" class="cta-start" onclick="startAdventure()">LET&apos;S START <span class="cta-arrow" aria-hidden="true">→</span></button>
+    <!-- v71: secondary link right under the CTA — opens the Game Zone
+         page (a Back-only topbar; the game list lands there later). -->
+    <button type="button" class="more-games-link" onclick="openMoreGames()">🎮 Game Zone</button>
+  </div>
+</div>

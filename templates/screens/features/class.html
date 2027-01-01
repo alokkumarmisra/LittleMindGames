@@ -1,0 +1,24 @@
+<div class="screen scrollable" id="screen-class">
+  <div class="cat-inner">
+    <div class="topbar cat-topbar">
+      <span class="topbar-left">
+        <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+        <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back to welcome"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+      </span>
+      <span class="topbar-right">
+        <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+        <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+      </span>
+    </div>
+    <header class="cat-header cat-theme-numbers">
+      <span class="cat-icon" aria-hidden="true">🎓</span>
+      <div class="cat-head-text">
+        <h2 class="cat-title">My Class</h2>
+        <span class="cat-count">Pick your class to start your skill path</span>
+      </div>
+      <span class="cat-mascot" aria-hidden="true">🌈</span>
+    </header>
+    <div class="hub-grid class-grid" id="class-grid"></div>
+    <p class="path-note"><button type="button" class="text-link" onclick="show('screen-home')">🎮 Skip — browse all 180 games (Free Play)</button></p>
+  </div>
+</div>

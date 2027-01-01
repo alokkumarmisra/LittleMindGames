@@ -1,0 +1,49 @@
+<div class="screen more-screen" id="screen-more">
+  <div class="more-inner">
+    <div class="topbar more-topbar">
+      <span class="topbar-left">
+        <button type="button" class="back-chip" onclick="goBack()" aria-label="Back"><span aria-hidden="true">←</span> Back</button>
+      </span>
+      <span class="topbar-right">
+        <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      </span>
+    </div>
+    <h2 class="more-title"><span aria-hidden="true">⚙️</span> More &amp; Settings</h2>
+
+    <section class="more-card more-stars-card" aria-labelledby="more-stars-title">
+      <h3 class="more-card-title" id="more-stars-title">⭐ My Stars &amp; Certificate</h3>
+      <div class="cert-progress">
+        <div class="cert-progress-track"><div class="cert-progress-fill" id="cert-progress-fill"></div></div>
+        <p class="cert-progress-label" id="cert-progress-label">Collect 50 stars for your certificate!</p>
+      </div>
+      <div class="button-container">
+        <button type="button" class="btn btn-gold" onclick="openCertificate()">🏅 My Certificate</button>
+      </div>
+    </section>
+
+    <section class="more-card install-section" aria-labelledby="install-title">
+      <h3 class="more-card-title install-title" id="install-title">📲 Play on your phone</h3>
+      <p class="install-sub">Install the app for easy play anytime — it works offline too!</p>
+      <div class="install-buttons button-container">
+        <button type="button" class="btn btn-green install-btn platform-btn android" id="btn-install-android" onclick="installForAndroid()"><span class="platform-ic" aria-hidden="true">🤖</span> Download for Android</button>
+        <button type="button" class="btn btn-blue install-btn platform-btn ios" id="btn-install-ios" onclick="installForIOS()"><span class="platform-ic" aria-hidden="true">🍎</span> Download for iPhone / iPad</button>
+      </div>
+      <p id="install-note" class="install-note" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="more-card more-settings" aria-labelledby="more-settings-title">
+      <h3 class="more-card-title" id="more-settings-title">🔊 Sound &amp; Music</h3>
+      <div class="button-container">
+        <button type="button" class="btn btn-soft sound-btn" onclick="toggleSound()"><span class="nav-ic" aria-hidden="true">🔊</span> <span>Sound</span></button>
+        <button type="button" class="btn btn-soft music-toggle-btn" onclick="toggleMusicBtn()"><span class="nav-ic" aria-hidden="true">🎵</span> <span>Music</span></button>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <div class="total-stars">⭐ Total Stars: <span class="star-count">0</span></div>
+      <div class="footer-chips"><span>🎮 180 Games</span><span>📴 Works Offline</span><span>🆓 No Sign-Up</span></div>
+      <button type="button" class="parent-reset" onclick="resetProgress()">🔒 Parent: Reset Progress</button>
+      <p class="footer-tagline">Made with 💖 for little learners.</p>
+    </footer>
+  </div>
+</div>

@@ -1,0 +1,20 @@
+<div class="screen game" id="screen-halveshape">
+  <div class="topbar game-topbar">
+    <span class="topbar-left">
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+    </span>
+    <span class="game-head">
+      <span class="game-name">Half Shape</span>
+      <span class="game-round"><span id="hs-round">Round 1 / 10</span></span>
+    </span>
+    <span class="topbar-right">
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+    </span>
+  </div>
+  <div class="prompt" id="hs-prompt">Which half completes the picture? 🪞</div>
+  <div id="hs-stage"></div>
+  <div class="feedback" id="hs-fb"></div>
+  <div class="options" id="hs-options"></div>
+</div>

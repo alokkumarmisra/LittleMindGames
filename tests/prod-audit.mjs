@@ -16,9 +16,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 import { JSDOM, VirtualConsole } from "jsdom";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const require = createRequire(import.meta.url);
+const { getManifest, renderIndex, renderServiceWorker } = require("../server/render");
+const { publicDir: PUBLIC_DIR } = require("../server/config");
 
 const ROOT = path.resolve(__dirname, "..");
 const REPORT = path.join(__dirname, "audit-report.txt");
@@ -28,33 +32,41 @@ const gameIssues = []; /* { game, pass, issues[] } */
 const errors = [];
 const warns = [];
 
-const log = (s) => { out.push(s); };
+const log = (s) => { out.push(s); }; 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ---------------- Layer 1: static integrity ---------------- */
-const jsFiles = fs.readdirSync(path.join(ROOT, "js")).filter((f) => f.endsWith(".js")).sort();
-const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-const swSrc = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
+const appManifest = getManifest();
+const jsFiles = appManifest.scripts.filter((f) => f.endsWith(".js") && !f.startsWith("vendor/"));
+const html = renderIndex();
+const swSrc = renderServiceWorker();
 
 const precache = [...swSrc.matchAll(/"(\.\/[^"]+)"/g)].map((m) => m[1]);
 for (const a of precache) {
-  if (a === "./") continue;
-  if (!fs.existsSync(path.join(ROOT, a.replace(/^\.\//, "")))) staticIssues.push("SW precache missing on disk: " + a);
+  if (a === "./" || a === "./index.html") continue;
+  if (!fs.existsSync(path.join(PUBLIC_DIR, a.replace(/^\.\//, "")))) staticIssues.push("SW precache missing on disk: " + a);
 }
-const refs = [...html.matchAll(/(?:src|href)="((?:js|css)\/[^"]+|manifest\.json|icon-[^"]+)"/g)].map((m) => m[1]);
+const refs = [...html.matchAll(/(?:src|href)="((?:js|styles|vendor)\/[^"]+|manifest\.json|icon-[^"]+)"/g)].map((m) => m[1]);
 for (const r of refs) {
-  if (!fs.existsSync(path.join(ROOT, r))) staticIssues.push("index.html ref missing on disk: " + r);
+  if (!fs.existsSync(path.join(PUBLIC_DIR, r))) staticIssues.push("index.html ref missing on disk: " + r);
   if (!precache.includes("./" + r)) staticIssues.push("index.html ref NOT precached: " + r);
 }
 /* every css/js on disk should be referenced (orphan check) */
-for (const f of fs.readdirSync(path.join(ROOT, "css"))) {
-  if (f.endsWith(".css") && !refs.includes("css/" + f)) staticIssues.push("orphan css (not referenced): " + f);
+function walk(directory) {
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const fullPath = path.join(directory, entry.name);
+    return entry.isDirectory() ? walk(fullPath) : [fullPath];
+  });
 }
-for (const f of jsFiles) if (!refs.includes("js/" + f)) staticIssues.push("orphan js (not referenced): " + f);
+for (const f of walk(PUBLIC_DIR)) {
+  if (!/\.(?:css|js)$/.test(f)) continue;
+  const relative = path.relative(PUBLIC_DIR, f).split(path.sep).join("/");
+  if (!refs.includes(relative)) staticIssues.push("orphan asset (not referenced): " + relative);
+}
 let manifest = null;
 try {
-  manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.json"), "utf8"));
-  for (const ic of manifest.icons || []) if (!fs.existsSync(path.join(ROOT, ic.src))) staticIssues.push("manifest icon missing: " + ic.src);
+  manifest = JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR, "manifest.json"), "utf8"));
+  for (const ic of manifest.icons || []) if (!fs.existsSync(path.join(PUBLIC_DIR, ic.src))) staticIssues.push("manifest icon missing: " + ic.src);
   if (!manifest.name || !manifest.start_url) staticIssues.push("manifest missing name/start_url");
 } catch (e) { staticIssues.push("manifest.json invalid: " + e.message); }
 const swMatch = /CACHE_NAME\s*=\s*"([^"]+)"/.exec(swSrc);
@@ -64,11 +76,11 @@ log("precached assets: " + precache.length + " | index refs: " + refs.length + "
 /* ---------------- Layer 2: DOM with inline scripts ---------------- */
 let page = html;
 for (const f of jsFiles) {
-  const code = fs.readFileSync(path.join(ROOT, "js", f), "utf8");
+  const code = fs.readFileSync(path.join(PUBLIC_DIR, f), "utf8");
   const esc = f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const tagRe = new RegExp('<script src="js/' + esc + '"></script>');
-  if (!tagRe.test(page)) { staticIssues.push("no <script src> tag for js/" + f); continue; }
-  page = page.replace(tagRe, "<script>\n" + code + "\n</script>");
+  const tagRe = new RegExp('<script src="' + esc + '"></script>');
+  if (!tagRe.test(page)) { staticIssues.push("no <script src> tag for " + f); continue; }
+  page = page.replace(tagRe, () => "<script>\n" + code + "\n</script>");
 }
 /* Vendor libraries (vendor/*.js — e.g. three.js powering the Hello Buddy)
    are local and precached, but deliberately NOT inlined: jsdom has no

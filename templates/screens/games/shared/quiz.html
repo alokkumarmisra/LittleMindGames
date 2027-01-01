@@ -1,0 +1,17 @@
+<div class="screen game" id="screen-quiz">
+  <div class="game-topbar">
+    <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+    <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back to category"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+    <span class="game-name" id="quiz-name">Quiz</span>
+    <span class="game-round" id="quiz-round">Round 1 / 10</span>
+    <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+    <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+  </div>
+  <div class="game-body">
+    <p class="game-hint" id="quiz-hint"></p>
+    <p class="prompt" id="quiz-prompt">?</p>
+    <div class="quiz-stage" id="quiz-stage"></div>
+    <div class="fb" id="quiz-fb"></div>
+    <div class="options" id="quiz-options"></div>
+  </div>
+</div>

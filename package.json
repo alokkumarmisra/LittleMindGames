@@ -1,14 +1,19 @@
 {
-  "name": "little-mind-games",
-  "version": "1.0.0",
+  "name": "little-mind-games-modular",
+  "version": "2.0.0",
   "private": true,
-  "description": "Offline-first PWA of 180 educational games for Nursery to Class 5 (vanilla HTML/CSS/JS, no build step).",
+  "description": "Modular Little Mind Games with a Node.js server, feature modules, and game-based catalogs.",
+  "main": "server.js",
   "scripts": {
-    "serve": "python dev-server.py 8000",
-    "test": "node tests/smoke.test.js",
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test tests/*.test.js",
     "test:audit": "node tests/prod-audit.mjs"
   },
   "devDependencies": {
-    "jsdom": "^31.3.0"
+    "jsdom": "^28.0.0"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

@@ -1,0 +1,23 @@
+<div class="screen game" id="screen-words">
+  <div class="topbar game-topbar">
+    <span class="topbar-left">
+      <button type="button" class="nav-btn home-btn" onclick="goHome()" aria-label="Go to welcome"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+      <button type="button" class="nav-btn back-btn" onclick="goBack()" aria-label="Back"><span class="nav-ic" aria-hidden="true">←</span><span class="nav-label">Back</span></button>
+    </span>
+    <span class="game-head">
+      <span class="game-name">Word Bug</span>
+      <span class="game-round"><span id="wb-round">Round 1 / 10</span></span>
+    </span>
+    <span class="topbar-right">
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+      <button type="button" class="nav-btn sound-btn" onclick="toggleSound()" aria-label="Toggle sounds and speech"><span class="nav-ic" aria-hidden="true">🔊</span><span class="nav-label">Sound</span></button>
+    </span>
+  </div>
+  <div class="prompt" id="wb-prompt">Which letter does it start with? 👇</div>
+  <div class="word-row" id="wb-word">
+    <span class="w-emoji">🍎</span>
+    <span class="w-text">Apple</span>
+  </div>
+  <div class="feedback" id="wb-fb"></div>
+  <div class="options" id="wb-options"></div>
+</div>

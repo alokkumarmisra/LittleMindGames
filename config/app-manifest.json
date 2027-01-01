@@ -1,0 +1,427 @@
+{
+  "styles": [
+    "styles/base/01-base.css",
+    "styles/components/02-components.css",
+    "styles/games/03-games.css",
+    "styles/layout/04-layout-responsive.css",
+    "styles/features/05-candy-carnival.css"
+  ],
+  "scripts": [
+    "js/features/core.js",
+    "js/features/progress.js",
+    "js/features/audio.js",
+    "js/features/voice.js",
+    "js/features/navigation.js",
+    "js/features/effects.js",
+    "js/features/helpers.js",
+    "js/games/registry/base.js",
+    "js/games/registry/numbers.js",
+    "js/games/registry/letters.js",
+    "js/games/registry/colors.js",
+    "js/games/registry/shapes.js",
+    "js/games/registry/big-kids.js",
+    "js/games/registry/superstars.js",
+    "js/features/game-registry.js",
+    "js/features/class-paths.js",
+    "js/features/daily-adventure.js",
+    "js/games/numbers/dedicated.js",
+    "js/games/letters/dedicated.js",
+    "js/games/colors/dedicated.js",
+    "js/games/shapes/dedicated.js",
+    "js/games/shared/boards-memory.js",
+    "js/games/letters/tracing.js",
+    "js/games/shared/hindi-teen-days.js",
+    "js/games/shared/class-1-3-dedicated.js",
+    "js/games/letters/dedicated-advanced.js",
+    "js/games/shared/dedicated-batch-a.js",
+    "js/games/shared/dedicated-batch-b.js",
+    "js/games/big-kids/dedicated-advanced.js",
+    "js/features/bootstrap.js",
+    "js/games/shared/quiz-engine.js",
+    "js/games/numbers/quiz.js",
+    "js/games/letters/quiz.js",
+    "js/games/colors/quiz.js",
+    "js/games/shapes/quiz.js",
+    "js/games/big-kids/quiz.js",
+    "js/games/superstars/quiz.js",
+    "vendor/three.min.js",
+    "js/features/hello-buddy.js",
+    "js/games/arcade/catch-alphabet.js",
+    "js/games/arcade/touch-blast.js",
+    "js/games/arcade/alphabet-match.js",
+    "js/games/arcade/alphabet-train.js",
+    "js/games/arcade/find-the-letter.js",
+    "js/games/arcade/number-bubble-pop.js"
+  ],
+  "screens": [
+    {
+      "id": "screen-welcome",
+      "partial": "screens/welcome.html"
+    },
+    {
+      "id": "screen-home",
+      "partial": "screens/home.html"
+    },
+    {
+      "id": "screen-class",
+      "partial": "screens/features/class.html"
+    },
+    {
+      "id": "screen-subject",
+      "partial": "screens/features/subject.html"
+    },
+    {
+      "id": "screen-path",
+      "partial": "screens/features/path.html"
+    },
+    {
+      "id": "screen-numbers",
+      "partial": "screens/categories/numbers.html"
+    },
+    {
+      "id": "screen-letters",
+      "partial": "screens/categories/letters.html"
+    },
+    {
+      "id": "screen-color-cat",
+      "partial": "screens/categories/colors.html"
+    },
+    {
+      "id": "screen-shapes-cat",
+      "partial": "screens/categories/shapes.html"
+    },
+    {
+      "id": "screen-bigkids",
+      "partial": "screens/categories/big-kids.html"
+    },
+    {
+      "id": "screen-superstars",
+      "partial": "screens/categories/superstars.html"
+    },
+    {
+      "id": "screen-daily",
+      "partial": "screens/features/daily-adventure.html"
+    },
+    {
+      "id": "screen-count",
+      "partial": "screens/games/numbers/screen-count.html"
+    },
+    {
+      "id": "screen-quiz",
+      "partial": "screens/games/shared/quiz.html"
+    },
+    {
+      "id": "screen-order",
+      "partial": "screens/games/numbers/screen-order.html"
+    },
+    {
+      "id": "screen-moreless",
+      "partial": "screens/games/numbers/screen-moreless.html"
+    },
+    {
+      "id": "screen-missing",
+      "partial": "screens/games/numbers/screen-missing.html"
+    },
+    {
+      "id": "screen-add",
+      "partial": "screens/games/numbers/screen-add.html"
+    },
+    {
+      "id": "screen-sub",
+      "partial": "screens/games/numbers/screen-sub.html"
+    },
+    {
+      "id": "screen-alphabet",
+      "partial": "screens/games/letters/screen-alphabet.html"
+    },
+    {
+      "id": "screen-words",
+      "partial": "screens/games/letters/screen-words.html"
+    },
+    {
+      "id": "screen-colors",
+      "partial": "screens/games/colors/screen-colors.html"
+    },
+    {
+      "id": "screen-colorsplash",
+      "partial": "screens/games/colors/screen-colorsplash.html"
+    },
+    {
+      "id": "screen-mixedmatch",
+      "partial": "screens/games/colors/screen-mixedmatch.html"
+    },
+    {
+      "id": "screen-shadow",
+      "partial": "screens/games/colors/screen-shadow.html"
+    },
+    {
+      "id": "screen-rainbow",
+      "partial": "screens/games/colors/screen-rainbow.html"
+    },
+    {
+      "id": "screen-csort",
+      "partial": "screens/games/colors/screen-csort.html"
+    },
+    {
+      "id": "screen-cmaze",
+      "partial": "screens/games/colors/screen-cmaze.html"
+    },
+    {
+      "id": "screen-cbingo",
+      "partial": "screens/games/colors/screen-cbingo.html"
+    },
+    {
+      "id": "screen-cwheel",
+      "partial": "screens/games/colors/screen-cwheel.html"
+    },
+    {
+      "id": "screen-cpattern",
+      "partial": "screens/games/colors/screen-cpattern.html"
+    },
+    {
+      "id": "screen-cguess",
+      "partial": "screens/games/colors/screen-cguess.html"
+    },
+    {
+      "id": "screen-cmix",
+      "partial": "screens/games/colors/screen-cmix.html"
+    },
+    {
+      "id": "screen-cmemory",
+      "partial": "screens/games/colors/screen-cmemory.html"
+    },
+    {
+      "id": "screen-cspeed",
+      "partial": "screens/games/colors/screen-cspeed.html"
+    },
+    {
+      "id": "screen-shapes",
+      "partial": "screens/games/shapes/screen-shapes.html"
+    },
+    {
+      "id": "screen-patterns",
+      "partial": "screens/games/shapes/screen-patterns.html"
+    },
+    {
+      "id": "screen-odd",
+      "partial": "screens/games/shapes/screen-odd.html"
+    },
+    {
+      "id": "screen-memory",
+      "partial": "screens/games/shapes/screen-memory.html"
+    },
+    {
+      "id": "screen-hundred",
+      "partial": "screens/games/numbers/screen-hundred.html"
+    },
+    {
+      "id": "screen-logic",
+      "partial": "screens/games/numbers/screen-logic.html"
+    },
+    {
+      "id": "screen-shapebuild",
+      "partial": "screens/games/shapes/screen-shapebuild.html"
+    },
+    {
+      "id": "screen-symmetry",
+      "partial": "screens/games/shapes/screen-symmetry.html"
+    },
+    {
+      "id": "screen-shapemem",
+      "partial": "screens/games/shapes/screen-shapemem.html"
+    },
+    {
+      "id": "screen-buildpat",
+      "partial": "screens/games/shapes/screen-buildpat.html"
+    },
+    {
+      "id": "screen-shapesort",
+      "partial": "screens/games/shapes/screen-shapesort.html"
+    },
+    {
+      "id": "screen-shtracing",
+      "partial": "screens/games/shapes/screen-shtracing.html"
+    },
+    {
+      "id": "screen-shcount",
+      "partial": "screens/games/shapes/screen-shcount.html"
+    },
+    {
+      "id": "screen-shmaze",
+      "partial": "screens/games/shapes/screen-shmaze.html"
+    },
+    {
+      "id": "screen-halveshape",
+      "partial": "screens/games/shapes/screen-halveshape.html"
+    },
+    {
+      "id": "screen-tracing",
+      "partial": "screens/games/letters/screen-tracing.html"
+    },
+    {
+      "id": "screen-hindi-trace",
+      "partial": "screens/games/letters/screen-hindi-trace.html"
+    },
+    {
+      "id": "screen-hindi",
+      "partial": "screens/games/letters/screen-hindi.html"
+    },
+    {
+      "id": "screen-rhymes",
+      "partial": "screens/games/letters/screen-rhymes.html"
+    },
+    {
+      "id": "screen-fillin",
+      "partial": "screens/games/letters/screen-fillin.html"
+    },
+    {
+      "id": "screen-abcorder",
+      "partial": "screens/games/letters/screen-abcorder.html"
+    },
+    {
+      "id": "screen-vowels",
+      "partial": "screens/games/letters/screen-vowels.html"
+    },
+    {
+      "id": "screen-hunt",
+      "partial": "screens/games/letters/screen-hunt.html"
+    },
+    {
+      "id": "screen-case",
+      "partial": "screens/games/letters/screen-case.html"
+    },
+    {
+      "id": "screen-teen",
+      "partial": "screens/games/numbers/screen-teen.html"
+    },
+    {
+      "id": "screen-daysmonths",
+      "partial": "screens/games/shapes/screen-daysmonths.html"
+    },
+    {
+      "id": "screen-sprint",
+      "partial": "screens/games/big-kids/screen-sprint.html"
+    },
+    {
+      "id": "screen-tables",
+      "partial": "screens/games/big-kids/screen-tables.html"
+    },
+    {
+      "id": "screen-compare",
+      "partial": "screens/games/big-kids/screen-compare.html"
+    },
+    {
+      "id": "screen-clock",
+      "partial": "screens/games/big-kids/screen-clock.html"
+    },
+    {
+      "id": "screen-money",
+      "partial": "screens/games/big-kids/screen-money.html"
+    },
+    {
+      "id": "screen-spell",
+      "partial": "screens/games/big-kids/screen-spell.html"
+    },
+    {
+      "id": "screen-neighbors",
+      "partial": "screens/games/numbers/screen-neighbors.html"
+    },
+    {
+      "id": "screen-evenodd",
+      "partial": "screens/games/numbers/screen-evenodd.html"
+    },
+    {
+      "id": "screen-skip",
+      "partial": "screens/games/numbers/screen-skip.html"
+    },
+    {
+      "id": "screen-bonds",
+      "partial": "screens/games/numbers/screen-bonds.html"
+    },
+    {
+      "id": "screen-place",
+      "partial": "screens/games/numbers/screen-place.html"
+    },
+    {
+      "id": "screen-fraction",
+      "partial": "screens/games/big-kids/screen-fraction.html"
+    },
+    {
+      "id": "screen-shapepuz",
+      "partial": "screens/games/big-kids/screen-shapepuz.html"
+    },
+    {
+      "id": "screen-logicgrid",
+      "partial": "screens/games/big-kids/screen-logicgrid.html"
+    },
+    {
+      "id": "screen-numgrid",
+      "partial": "screens/games/big-kids/screen-numgrid.html"
+    },
+    {
+      "id": "screen-division",
+      "partial": "screens/games/big-kids/screen-division.html"
+    },
+    {
+      "id": "screen-measure",
+      "partial": "screens/games/big-kids/screen-measure.html"
+    },
+    {
+      "id": "screen-patfinder",
+      "partial": "screens/games/big-kids/screen-patfinder.html"
+    },
+    {
+      "id": "screen-wscramble",
+      "partial": "screens/games/big-kids/screen-wscramble.html"
+    },
+    {
+      "id": "screen-more",
+      "partial": "screens/features/more.html"
+    },
+    {
+      "id": "screen-more-games",
+      "partial": "screens/features/game-zone.html"
+    },
+    {
+      "id": "screen-catch-alphabet",
+      "partial": "screens/games/arcade/catch-alphabet.html"
+    },
+    {
+      "id": "screen-touch-blast",
+      "partial": "screens/games/arcade/touch-blast.html"
+    },
+    {
+      "id": "screen-alphabet-match",
+      "partial": "screens/games/arcade/alphabet-match.html"
+    },
+    {
+      "id": "screen-alphabet-train",
+      "partial": "screens/games/arcade/alphabet-train.html"
+    },
+    {
+      "id": "screen-find-the-letter",
+      "partial": "screens/games/arcade/find-the-letter.html"
+    },
+    {
+      "id": "screen-number-bubble-pop",
+      "partial": "screens/games/arcade/number-bubble-pop.html"
+    },
+    {
+      "id": "screen-cert",
+      "partial": "screens/features/certificate.html"
+    },
+    {
+      "id": "screen-win",
+      "partial": "screens/features/win.html"
+    }
+  ],
+  "assets": [
+    "manifest.json",
+    "icon-192.png",
+    "icon-512.png",
+    "icon-maskable-192.png",
+    "icon-maskable-512.png",
+    "icon-192.svg",
+    "icon-512.svg"
+  ]
+}

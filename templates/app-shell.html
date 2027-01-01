@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="Fun educational games for Nursery, Preschool, Kindergarten and Class 1-5: numbers, letters, Hindi, colors, shapes, tracing and more.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Little Mind Games">
+<meta name="theme-color" content="#FFF4E3">
+<title>Little Mind Games — Little Minds, Big Discoveries!</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<!-- Rounded display fonts (progressive enhancement only: every screen uses a
+     local rounded/system fallback stack, so the app stays fully playable offline) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+{{styles}}
+</head>
+<body>
+<noscript><div style="padding:16px;margin:12px;background:#fff3cd;color:#5c3b00;border-radius:12px;font-family:Arial,sans-serif;text-align:center;">Little Mind Games needs JavaScript turned on to play.</div></noscript>
+
+<!-- ========== MASTER SHELL: HEADER ==========
+     Persistent chrome shown over every screen. All children are
+     position:fixed, so this landmark has no layout height. Screens
+     below keep their own per-screen topbar / cat-header. -->
+<header class="app-shell-header">
+  <button id="music-btn" title="Music on/off" aria-label="Toggle background music" onclick="toggleMusicBtn()">🎵</button>
+
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <div class="bg-float" aria-hidden="true" style="top:8%;  left:5%;  animation-delay:0s;">🎈</div>
+  <div class="bg-float" aria-hidden="true" style="top:12%; right:6%; animation-delay:1.2s;">☁️</div>
+  <div class="bg-float" aria-hidden="true" style="bottom:9%; left:8%; animation-delay:0.6s;">🌈</div>
+  <div class="bg-float" aria-hidden="true" style="bottom:13%; right:6%; animation-delay:1.8s;">⭐</div>
+</header>
+
+<!-- ========== MASTER SHELL: MAIN (all screens) ========== -->
+<main id="app-main">
+<!-- ========== WELCOME / HOME SCREEN 1 ========== -->
+{{screens}}
+
+</main>
+
+<!-- ========== MASTER SHELL: FOOTER ==========
+     Persistent overlays below the screens (also position:fixed). -->
+<footer class="app-shell-footer">
+  <div id="sw-update-banner" class="sw-update-banner" role="alertdialog" aria-live="polite" aria-label="App update available" hidden>
+    <span class="sw-update-text">🆕 A new version of Little Mind Games is ready!</span>
+    <button type="button" class="sw-update-btn" onclick="applySwUpdate()">Update now</button>
+    <button type="button" class="sw-update-later" onclick="dismissSwUpdate()">Later</button>
+  </div>
+
+  <div id="serial-badge" class="serial-badge" hidden aria-hidden="true"></div>
+</footer>
+<!-- Classic scripts, loaded in dependency order; all share one global scope. -->
+{{scripts}}
+</body>
+</html>
+

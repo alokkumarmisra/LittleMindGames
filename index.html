@@ -131,9 +131,9 @@
     </div>
 
     <button type="button" class="cta-start" onclick="startAdventure()">LET&apos;S START <span class="cta-arrow" aria-hidden="true">→</span></button>
-    <!-- v71: secondary link right under the CTA — opens the More Games
+    <!-- v71: secondary link right under the CTA — opens the Game Zone
          page (a Back-only topbar; the game list lands there later). -->
-    <button type="button" class="more-games-link" onclick="openMoreGames()">🎮 More Games</button>
+    <button type="button" class="more-games-link" onclick="openMoreGames()">🎮 Game Zone</button>
   </div>
 </div>
 
@@ -2237,7 +2237,7 @@
       <button type="button" class="back-chip" onclick="goBack()" aria-label="Back to welcome"><span aria-hidden="true">←</span> Back</button>
     </div>
     <div class="mg-body">
-      <h2 class="mg-title"><span aria-hidden="true">🎮</span> More Games</h2>
+      <h2 class="mg-title"><span aria-hidden="true">🎮</span> Game Zone</h2>
       <!-- v72: GAME 01 lives here — Catch the Correct Alphabet -->
       <button type="button" class="mg-game-card" onclick="startCatchAlphabet()" aria-label="Play Catch the Correct Alphabet">
         <span class="mg-game-art" aria-hidden="true">🧺</span>
@@ -2373,10 +2373,6 @@
             <span class="ca-chip ca-hud-chip ca-chip-score">⭐ <b id="ca-score">0</b></span>
             <span class="ca-chip ca-hud-chip ca-hud-best">🏆 <b id="ca-best-chip">0</b></span>
           </span>
-          <span class="ca-hud-mid">
-            <span class="ca-targets" id="ca-targets" aria-label="Target letters"></span>
-            <button type="button" class="ca-say" id="ca-say-btn" onclick="caSayTargets()" aria-label="Hear the target letters again">🔊</button>
-          </span>
           <span class="ca-hud-right">
             <button type="button" class="ca-ic-btn ca-ic-sound" onclick="toggleSound()" aria-label="Toggle sounds and speech">🔊</button>
             <button type="button" class="ca-ic-btn ca-ic-pause" id="ca-pause-btn" onclick="caTogglePause()" aria-label="Pause game">⏸</button>
@@ -2390,6 +2386,11 @@
           <span class="ca-chip">🎯 <b id="ca-goal">0</b> / <span id="ca-goal-max">200</span></span>
         </span>
       </div>
+      <!-- v89: the target letters ride a vertical rail at the LEFT edge (vertically centered) -->
+      <span class="ca-hud-mid">
+        <span class="ca-targets" id="ca-targets" aria-label="Target letters"></span>
+        <button type="button" class="ca-say" id="ca-say-btn" onclick="caSayTargets()" aria-label="Hear the target letters again">🔊</button>
+      </span>
       <div class="ca-tally" id="ca-tally" aria-label="Letters caught so far"></div>
       <div class="ca-fb" id="ca-fb" aria-live="polite"></div>
       <div class="ca-speedup" id="ca-speedup" aria-hidden="true">⚡ SPEED UP! ⚡</div>

@@ -412,8 +412,8 @@ check("All 30 Superstars starters are adaptive quiz games",
   games.filter((g) => g.category === "superstars").every((g) => new RegExp(`function ${g.starter}\(\).*?adaptive: true`, "s").test(js)));
 check("Adaptive quiz keeps the 10-round no-fail-retry model",
   /const QUIZ_ROUNDS = 10/.test(js) && /Try again!/.test(js) && !/quizLevel/.test(js.match(/function quizAnswer[\s\S]*?\n\}/)?.[0] || "") === false);
-check("service worker cache bumped (v77: Number Bubble Pop on More Games)",
-  /CACHE_NAME\s*=\s*"littlemindgames-v88"/.test(sw));
+check("service worker cache bumped (v90: Game Zone rename)",
+  /CACHE_NAME\s*=\s*"littlemindgames-v90"/.test(sw));
 check("feedback is an out-of-flow overlay centred via the translate property (v54)",
   /FEEDBACK OVERLAY \(v54/.test(css)
   && /\.screen\.game \.feedback,\s*\.screen\.game \.fb \{[^}]*position: absolute;[^}]*translate: -50% -50%;[^}]*pointer-events: none;/.test(css));
@@ -571,9 +571,12 @@ check("LET'S START has extra space below the stars card, welcome spacing otherwi
   /\.cta-start \{ min-height: 48px; margin-top: 12px; \}/.test(css));
 check("welcome upper stack has breathing room on short screens too",
   /@media \(max-height: 700px\) and \(max-width: 600px\) \{[\s\S]*?\.welcome-inner \{ gap: 9px; \}[\s\S]*?\.welcome-hero \{ width: min\(56vw, 210px\); \}/.test(css));
-check("welcome has a More Games link right below LET'S START (v71)",
+check("welcome has a Game Zone link right below LET'S START (v71)",
   /class="cta-start"[\s\S]{0,400}?class="more-games-link" onclick="openMoreGames\(\)"/.test(html) &&
   /\.more-games-link \{/.test(css));
+check("Game Zone rename (v90): welcome link + game-list title read 'Game Zone'",
+  /openMoreGames\(\)">🎮 Game Zone/.test(html) &&
+  /<span aria-hidden="true">🎮<\/span> Game Zone/.test(html));
 check("More Games page exists with a Back-only topbar (no Home/Sound pills)",
   (() => {
     const i = html.indexOf('id="screen-more-games"');
@@ -643,6 +646,17 @@ check("Catch Alphabet v81: status strip in top HUD, 10%-smaller letters, swipe s
   /CA_SWIPE_GAIN/.test(js) &&
   /dragBaseX \+ \(\(e\.clientX - dragStartX\) \/ r\.width\) \* CA_SWIPE_GAIN/.test(js) &&
   /field\.addEventListener\("pointerup", endDrag\)/.test(js));
+check("Catch Alphabet v89: target letters ride a left-edge vertical rail",
+  (() => {
+    const f = html.indexOf('id="ca-field"');
+    const s = html.indexOf('id="ca-status"', f);
+    const m = html.indexOf('class="ca-hud-mid"', f);
+    const t = html.indexOf('id="ca-tally"', f);
+    return f >= 0 && s > f && m > s && t > m;   /* rail sits after the status strip, before the tally — out of the top row */
+  })() &&
+  /\.ca-screen\.arcade \.ca-hud-mid \{[^}]*position: absolute;[^}]*left: 10px;[^}]*top: 50%;[^}]*translateY\(-50%\)/.test(css) &&
+  /\.ca-screen\.arcade \.ca-hud-mid \.ca-targets \{ flex-direction: column; \}/.test(css) &&
+  /\.ca-hud-mid button/.test(js));
 check("Catch Alphabet precached by the service worker",
   /"\.\/js\/32-catch-alphabet\.js"/.test(sw));
 check("More Games page hosts Touch & Blast Alphabet (v73)",

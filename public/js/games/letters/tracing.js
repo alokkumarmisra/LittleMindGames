@@ -136,6 +136,24 @@ function updateTraceLetterRow() {
     b.classList.toggle("active-letter", b.dataset.letter === tLetter);
     b.classList.toggle("done-letter", traceDone.has(b.dataset.letter));
   });
+  scrollActiveLetterIntoView("trace-letters");
+}
+
+/* The letter rows are long horizontally-scrollable strips. Keep the ACTIVE
+   letter inside the visible part of its row so the child always sees which
+   letter they are on (and can see the neighbours) without hunting for it. */
+function scrollActiveLetterIntoView(rowId) {
+  const row = $(rowId);
+  if (!row) return;
+  const active = row.querySelector(".active-letter");
+  if (!active) return;
+  const rowBox = row.getBoundingClientRect();
+  const btnBox = active.getBoundingClientRect();
+  const margin = 12;
+  let delta = 0;
+  if (btnBox.left < rowBox.left + margin) delta = btnBox.left - rowBox.left - margin;
+  else if (btnBox.right > rowBox.right - margin) delta = btnBox.right - rowBox.right + margin;
+  if (delta) row.scrollLeft += delta; /* plain scrollLeft: safe in every browser */
 }
 
 function loadTraceLetter(L) {
@@ -415,6 +433,7 @@ function updateHtLetterRow() {
     b.classList.toggle("active-letter", b.dataset.letter === htLetter);
     b.classList.toggle("done-letter", htDone.has(b.dataset.letter));
   });
+  scrollActiveLetterIntoView("ht-letters");
 }
 
 function htItem(L) { return HINDI_TRACE_SET.find(x => x.L === L); }

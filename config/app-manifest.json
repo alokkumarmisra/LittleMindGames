@@ -24,6 +24,7 @@
     "js/features/game-registry.js",
     "js/features/class-paths.js",
     "js/features/daily-adventure.js",
+    "js/features/analytics.js",
     "js/games/numbers/dedicated.js",
     "js/games/letters/dedicated.js",
     "js/games/colors/dedicated.js",

@@ -88,6 +88,9 @@ for (const f of jsFiles) {
    paths. Strip the tags so app scripts take their no-library fallback
    branches (the buddy falls back to its emoji). */
 page = page.replace(/<script src="vendor\/[^"]+"><\/script>/g, "");
+/* External third-party tags (Google Tag Manager) are never fetched by jsdom
+   and must not count as unresolved local scripts — strip them too. */
+page = page.replace(/<script[^>]+src="https?:\/\/[^"]+"[^>]*><\/script>/g, "");
 const leftover = (page.match(/<script src=/g) || []).length;
 if (leftover) staticIssues.push(leftover + " external <script src> left unresolved");
 const vc = new VirtualConsole();

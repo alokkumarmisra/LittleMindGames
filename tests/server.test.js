@@ -22,6 +22,9 @@ test("Node server renders the app and serves modular routes", async (t) => {
   assert.match(html, /id="screen-welcome"/);
   assert.match(html, /src="js\/features\/core\.js"/);
   assert.doesNotMatch(html, /\{\{(?:styles|screens|scripts)\}\}/);
+  /* Google Tag Manager must stay wired into the shell (added back per 0d0a6de) */
+  assert.match(html, /googletagmanager\.com\/gtm\.js\?id=GTM-W3QBHLXG/);
+  assert.match(html, /window\.dataLayer/);
 
   const health = await fetch(`${base}/api/health`);
   assert.equal(health.status, 200);
@@ -33,7 +36,8 @@ test("Node server renders the app and serves modular routes", async (t) => {
 
   const sw = await fetch(`${base}/sw.js`);
   assert.equal(sw.status, 200);
-  assert.match(await sw.text(), /littlemindgames-modular-v2/);
+  /* version-agnostic: any littlemindgames-modular-vN cache name is fine */
+  assert.match(await sw.text(), /littlemindgames-modular-v\d+/);
 
   const head = await fetch(`${base}/manifest.json`, { method: "HEAD" });
   assert.equal(head.status, 200);

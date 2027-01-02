@@ -15,7 +15,7 @@ Open <http://localhost:8000>. Use `PORT=9000 npm start` to choose another port, 
 
 ```bash
 npm test
-npm run test:audit   # optional full 180-game jsdom audit
+npm run test:audit   # optional full 186-game jsdom audit
 ```
 
 ## Structure

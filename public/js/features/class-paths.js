@@ -20,7 +20,9 @@ const SUBJECTS = [
   { key: "shapes", name: "Shapes & Space", emoji: "🔺", css: "subj-shapes" },
   { key: "logic", name: "Logic & Puzzles", emoji: "🧩", css: "subj-logic" },
 ];
-const DIFF_LABELS = { 1: "Easy 🌟", 2: "Getting Tricky", 3: "Harder", 4: "Challenge 🏆" };
+/* Tier-1 fix: all 30 Superstars rows use difficulty 5, but the table stopped
+   at 4 — so every Superstar path section rendered a blank difficulty tag. */
+const DIFF_LABELS = { 1: "Easy 🌟", 2: "Getting Tricky", 3: "Harder", 4: "Challenge 🏆", 5: "Superstar Challenge 🌟" };
 let pathNextKey = null;
 
 function gamesForBand(band) { return GAMES.filter(g => g.bands.includes(band)); }

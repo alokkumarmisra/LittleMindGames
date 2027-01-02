@@ -70,6 +70,7 @@ function resetProgress() {
   dailyDone = {};
   dailyLaunchedKey = null;
   dailyLaunchedGame = null;
+  lastDailyPlayed = null;
   dailyRecorded.clear();
   soundOn = true;
   musicOn = true;

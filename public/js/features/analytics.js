@@ -21,6 +21,12 @@
    No personal data is ever sent — screen ids, game keys and durations only.
    If the GTM snippet is missing (dataLayer undefined) this module stays
    completely silent, so the app never breaks because of analytics. */
+/* No-op stub — replaced inside the IIFE below when GTM is present, so
+   ARCADE_SHELL.awardHub can always call window.trackArcadeWin (the six arcade
+   games finish on their own win cards, so winGame — and with it the game_win
+   event — never fires for them). */
+window.trackArcadeWin = function () {};
+
 (function () {
   if (typeof window.dataLayer === "undefined") return;
 
@@ -202,6 +208,23 @@
   function elapsedSinceGameStart() {
     return gameStartAt ? now() - gameStartAt : 0;
   }
+
+  /* ---------- game_win for the six arcade games ----------
+     They complete runs on their own win cards instead of the hub win screen,
+     so the winGame wrap above never sees them. ARCADE_SHELL.awardHub calls
+     this once per completed run with the registry entry. */
+  window.trackArcadeWin = function (g) {
+    if (!g) return;
+    push({
+      event: "game_win",
+      game_key: g.key,
+      game_title: g.title,
+      category: g.category,
+      screen_id: curScreen,
+      ms_in_game: Math.round(elapsedSinceGameStart()),
+      stars_total: typeof stars === "number" ? stars : 0,
+    });
+  };
 
   /* ---------- wrap addStar(): star_earned ---------- */
   const _addStar = window.addStar;

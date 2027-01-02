@@ -2,7 +2,7 @@
 ﻿
 "use strict";
 /* ============================================================
-   LITTLE MIND GAMES — 180 games (67 dedicated screens + 113 shared-quiz games) for Nursery to Class 5.
+   LITTLE MIND GAMES — 186 games (73 dedicated screens incl. 6 arcade + 113 shared-quiz games) for Nursery to Class 5.
    Single file, no internet needed. Mouse + touch friendly.
    Responsive for phones and tablets.
    ============================================================ */
@@ -92,6 +92,7 @@ const HINDI_CONSONANTS = [
 
 let mode = null;      // which game is running
 let stars = 0;        // total stars across the hub
+let starsAtGameStart = 0; // stars total when the current game began — the win screen reports `stars - starsAtGameStart` (earned THIS game), never the lifetime total
 let locked = false;   // block taps during animations
 let soundOn = true;   // voice (speech synthesis) toggle
 let certName = "";    // remembered name on the certificate
@@ -100,6 +101,7 @@ let selectedBand = null; // My Class band (0-4) chosen by the child/parent
 let dailyDone = {};      // "YYYY-MM-DD" -> number of Daily Adventure games finished that day
 let dailyLaunchedKey = null; // date key of the Daily Adventure game currently playing
 let dailyLaunchedGame = null; // GAMES key of the Daily Adventure game launched (only this game's win counts)
+let lastDailyPlayed = null; // GAMES key of the Daily game that just won — captured in winGame BEFORE recordDailyCompletion clears dailyLaunchedGame, so the win screen's "Play Next" offers the next DAILY card (not a category card that would clear the daily launch state)
 const dailyRecorded = new Set(); // "date|gameKey" already counted, so replays do not double-count
 let gamesWon = new Set(); // which games the child has completed
 let gameProgress = {};     // game screen id -> stars earned in that game (max 10)

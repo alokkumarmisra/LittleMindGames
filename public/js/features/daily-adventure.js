@@ -13,8 +13,12 @@ function seededShuffle(arr, seed) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
   return a;
 }
+/* A first-time user who hasn't picked a class gets the YOUNGEST band
+   (Nursery) — the old default silently served Class 4–5 games to brand-new
+   users, the hardest content in the app. */
+function dailyBand() { return selectedBand == null ? 0 : selectedBand; }
 function dailyGames() {
-  const band = selectedBand == null ? 4 : selectedBand;
+  const band = dailyBand();
   return seededShuffle(gamesForBand(band), hashSeed(dailyKey() + "|" + band)).slice(0, 3);
 }
 function dailyStreak() {
@@ -29,7 +33,7 @@ function renderDaily() {
   if (!body) return;
   const list = dailyGames();
   const streak = dailyStreak();
-  if (info) info.textContent = "Today's 3 games for " + (classInfo(selectedBand == null ? 4 : selectedBand) || {}).label + (streak ? "  •  \u{1F525} " + streak + "-day streak" : "  •  Start your streak today!");
+  if (info) info.textContent = "Today's 3 games for " + (classInfo(dailyBand()) || {}).label + (streak ? "  •  \u{1F525} " + streak + "-day streak" : "  •  Start your streak today!");
   body.innerHTML = "";
   for (const g of list) body.appendChild(makeGameCard(g, { onStart: () => { dailyLaunchedKey = dailyKey(); dailyLaunchedGame = g.key; lastPathContext = null; } }));
 }
@@ -71,6 +75,18 @@ function nextGameCard() {
       if (nextEl) return nextEl;
     }
   }
+  /* Daily-launched game: the next card comes from TODAY's Daily list. The
+     category-grid cards would run their own onStart (which clears the daily
+     launch state), so the next game would never count toward "0/3" or the
+     streak — this is what keeps the daily loop unbroken. */
+  if (lastDailyPlayed) {
+    const dailyEl = $("daily-body");
+    if (dailyEl) {
+      const cards = [...dailyEl.querySelectorAll(".game-card")];
+      const idx = cards.findIndex(c => c.getAttribute("data-progress-for") === lastPlayedKey);
+      if (idx >= 0 && cards.length >= 2) return cards[(idx + 1) % cards.length];
+    }
+  }
   if (!lastPlayedKey || !lastGameCategory || !CATEGORY_SCREENS[lastGameCategory]) return null;
   const catEl = $(CATEGORY_SCREENS[lastGameCategory]);
   if (!catEl) return null;
@@ -93,9 +109,17 @@ function playNext() {
 /* Standard win-screen sub-line (Phase 3): "You earned N star(s)!" plus an
    optional theme phrase. Replaces the ~65 hand-rolled copies of the same
    template string in the games (one of which — the batch games' — pluralised
-   wrongly for 1 star; this spelling is correct everywhere now). */
+   wrongly for 1 star; this spelling is correct everywhere now).
+   Tier-1 fix: N is the stars earned in THIS game, not the lifetime total —
+   the old text told a child with 137 stars they "earned 137 stars" from one
+   10-star game. show() snapshots starsAtGameStart whenever a game screen
+   opens; every game pays its stars through addStar, so the delta is exact. */
 function winSub(phrase) {
-  return "You earned " + stars + " star" + (stars === 1 ? "" : "s") + "!" + (phrase ? " " + phrase : "");
+  const earned = Math.max(0, stars - starsAtGameStart);
+  const line = earned > 0
+    ? "You earned " + earned + " star" + (earned === 1 ? "" : "s") + "!"
+    : "Great job!";
+  return line + (phrase ? " " + phrase : "");
 }
 
 function winGame(title, sub) {
@@ -104,6 +128,7 @@ function winGame(title, sub) {
   /* Progress key for the finished game: quiz modes track by mode, dedicated
      games by screen id — the same key the category cards use. */
   lastPlayedKey = (mode && typeof QUIZ_CATEGORY !== "undefined" && QUIZ_CATEGORY[mode]) ? mode : (active ? active.id : null);
+  lastDailyPlayed = dailyLaunchedGame; /* capture BEFORE recordDailyCompletion clears it — Play Next needs it */
   updateWinNext();
   if (mode) { gamesWon.add(mode); saveProgress(); }
   recordDailyCompletion(); updateDailyBanner();
@@ -143,7 +168,10 @@ function spawnStarPop() {
   star.style.left = (5 + Math.random() * 85) + "%";
   star.style.animationDuration = (2.4 + Math.random() * 1.6).toFixed(1) + "s";
   star.onclick = (e) => {
-    sndYay(); addStar(e);
+    /* Tier-1 fix: popping stars is pure celebration — it must NOT award hub
+       stars. The old addStar(e) here let a child farm the lifetime total
+       (and the 50-star certificate) by popping the win-screen mini-game. */
+    sndYay();
     burstSparkles(e.clientX, e.clientY, 8);
     starPopScore++;
     $("star-pop-score").textContent = `⭐ You popped ${starPopScore} star${starPopScore === 1 ? "" : "s"}! ⭐`;

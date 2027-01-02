@@ -96,6 +96,11 @@ function updateSerialBadge(id) {
 function show(id, opts) {
   const target = $(id);
   if (!target) return;
+  /* Tier-1 fix (winSub): snapshot the star total whenever a GAME screen
+     opens, so the win screen can report the stars earned in THIS game.
+     Every game starter ends with show(), and no game re-shows its own
+     screen mid-run, so this is the single reliable start-of-game moment. */
+  if (id === "screen-quiz" || (typeof GAME_CATEGORY !== "undefined" && GAME_CATEGORY[id])) starsAtGameStart = stars;
   const fromHistory = !!(opts && opts.fromHistory);
   navGeneration++;
   locked = false;
@@ -166,10 +171,11 @@ function goHome() {
   show("screen-welcome");
 }
 
-/* "Play Games" opens a fresh blank page in a new tab; the app itself
-   stays untouched on the current screen. */
+/* "Play Games" opens the Game Zone (the arcade hub) in place. The old
+   version opened about:blank in a new tab — a dead-end that confused kids
+   and left the app they were exploring behind. */
 function openPlayGames() {
-  window.open("about:blank", "_blank", "noopener");
+  openMoreGames();
 }
 
 function startAdventure() {
@@ -235,18 +241,19 @@ function parentView(id) {
   if (id === "screen-class") return "screen-welcome";
   if (lastPathContext && (id === "screen-quiz" || GAME_CATEGORY[id])) return "screen-path";
   if (id === "screen-quiz") return mode && QUIZ_CATEGORY[mode] ? CATEGORY_SCREENS[QUIZ_CATEGORY[mode]] : "screen-home";
-  if (GAME_CATEGORY[id]) return CATEGORY_SCREENS[GAME_CATEGORY[id]] || "screen-home";
+  if (GAME_CATEGORY[id]) {
+    /* Arcade games live in the Game Zone, not a class-band category screen.
+       This check must come BEFORE the generic category lookup below — and
+       it replaces the six hand-rolled arcade branches that used to live
+       further down (they became unreachable once arcade joined GAME_CATEGORY). */
+    if (GAME_CATEGORY[id] === "arcade") return "screen-more-games";
+    return CATEGORY_SCREENS[GAME_CATEGORY[id]] || "screen-home";
+  }
   if (id === "screen-daily") return "screen-home";
   if (id === "screen-home") return "screen-welcome";
   if (id === "screen-cert") return "screen-more";
   if (id === "screen-more") return moreReturnView || "screen-welcome";
   if (id === "screen-more-games") return "screen-welcome";
-  if (id === "screen-catch-alphabet") return "screen-more-games";
-  if (id === "screen-touch-blast") return "screen-more-games";
-  if (id === "screen-alphabet-match") return "screen-more-games";
-  if (id === "screen-alphabet-train") return "screen-more-games";
-  if (id === "screen-find-the-letter") return "screen-more-games";
-  if (id === "screen-number-bubble-pop") return "screen-more-games";
   if (Object.values(CATEGORY_SCREENS).includes(id)) return "screen-home";
   return null;
 }

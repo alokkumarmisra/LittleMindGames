@@ -21,6 +21,7 @@
     "js/games/registry/shapes.js",
     "js/games/registry/big-kids.js",
     "js/games/registry/superstars.js",
+    "js/games/registry/arcade.js",
     "js/features/game-registry.js",
     "js/features/class-paths.js",
     "js/features/daily-adventure.js",

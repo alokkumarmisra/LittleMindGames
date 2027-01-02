@@ -1794,6 +1794,53 @@
      (base .btn is white text with no background — invisible on cream). */
   .break-btns .btn-gold { background: linear-gradient(180deg, #FFE68C, #FFC93C); color: #7A5100; text-shadow: none; }
 
+  /* ---------- first-run coach marks (coach.js) ----------
+     Same full-cover scrim as the break overlay, one step up in z-order
+     (950: above the break scrim at 900, below the parental gate at 1000). */
+  .coach-scrim { z-index: 950; }
+  .coach-card {
+    width: min(92vw, 420px);
+    padding: 26px 22px;
+    text-align: center;
+    background: #FFF9F0;
+    border-radius: 24px;
+    box-shadow: 0 14px 44px rgba(47, 75, 124, 0.4);
+  }
+  .coach-emoji { font-size: 54px; margin-bottom: 6px; }
+  .coach-card h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: 26px; color: #2F4B7C; }
+  .coach-text { margin: 0 0 14px; font-size: 15px; line-height: 1.5; color: #4a6fa5; min-height: 3.2em; }
+  .coach-dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 14px; }
+  .coach-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(74, 111, 165, 0.25); }
+  .coach-dot.on { background: #9457e8; }
+  .coach-next { min-width: 180px; }
+  .coach-skip {
+    display: block;
+    margin: 10px auto 0;
+    padding: 6px 14px;
+    font-family: inherit;
+    font-size: 12px;
+    color: #6b7a99;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  /* ---------- mid-game exit confirmation (navigation.js) ----------
+     Reuses the break scrim + card; only the secondary button is new. */
+  .exit-leave {
+    min-width: 180px;
+    padding: 10px 18px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    color: #4a6fa5;
+    background: rgba(255, 255, 255, 0.85);
+    border: 2px solid rgba(74, 111, 165, 0.35);
+    border-radius: 16px;
+    cursor: pointer;
+  }
+
   @media (max-width: 360px) {
     .screen { padding-left: 8px; padding-right: 8px; }
     .options { gap: 8px; }

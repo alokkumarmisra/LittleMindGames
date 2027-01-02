@@ -52,6 +52,7 @@ function loadProgress() {
       playTodaySec = (playTodayKey === dailyKey() && Number.isFinite(data.playTodaySec))
         ? Math.max(0, Math.floor(data.playTodaySec)) : 0;
       if (playTodayKey !== dailyKey()) playTodayKey = "";
+      coachSeen = data.coachSeen === true;
     }
   } catch (e) { /* storage unavailable or corrupted — start fresh */ }
 }
@@ -75,6 +76,7 @@ function saveProgress() {
       playTotalSec,
       playTodayKey,
       playTodaySec,
+      coachSeen,
     }));
   } catch (e) { /* private mode / quota — game still works in memory */ }
 }
@@ -314,6 +316,7 @@ function doResetProgress() {
   playTodayKey = "";
   playTodaySec = 0;
   playMark = Date.now();
+  coachSeen = false; /* a different family on this device gets the tour again */
   saveProgress();
   syncSoundBtns();
   syncMusicBtns();

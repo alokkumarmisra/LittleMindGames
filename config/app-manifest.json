@@ -54,7 +54,8 @@
     "js/games/arcade/alphabet-match.js",
     "js/games/arcade/alphabet-train.js",
     "js/games/arcade/find-the-letter.js",
-    "js/games/arcade/number-bubble-pop.js"
+    "js/games/arcade/number-bubble-pop.js",
+    "js/features/coach.js"
   ],
   "screens": [
     {

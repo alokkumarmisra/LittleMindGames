@@ -9,8 +9,9 @@
      3. memory-flip mechanics        — dedicated-batch-a.js "Shape Memory"
      4. arcade DOM game              — arcade/find-the-letter.js
      5. arcade shell RAF loop        — shell.js makeLoop + touch-blast pause contract
-   Plus two cross-cutting guarantees: later()'s navigation guard and the
-   save/restore progress round trip.
+   Plus cross-cutting guarantees: later()'s navigation guard, the
+   save/restore progress round trip, and the first-run coach marks +
+   mid-game exit confirmation.
    Expectations are derived from the DOM (counted objects, data-shape pairs,
    the shown word), so the tests stay valid under any internal refactor;
    game timers are faked for determinism and speed. */
@@ -591,6 +592,52 @@ test("touch-blast: PLAY starts the rain loop, pause freezes updates but keeps dr
     await sleep(150);
     assert.equal(ys.length, leaveMark, "loop stopped after leaving the screen");
     assert.deepEqual(a.errors, [], "no script errors");
+  } finally {
+    win.close();
+  }
+});
+
+/* ============================================================
+   7. Cross-cutting: first-run coach marks + mid-game exit
+      confirmation (the two "first-run & safety" backlog fixes)
+   ============================================================ */
+test("coach marks show once on a fresh device; goHome mid-game asks before leaving", async () => {
+  const { dom, errors } = buildDom();
+  const win = dom.window;
+  try {
+    await sleep(950); /* the coach's one-shot launch timer fires at 700ms */
+    const doc = win.document;
+
+    /* --- first-run coach marks --- */
+    const coach = doc.getElementById("coach-overlay");
+    assert.ok(coach, "a first-time family gets the coach marks");
+    assert.equal(doc.getElementById("coach-title").textContent, "Let's play!");
+    win.eval("coachNext()");
+    assert.equal(doc.getElementById("coach-title").textContent, "Collect stars");
+    win.eval("coachNext()");
+    assert.equal(doc.getElementById("coach-title").textContent, "Come back daily");
+    assert.match(doc.querySelector(".coach-next").textContent, /Got it/, "last step offers to finish");
+    win.eval("coachDone()");
+    assert.equal(doc.getElementById("coach-overlay"), null, "coach dismissed");
+    const saved = JSON.parse(win.localStorage.getItem(STORAGE_KEY));
+    assert.equal(saved.coachSeen, true, "coachSeen persisted — never shown again");
+
+    /* --- mid-game exit confirmation --- */
+    win.eval("startNCount20()");
+    assert.equal(activeScreenId(win), "screen-quiz");
+    win.eval("goHome()");
+    assert.ok(doc.getElementById("exit-confirm"), "goHome mid-game asks first");
+    assert.equal(activeScreenId(win), "screen-quiz", "the child stays put until they choose");
+    win.eval("exitStay()");
+    assert.equal(doc.getElementById("exit-confirm"), null, "Keep Playing dismisses the card");
+    assert.equal(activeScreenId(win), "screen-quiz", "and the game continues");
+    win.eval("goHome()");
+    assert.ok(doc.getElementById("exit-confirm"), "it asks again next time");
+    win.eval("exitLeave()");
+    assert.equal(doc.getElementById("exit-confirm"), null, "Leave game dismisses the card");
+    /* goHomeNow ran underneath (history rewind or a sync show — jsdom makes
+       the final resting screen timing-dependent, so only the card is pinned) */
+    assert.deepEqual(errors, [], "no script errors");
   } finally {
     win.close();
   }

@@ -123,6 +123,11 @@ let playTotalSec = 0;
 let playTodayKey = "";
 let playTodaySec = 0;
 
+/* coachSeen: the first-run coach marks (coach.js) have been shown/dismissed
+   on this device. One-shot onboarding; a full progress reset clears it so a
+   different family on the same device gets the tour again. */
+let coachSeen = false;
+
 /* Pull-to-refresh guard (belt-and-braces for browsers where
    overscroll-behavior alone is ignored, e.g. older Safari): block a
    vertical drag only when it would scroll past the edge of the

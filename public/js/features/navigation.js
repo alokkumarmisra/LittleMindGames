@@ -184,7 +184,72 @@ function updateStars() {
 /* Home = the Welcome screen (top of the app). LET'S START goes to Categories.
    Jumping home rewinds the app history back to the base entry so the browser
    Back button never walks forward into an old game. */
+/* ---------- mid-game exit confirmation (backlog fix) ----------
+   Tapping Home or Back mid-game used to drop the child straight out — a
+   round in progress vanished without a word. Now a gentle two-button card
+   asks first. Keep Playing is the default (backdrop tap / Escape); leaving
+   is safe because stars are awarded the moment they are earned, so the
+   reassurance text is true, not a stall tactic.
+   Scope: quiz games (a run exists while quizCfg is set) and dedicated game
+   screens. Arcade runs manage their own pause/exit (ARCADE_SHELL), the win
+   screen carries no .game class, and programmatic show() (history restores,
+   audits, tests) never asks. Browser Back (popstate) cannot be intercepted
+   without fighting the platform — v1 covers the in-app buttons, which are
+   how kids navigate. */
+function midGameActive() {
+  const active = document.querySelector(".screen.active");
+  if (!active || !active.classList.contains("game")) return false;
+  if (active.id === "screen-quiz") return !!quizCfg;
+  if (GAME_CATEGORY[active.id] === "arcade") return false;
+  return true;
+}
+
+let exitThen = null;
+function confirmGameExit(then) {
+  if (document.getElementById("exit-confirm")) return; /* already asking */
+  exitThen = typeof then === "function" ? then : null;
+  const d = document.createElement("div");
+  d.id = "exit-confirm";
+  d.className = "break-overlay";
+  d.setAttribute("role", "alertdialog");
+  d.setAttribute("aria-modal", "true");
+  d.setAttribute("aria-labelledby", "exit-title");
+  d.innerHTML =
+    '<div class="break-card">' +
+    '<div class="break-emoji" aria-hidden="true">🎮</div>' +
+    '<h2 id="exit-title">Leave this game?</h2>' +
+    '<p>Your ⭐ are safe — everything you earned is saved.</p>' +
+    '<div class="break-btns">' +
+    '<button type="button" class="btn btn-gold" onclick="exitStay()">▶ Keep Playing</button>' +
+    '<button type="button" class="exit-leave" onclick="exitLeave()">Leave game</button>' +
+    '</div></div>';
+  d.addEventListener("click", (e) => { if (e.target === d) exitStay(); });
+  document.body.appendChild(d);
+  const btn = d.querySelector(".btn");
+  if (btn) btn.focus();
+}
+function exitStay() {
+  const d = document.getElementById("exit-confirm");
+  if (d) d.remove();
+  exitThen = null;
+}
+function exitLeave() {
+  const d = document.getElementById("exit-confirm");
+  if (d) d.remove();
+  const fn = exitThen; exitThen = null;
+  if (fn) fn();
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") exitStay(); });
+
 function goHome() {
+  /* The break overlay already sends the child home — don't ask twice. */
+  if (midGameActive() && !document.getElementById("break-overlay")) {
+    confirmGameExit(goHomeNow);
+    return;
+  }
+  goHomeNow();
+}
+function goHomeNow() {
   mode = null;
   lastCategory = null;
   if (historyReady && currentViewIndex > 0) {
@@ -288,6 +353,13 @@ function goBack() {
   const active = document.querySelector(".screen.active");
   const id = active ? active.id : null;
   if (!id || id === "screen-welcome") return;
+  if (midGameActive()) { confirmGameExit(goBackNow); return; }
+  goBackNow();
+}
+function goBackNow() {
+  const active = document.querySelector(".screen.active");
+  const id = active ? active.id : null;
+  if (!id || id === "screen-welcome") return;
   if (historyReady && currentViewIndex > 0) {
     history.back();
     return;
@@ -296,7 +368,9 @@ function goBack() {
   mode = null;
   if (parent === "screen-path") renderPath();
   if (parent) show(parent);
-  else goHome();
+  /* goHomeNow, not goHome: this path is already past the exit confirmation
+     (or there was no game to confirm), so never ask twice. */
+  else goHomeNow();
 }
 
 /* Re-render a view when the browser Back/Forward button (or our goBack via

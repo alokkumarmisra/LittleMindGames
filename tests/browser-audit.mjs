@@ -205,6 +205,10 @@ if (process.argv.includes("--shots")) {
     for (const m of await probe(page, g.screen)) addIssue("mobile-" + g.key, m);
     await shot(page, "mobile-game-" + g.key);
     await page.evaluate(() => goBack()); await sleep(300);
+    /* mid-game exit confirmation (backlog fix): goBack from a game screen
+       now asks first — pick "Leave game" so the sampling tour continues. */
+    await page.evaluate(() => { const b = document.querySelector("#exit-confirm .exit-leave"); if (b) b.click(); });
+    await sleep(150);
   }
   for (const e of errs.slice(0, 10)) addIssue("mobile-page", e.slice(0, 250));
   await page.close();

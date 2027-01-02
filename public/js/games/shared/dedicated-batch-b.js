@@ -3,38 +3,33 @@
    NEW: 4 COLOR GAMES (14 total)
    ============================================================ */
 
-const CG_COLORS = [
-  {name:"Red",hex:"#e84545"},{name:"Blue",hex:"#3aa0e8"},{name:"Yellow",hex:"#f5c518"},
-  {name:"Green",hex:"#4cc85a"},{name:"Orange",hex:"#ff9532"},{name:"Purple",hex:"#9457e8"},
-  {name:"Pink",hex:"#ff7ba9"},{name:"Brown",hex:"#a0673e"},{name:"Black",hex:"#3a3a3a"},
-  {name:"White",hex:"#f2f2f2"},
-];
+/* Color data comes from the shared registry in core.js (COLOR_LIST /
+   COLOR_NAMES / colorHex) — one hex per color name, app-wide. */
 
 /* ---- COLOR GAME 1: Color Guess ---- */
 let cgRound = 0, cgAnswer = null, cgClue = "";
-function startColorGuess() { ensureAudio(); sndPop(); mode = "colorguess"; cgRound = 1; nextColorGuess(); show("screen-cguess"); }
+function startColorGuess() { startGame({ mode: "colorguess", screen: "screen-cguess", reset() { cgRound = 1; }, next: nextColorGuess }); }
 function nextColorGuess() {
   locked = false; clearFb("cg-fb");
   $("cg-round").textContent = `Round ${cgRound} / 10`;
-  const target = pick(CG_COLORS);
+  const target = pick(COLOR_LIST);
   cgAnswer = target.name;
   const clues = [
     ["🍓","strawberry"],["🫐","blueberry"],["🌻","sunflower"],["🌳","tree"],["🍊","orange"],
     ["🍇","grapes"],["🌸","cherry blossom"],["🪵","wood"],["🌑","night sky"],["☁️","cloud"]
   ];
-  const ci = CG_COLORS.indexOf(target);
+  const ci = COLOR_LIST.indexOf(target);
   const [emo, label] = clues[ci] || ["🎨","picture"];
   cgClue = emo;
   $("cg-stage").innerHTML = `<div style="text-align:center;"><div style="font-size:clamp(60px,14vw,100px);margin:10px;">${cgClue}</div><div style="font-size:18px;">What color is the ${label}?</div></div>`;
-  renderOptions("cg-options", shuffle([cgAnswer, ...shuffle(CG_COLORS.filter(c=>c.name!==cgAnswer).map(c=>c.name)).slice(0,3)]), answerColorGuess, colorOpt);
+  renderOptions("cg-options", buildDistractors(cgAnswer, COLOR_NAMES, 3), answerColorGuess, colorOpt);
   speak(`What color is the ${label}?`);
 }
 function colorOpt(v, i) { const b = document.createElement("button"); b.className = "opt c" + i; b.textContent = v; return b; }
 function answerColorGuess(name, btn, e) {
-  if (locked) return;
-  if (name === cgAnswer) { locked = true; sndYay(); addStar(e); yayFb("cg-fb", `${name}! 🤔`); speak(name);
-    later(() => { cgRound++; cgRound > 10 ? winGame("Color Guru! 🤔", `You earned ${stars} star${stars===1?'s':''}!`) : nextColorGuess(); }, 1400); }
-  else { sndBoop(); ohFb("cg-fb", "Not that color!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
+  answerTap({ fb: "cg-fb", okMsg: `${name}! 🤔`, wrongMsg: "Not that color!", speakOk: name, delay: 1400,
+    advance: () => { cgRound++; cgRound > 10 ? winGame("Color Guru! 🤔", winSub()) : nextColorGuess(); } },
+    name === cgAnswer, btn, e);
 }
 
 /* ---- COLOR GAME 2: Color Mix ---- */
@@ -46,37 +41,35 @@ const MIX_RECIPES = [
   {a:"Orange",b:"Red",result:"Coral"},{a:"Blue",b:"Black",result:"Navy"},
 ];
 let cmxRound = 0, cmxAnswer = null;
-function startColorMix() { ensureAudio(); sndPop(); mode = "colormix"; cmxRound = 1; nextColorMix(); show("screen-cmix"); }
+function startColorMix() { startGame({ mode: "colormix", screen: "screen-cmix", reset() { cmxRound = 1; }, next: nextColorMix }); }
 function nextColorMix() {
   locked = false; clearFb("cmx-fb");
   $("cmx-round").textContent = `Round ${cmxRound} / 10`;
   const recipe = MIX_RECIPES[cmxRound - 1];
   cmxAnswer = recipe.result;
   $("cmx-stage").innerHTML = `<div class="mix-display">
-    <div class="mix-circle" style="background:${CG_COLORS.find(c=>c.name===recipe.a)?.hex||'#e84545'};">${recipe.a}</div>
+    <div class="mix-circle" style="background:${colorHex(recipe.a)};">${recipe.a}</div>
     <div style="font-size:clamp(28px,7vw,44px);font-weight:bold;">+</div>
-    <div class="mix-circle" style="background:${CG_COLORS.find(c=>c.name===recipe.b)?.hex||'#3aa0e8'};">${recipe.b}</div>
+    <div class="mix-circle" style="background:${colorHex(recipe.b)};">${recipe.b}</div>
     <div style="font-size:clamp(28px,7vw,44px);font-weight:bold;">=</div>
     <div class="mix-result">?</div>
   </div>`;
   const allResults = MIX_RECIPES.map(r => r.result);
-  const wrongs = allResults.filter(r => r !== cmxAnswer).sort(() => Math.random()-0.5).slice(0, 3);
-  renderOptions("cmx-options", shuffle([cmxAnswer, ...wrongs]), answerColorMix, colorOpt);
+  renderOptions("cmx-options", buildDistractors(cmxAnswer, allResults, 3), answerColorMix, colorOpt);
   speak(`What do you get when you mix ${recipe.a} and ${recipe.b}?`);
 }
 function answerColorMix(name, btn, e) {
-  if (locked) return;
-  if (name === cmxAnswer) { locked = true; sndYay(); addStar(e); yayFb("cmx-fb", `${name}! 🎨`); speak(name);
-    later(() => { cmxRound++; cmxRound > 10 ? winGame("Color Chemist! 🎨", `You earned ${stars} star${stars===1?'s':''}!`) : nextColorMix(); }, 1400); }
-  else { sndBoop(); ohFb("cmx-fb", "Try mixing again!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
+  answerTap({ fb: "cmx-fb", okMsg: `${name}! 🎨`, wrongMsg: "Try mixing again!", speakOk: name, delay: 1400,
+    advance: () => { cmxRound++; cmxRound > 10 ? winGame("Color Chemist! 🎨", winSub()) : nextColorMix(); } },
+    name === cmxAnswer, btn, e);
 }
 
 /* ---- COLOR GAME 3: Color Memory ---- */
 let cmemCards = [], cmemFirst = null, cmemPairs = 0, cmemTotalPairs = 6;
-function startColorMemory() { ensureAudio(); sndPop(); mode = "colormemory"; cmemPairs = 0; cmemFirst = null; nextColorMemory(); show("screen-cmemory"); }
+function startColorMemory() { startGame({ mode: "colormemory", screen: "screen-cmemory", reset() { cmemPairs = 0; cmemFirst = null; }, next: nextColorMemory }); }
 function nextColorMemory() {
   locked = false; $("cmem-label").textContent = `Find ${cmemPairs}/${cmemTotalPairs} pairs!`;
-  const colors = CG_COLORS.slice(0, cmemTotalPairs);
+  const colors = COLOR_LIST.slice(0, cmemTotalPairs);
   const deck = shuffle([...colors, ...colors].map((c, i) => ({name: c.name, hex: c.hex, id: i})));
   cmemCards = deck;
   $("cmem-grid").innerHTML = deck.map((c, i) => `<div class="card" data-idx="${i}"><div class="card-inner"><div class="card-face card-front">❓</div><div class="card-face card-back" style="background:${c.hex};color:#fff;font-weight:bold;font-size:clamp(14px,3.5vw,22px);">${c.name}</div></div></div>`).join("");
@@ -102,7 +95,7 @@ function flipColorCard(idx, card) {
     $("cmem-label").textContent = `Find ${cmemPairs}/${cmemTotalPairs} pairs!`;
     if (cmemPairs >= cmemTotalPairs) {
       sndFanfare();
-      later(() => winGame("Memory Master! 🧠", `You earned ${stars} star${stars===1?'s':''}!`), 800);
+      later(() => winGame("Memory Master! 🧠", winSub()), 800);
     } else {
       locked = false;
     }
@@ -113,19 +106,18 @@ function flipColorCard(idx, card) {
 
 /* ---- COLOR GAME 4: Color Speed ---- */
 let csdRound = 0, csdAnswer = null;
-function startColorSpeed() { ensureAudio(); sndPop(); mode = "colorspeed"; csdRound = 1; nextColorSpeed(); show("screen-cspeed"); }
+function startColorSpeed() { startGame({ mode: "colorspeed", screen: "screen-cspeed", reset() { csdRound = 1; }, next: nextColorSpeed }); }
 function nextColorSpeed() {
   locked = false; clearFb("csd-fb");
   $("csd-round").textContent = `Round ${csdRound} / 10`;
-  const target = pick(CG_COLORS);
+  const target = pick(COLOR_LIST);
   csdAnswer = target;
   $("csd-stage").innerHTML = `<div style="text-align:center;font-size:clamp(28px,7vw,48px);font-weight:bold;color:#35507a;margin:16px;">${target.name}</div>`;
-  const wrongs = shuffle(CG_COLORS.filter(c=>c.name!==target.name)).slice(0,3);
-  const options = [target, ...wrongs];
-  renderOptions("csd-options", shuffle(options), (c, btn, e) => {
+  const options = buildDistractors(target, COLOR_LIST, 3, (c) => c.name !== target.name);
+  renderOptions("csd-options", options, (c, btn, e) => {
     if (locked) return;
     if (c.name === csdAnswer.name) { locked = true; sndYay(); addStar(e); yayFb("csd-fb", `${c.name}! ⚡`); speak(c.name);
-      later(() => { csdRound++; csdRound > 10 ? winGame("Speed Racer! ⚡", `You earned ${stars} star${stars===1?'s':''}!`) : nextColorSpeed(); }, 1000); }
+      later(() => { csdRound++; csdRound > 10 ? winGame("Speed Racer! ⚡", winSub()) : nextColorSpeed(); }, 1000); }
     else { sndBoop(); ohFb("csd-fb", "Wrong color!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
   }, (c) => { const b = document.createElement("button"); b.className = "opt c0"; b.style.background = c.hex; optTextOn(b, c.hex); b.textContent = c.name; return b; });
 }
@@ -136,7 +128,7 @@ function nextColorSpeed() {
 
 /* ---- SHAPE GAME 5: Shape Tracing ---- */
 let stRound = 0, stAnswer = null;
-function startShapeTracing() { ensureAudio(); sndPop(); mode = "shapetracing"; stRound = 1; nextShapeTracing(); show("screen-shtracing"); }
+function startShapeTracing() { startGame({ mode: "shapetracing", screen: "screen-shtracing", reset() { stRound = 1; }, next: nextShapeTracing }); }
 function nextShapeTracing() {
   locked = false; clearFb("st-fb");
   $("st-round").textContent = `Round ${stRound} / 10`;
@@ -182,15 +174,14 @@ function shapeTracingOpt(v, i) {
   return b;
 }
 function answerShapeTracing(name, btn, e) {
-  if (locked) return;
-  if (name === stAnswer[0]) { locked = true; sndYay(); addStar(e); yayFb("st-fb", `${name}! ✏️`); speak(name);
-    later(() => { stRound++; stRound > 10 ? winGame("Shape Tracer! ✏️", `You earned ${stars} star${stars===1?'s':''}!`) : nextShapeTracing(); }, 1400); }
-  else { sndBoop(); ohFb("st-fb", "Not that shape!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
+  answerTap({ fb: "st-fb", okMsg: `${name}! ✏️`, wrongMsg: "Not that shape!", speakOk: name, delay: 1400,
+    advance: () => { stRound++; stRound > 10 ? winGame("Shape Tracer! ✏️", winSub()) : nextShapeTracing(); } },
+    name === stAnswer[0], btn, e);
 }
 
 /* ---- SHAPE GAME 6: Shape Count ---- */
 let schRound = 0, schAnswer = 0;
-function startShapeCount() { ensureAudio(); sndPop(); mode = "shapecount"; schRound = 1; nextShapeCount(); show("screen-shcount"); }
+function startShapeCount() { startGame({ mode: "shapecount", screen: "screen-shcount", reset() { schRound = 1; }, next: nextShapeCount }); }
 function nextShapeCount() {
   locked = false; clearFb("sch-fb");
   $("sch-round").textContent = `Round ${schRound} / 10`;
@@ -208,7 +199,7 @@ function nextShapeCount() {
   renderOptions("sch-options", shuffle(opts), (v, btn, e) => {
     if (locked) return;
     if (v === schAnswer) { locked = true; sndYay(); addStar(e); yayFb("sch-fb", `${v} shapes! 🔢`); speak(String(v));
-      later(() => { schRound++; schRound > 10 ? winGame("Counter Pro! 🔢", `You earned ${stars} star${stars===1?'s':''}!`) : nextShapeCount(); }, 1400); }
+      later(() => { schRound++; schRound > 10 ? winGame("Counter Pro! 🔢", winSub()) : nextShapeCount(); }, 1400); }
     else { sndBoop(); ohFb("sch-fb", "Count again!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
   }, (v, i) => { const b = document.createElement("button"); b.className = "opt c" + i; b.textContent = v; return b; });
   speak(`How many shapes? Count them!`);
@@ -216,7 +207,7 @@ function nextShapeCount() {
 
 /* ---- SHAPE GAME 7: Shape Maze ---- */
 let smzRound = 0, smzTarget = "", smzPath = [], smzFound = 0, smzTotal = 0, smzNext = 0;
-function startShapeMaze() { ensureAudio(); sndPop(); mode = "shapemaze"; smzRound = 1; nextShapeMaze(); show("screen-shmaze"); }
+function startShapeMaze() { startGame({ mode: "shapemaze", screen: "screen-shmaze", reset() { smzRound = 1; }, next: nextShapeMaze }); }
 function nextShapeMaze() {
   locked = false; clearFb("smz-fb");
   $("smz-round").textContent = `Round ${smzRound} / 10`;
@@ -282,7 +273,7 @@ function smzTap(el, pathIdx) {
       sndYay(); addStar();
       yayFb("smz-fb", "Path complete! 🔀");
       speak("You followed the path!");
-      later(() => { smzRound++; smzRound > 10 ? winGame("Maze Master! 🔀", `You earned ${stars} star${stars===1?'s':''}!`) : nextShapeMaze(); }, 1200);
+      later(() => { smzRound++; smzRound > 10 ? winGame("Maze Master! 🔀", winSub()) : nextShapeMaze(); }, 1200);
     } else {
       yayFb("smz-fb", `${smzFound}/${smzTotal} path tiles! Keep going! 🔀`);
     }
@@ -295,7 +286,7 @@ function smzTap(el, pathIdx) {
 
 /* ---- SHAPE GAME 8: Half Shape ---- */
 let hsRound = 0, hsAnswer = null;
-function startShapeSymmetry() { ensureAudio(); sndPop(); mode = "halveshape"; hsRound = 1; nextHalfShape(); show("screen-halveshape"); }
+function startShapeSymmetry() { startGame({ mode: "halveshape", screen: "screen-halveshape", reset() { hsRound = 1; }, next: nextHalfShape }); }
 function nextHalfShape() {
   locked = false; clearFb("hs-fb");
   $("hs-round").textContent = `Round ${hsRound} / 10`;
@@ -325,9 +316,8 @@ function hsOpt(v, i) {
   return b;
 }
 function answerHalfShape(name, btn, e) {
-  if (locked) return;
-  if (name === hsAnswer[0]) { locked = true; sndYay(); addStar(e); yayFb("hs-fb", "Perfect match! 🪞"); speak(name);
-    later(() => { hsRound++; hsRound > 10 ? winGame("Symmetry Star! 🪞", `You earned ${stars} star${stars===1?'s':''}!`) : nextHalfShape(); }, 1400); }
-  else { sndBoop(); ohFb("hs-fb", "Try another half!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
+  answerTap({ fb: "hs-fb", okMsg: "Perfect match! 🪞", wrongMsg: "Try another half!", speakOk: name, delay: 1400,
+    advance: () => { hsRound++; hsRound > 10 ? winGame("Symmetry Star! 🪞", winSub()) : nextHalfShape(); } },
+    name === hsAnswer[0], btn, e);
 }
 

@@ -6,11 +6,7 @@ const SH_ROUNDS = 10;
 let shRound = 0, shShape = null;
 
 function startShapes() {
-  ensureAudio(); sndPop();
-  mode = "shapes";
-  shRound = 1;
-  nextShape();
-  show("screen-shapes");
+  startGame({ mode: "shapes", screen: "screen-shapes", reset() { shRound = 1; }, next: nextShape });
 }
 
 function nextShape() {
@@ -51,27 +47,11 @@ function shapeOpt(v, i) {
 }
 
 function answerShape(name, btn, e) {
-  if (locked) return;
-  if (name === shShape[0]) {
-    locked = true;
-    sndYay();
-    addStar(e);
-    yayFb("sh-fb", `A ${name}! ${pick(PRAISE)}`);
-    speak(`Yes! It's a ${name}`);
-    const nameEl = $("sh-name");
-    if (nameEl) { nameEl.textContent = shShape[0]; nameEl.style.color = shShape[2]; }
-    later(() => {
-      shRound++;
-      if (shRound > SH_ROUNDS) {
-        winGame("Shape safari complete! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Shape expert! 🌟`);
-      } else nextShape();
-    }, 1400);
-  } else {
-    sndBoop();
-    ohFb("sh-fb", "That's a different shape! 😊");
-    btn.classList.add("shake");
-    later(() => btn.classList.remove("shake"), 450);
-  }
+  answerTap({ fb: "sh-fb", okMsg: `A ${name}! ${pick(PRAISE)}`, wrongMsg: "That's a different shape! 😊", speakOk: `Yes! It's a ${name}`,
+    reveal() { const nameEl = $("sh-name"); if (nameEl) { nameEl.textContent = shShape[0]; nameEl.style.color = shShape[2]; } },
+    delay: 1400,
+    advance: () => { shRound++; shRound > SH_ROUNDS ? winGame("Shape safari complete! 🎊", winSub("Shape expert! 🌟")) : nextShape(); } },
+    name === shShape[0], btn, e);
 }
 
 /* ============================================================
@@ -81,11 +61,7 @@ const PP_ROUNDS = 10;
 let ppRound = 0, ppAnswer = null;
 
 function startPatterns() {
-  ensureAudio(); sndPop();
-  mode = "patterns";
-  ppRound = 1;
-  nextPattern();
-  show("screen-patterns");
+  startGame({ mode: "patterns", screen: "screen-patterns", reset() { ppRound = 1; }, next: nextPattern });
 }
 
 function nextPattern() {
@@ -142,31 +118,11 @@ function patOpt(v, i) {
 }
 
 function answerPattern(item, btn, e) {
-  if (locked) return;
-  if (item === ppAnswer) {
-    locked = true;
-    sndYay();
-    addStar(e);
-    yayFb("pp-fb", pick(PRAISE));
-    const q = document.querySelector("#pp-row .q");
-    if (q) {
-      q.classList.remove("q");
-      q.textContent = ppAnswer;
-      q.style.background = "rgba(255,255,255,0.7)";
-      q.style.border = "4px solid rgba(255,255,255,0.8)";
-    }
-    later(() => {
-      ppRound++;
-      if (ppRound > PP_ROUNDS) {
-        winGame("Patterns are easy for you! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Pattern pro! 🌟`);
-      } else nextPattern();
-    }, 1400);
-  } else {
-    sndBoop();
-    ohFb("pp-fb", "Say the pattern out loud! 🗣️");
-    btn.classList.add("shake");
-    later(() => btn.classList.remove("shake"), 450);
-  }
+  answerTap({ fb: "pp-fb", okMsg: pick(PRAISE), wrongMsg: "Say the pattern out loud! 🗣️",
+    reveal() { const q = document.querySelector("#pp-row .q"); if (q) { q.classList.remove("q"); q.textContent = ppAnswer; q.style.background = "rgba(255,255,255,0.7)"; q.style.border = "4px solid rgba(255,255,255,0.8)"; } },
+    delay: 1400,
+    advance: () => { ppRound++; ppRound > PP_ROUNDS ? winGame("Patterns are easy for you! 🎊", winSub("Pattern pro! 🌟")) : nextPattern(); } },
+    item === ppAnswer, btn, e);
 }
 
 /* ============================================================
@@ -176,11 +132,7 @@ const OO_ROUNDS = 10;
 let ooRound = 0, ooOddEmoji = null;
 
 function startOdd() {
-  ensureAudio(); sndPop();
-  mode = "odd";
-  ooRound = 1;
-  nextOdd();
-  show("screen-odd");
+  startGame({ mode: "odd", screen: "screen-odd", reset() { ooRound = 1; }, next: nextOdd });
 }
 
 function nextOdd() {
@@ -218,7 +170,7 @@ function tapOdd(isOdd, btn, e) {
     later(() => {
       ooRound++;
       if (ooRound > OO_ROUNDS) {
-        winGame("Sharp eyes! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Observation champion! 🌟`);
+        winGame("Sharp eyes! 🎊", winSub("Observation champion! 🌟"));
       } else nextOdd();
     }, 1300);
   } else {

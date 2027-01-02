@@ -41,13 +41,8 @@ const ATRN_LEVELS = [
 ];
 const ATRN_PRAISE = ["Wonderful!", "Excellent!", "Great job!", "Amazing!", "Superstar!", "Well done!", "You did it!"];
 const ATRN_OOPS = ["Almost! Try again!", "Not that one — you can do it!", "Keep going! Look at the letters around it!", "So close! Try another letter!"];
-const ATRN_COLORS = ["#E8457F", "#F4693B", "#E8871E", "#3FB95C", "#0FA3A3", "#2E9BDD", "#8B5CF6", "#C2478F"];
-const ATRN_WORDS = {
-  A: "Apple", B: "Ball", C: "Cat", D: "Dog", E: "Elephant", F: "Fish", G: "Goat", H: "Hat",
-  I: "Ice cream", J: "Jelly", K: "Kite", L: "Lion", M: "Moon", N: "Nest", O: "Orange",
-  P: "Penguin", Q: "Queen", R: "Rainbow", S: "Sun", T: "Tree", U: "Umbrella", V: "Violin",
-  W: "Watermelon", X: "Xylophone", Y: "Yo-yo", Z: "Zebra",
-};
+const ATRN_COLORS = ARCADE_SHELL.COLORS;   /* shared arcade palette (shell.js) */
+const ATRN_WORDS = ARCADE_SHELL.WORDS;     /* shared letter-word list (shell.js) */
 const ATRN_STORE_KEY = "littlemindgames-alphabet-train-v1";
 const ATRN_HINT_MS = 6000;      /* easy-mode idle time before an automatic hint */
 const ATRN_DEPART_MS = 950;     /* train departure animation before the next puzzle */
@@ -79,33 +74,29 @@ function atrnLoad() {
         if (d.best && typeof d.best === "object") {
           for (const m of Object.keys(ATRN_MODES)) atrnStore.best[m] = Math.max(0, Math.floor(Number(d.best[m]) || 0));
         }
-        atrnStore.unlockedLevel = Math.min(8, Math.max(1, Math.floor(Number(d.unlockedLevel) || 1)));
+        atrnStore.unlockedLevel = ARCADE_SHELL.clampInt(d.unlockedLevel, 1, 8);
         atrnStore.wins = Math.max(0, Math.floor(Number(d.wins) || 0));
         if (ATRN_MODES[d.mode]) atrnMode = d.mode;
         if (d.level >= 1 && d.level <= atrnStore.unlockedLevel) atrnLevel = d.level;
         atrnArrange = d.arrange === true;
         atrnLower = d.lower === true;
-        if (d.opts && typeof d.opts === "object") {
-          for (const k of Object.keys(atrnStore.opts)) atrnStore.opts[k] = d.opts[k] !== false;
-        }
+        ARCADE_SHELL.mergeOpts(atrnStore.opts, d.opts);
       }
-    } else if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    } else if (prefersReducedMotion.matches) {
       atrnStore.opts.calm = true;   /* fresh install + OS asks for calm → honour it */
     }
   } catch (e) { /* fresh start */ }
   atrnSave();
 }
 function atrnSave() {
-  try {
-    localStorage.setItem(ATRN_STORE_KEY, JSON.stringify({
-      best: atrnStore.best, unlockedLevel: atrnStore.unlockedLevel, wins: atrnStore.wins,
-      mode: atrnMode, level: atrnLevel, arrange: atrnArrange, lower: atrnLower, opts: atrnStore.opts,
-    }));
-  } catch (e) { /* storage blocked — game still works */ }
+  ARCADE_SHELL.writeStore(ATRN_STORE_KEY, {
+    best: atrnStore.best, unlockedLevel: atrnStore.unlockedLevel, wins: atrnStore.wins,
+    mode: atrnMode, level: atrnLevel, arrange: atrnArrange, lower: atrnLower, opts: atrnStore.opts,
+  });
 }
-function atrnCalm() { return atrnStore.opts.calm || !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
-function atrnSnd(fn) { if (atrnStore.opts.sfx) fn(); }
-function atrnSay(text) { if (atrnStore.opts.voice) speak(text); }
+function atrnCalm() { return ARCADE_SHELL.calm(atrnStore.opts); }
+function atrnSnd(fn) { ARCADE_SHELL.snd(atrnStore.opts, fn); }
+function atrnSay(text) { ARCADE_SHELL.say(atrnStore.opts, text); }
 function atrnShow(ch) { return atrnLower ? ch.toLowerCase() : ch; }
 
 /* ---------------- synthesized train sounds (Web Audio, no files) ---------------- */
@@ -126,19 +117,14 @@ function atrnChuff() {
 
 /* ---------------- views ---------------- */
 function atrnShowView(name) {
-  const menu = $("at-menu"), play = $("at-play"), win = $("at-win");
-  if (menu) menu.hidden = name !== "menu";
-  if (play) play.hidden = name !== "play";
-  if (win) win.hidden = name !== "win";
-  const chip = $("at-round");
-  if (chip) {
-    if (name === "menu") chip.textContent = "Choose your setup";
-    else if (name === "win") chip.textContent = "Complete! 🎉";
-    else chip.textContent = ATRN_MODES[atrnMode].emoji + " " + ATRN_MODES[atrnMode].label + " · Lv " + atrnLevel;
-  }
-  const scr = $("screen-alphabet-train");
-  if (scr) scr.classList.toggle("calm", atrnCalm());
-  if (name !== "play") atrnPaused = false;
+  ARCADE_SHELL.showView({
+    menuId: "at-menu", playId: "at-play", winId: "at-win",
+    chipId: "at-round", screenId: "screen-alphabet-train",
+    menuChip: "Choose your setup", winChip: "Complete! 🎉",
+    playChip: () => ATRN_MODES[atrnMode].emoji + " " + ATRN_MODES[atrnMode].label + " · Lv " + atrnLevel,
+    calm: atrnCalm,
+    onLeavePlay: () => { atrnPaused = false; },
+  }, name);
 }
 
 /* ---------------- entry points ---------------- */
@@ -184,10 +170,7 @@ function atrnTogglePause() {
 }
 function atrnSetPauseUI(paused) {
   atrnPaused = paused;
-  const ov = $("at-pause-overlay");
-  if (ov) ov.hidden = !paused;
-  const btn = $("at-pause-btn");
-  if (btn) btn.textContent = paused ? "▶ Resume" : "⏸ Pause";
+  ARCADE_SHELL.setPauseUI(paused, "at-pause-overlay", "at-pause-btn");
 }
 
 function atrnShowHow() {
@@ -244,25 +227,13 @@ function atrnToggleMusic() {
   toggleMusicBtn();       /* shared hub music state (musicOn + gain + saveProgress) */
   atrnPaintToggles();
 }
-function currentAtrnView() {
-  const menu = $("at-menu"), win = $("at-win");
-  if (menu && !menu.hidden) return "menu";
-  if (win && !win.hidden) return "win";
-  return "play";
-}
+function currentAtrnView() { return ARCADE_SHELL.currentView("at-menu", "at-win"); }
 function atrnPaintToggles() {
-  const set = (id, on, label) => {
-    const el = $(id);
-    if (!el) return;
-    el.classList.toggle("off", !on);
-    el.setAttribute("aria-pressed", on ? "true" : "false");
-    if (label) el.innerHTML = label;
-  };
-  set("at-tgl-music", musicOn, "🎵 Music");
-  set("at-tgl-fx", atrnStore.opts.sfx, "🔊 Sounds");
-  set("at-tgl-voice", atrnStore.opts.voice, "🗣 Voice");
-  set("at-tgl-words", atrnStore.opts.words, "📖 Words");
-  set("at-tgl-calm", atrnCalm(), "🌙 Calm");
+  ARCADE_SHELL.paintToggle("at-tgl-music", musicOn, "🎵 Music");
+  ARCADE_SHELL.paintToggle("at-tgl-fx", atrnStore.opts.sfx, "🔊 Sounds");
+  ARCADE_SHELL.paintToggle("at-tgl-voice", atrnStore.opts.voice, "🗣 Voice");
+  ARCADE_SHELL.paintToggle("at-tgl-words", atrnStore.opts.words, "📖 Words");
+  ARCADE_SHELL.paintToggle("at-tgl-calm", atrnCalm(), "🌙 Calm");
 }
 function atrnPaintMenu() {
   for (const m of Object.keys(ATRN_MODES)) {
@@ -514,10 +485,9 @@ function atrnFinish() {
   run.done = true;
   run.ready = false;
   atrnHintToken++;
-  run.score += 20;   /* level completion bonus */
-  const total = run.correct + run.wrong;
-  const acc = total ? Math.round((run.correct / total) * 100) : 100;
-  const starN = acc >= 85 ? 3 : acc >= 60 ? 2 : 1;   /* never zero — no failure screens */
+  run.score += ARCADE_SHELL.FINISH_BONUS;   /* level completion bonus */
+  const acc = ARCADE_SHELL.accPct(run.correct, run.wrong);
+  const starN = ARCADE_SHELL.starN(acc);
   const isNewBest = run.score > (atrnStore.best[run.mode] || 0);
   if (isNewBest) atrnStore.best[run.mode] = run.score;
   atrnStore.wins++;
@@ -530,15 +500,14 @@ function atrnFinish() {
   atrnSnd(sndFanfare);
   atrnWhistle();
   burstConfetti(atrnCalm() ? 60 : 150);
-  const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
-  set("at-win-score", run.score);
-  set("at-win-best", atrnStore.best[run.mode]);
-  set("at-win-acc", acc + "%");
-  set("at-win-correct", run.correct);
-  set("at-win-wrong", run.wrong);
-  set("at-win-stars", "✨ " + run.correct);
-  set("at-win-bonus", "+20");
-  set("at-win-stars-big", "★".repeat(starN) + "☆".repeat(3 - starN));
+  ARCADE_SHELL.setText("at-win-score", run.score);
+  ARCADE_SHELL.setText("at-win-best", atrnStore.best[run.mode]);
+  ARCADE_SHELL.setText("at-win-acc", acc + "%");
+  ARCADE_SHELL.setText("at-win-correct", run.correct);
+  ARCADE_SHELL.setText("at-win-wrong", run.wrong);
+  ARCADE_SHELL.setText("at-win-stars", "✨ " + run.correct);
+  ARCADE_SHELL.setText("at-win-bonus", "+" + ARCADE_SHELL.FINISH_BONUS);
+  ARCADE_SHELL.setText("at-win-stars-big", ARCADE_SHELL.starString(starN));
   const nb = $("at-win-newbest");
   if (nb) nb.hidden = !isNewBest;
   const ul = $("at-win-unlock");
@@ -623,7 +592,7 @@ function atrnUpdateHud() {
   const run = atrnRun;
   if (!run) return;
   const s = $("at-score");
-  if (s) { s.textContent = run.score; const chip = s.parentElement; if (chip) { chip.classList.remove("bump"); void chip.offsetWidth; chip.classList.add("bump"); } }
+  if (s) { s.textContent = run.score; ARCADE_SHELL.bump(s.parentElement); }
   const p = $("at-progress");
   if (p) {
     if (run.puzzle && run.puzzle.kind === "arrange") p.textContent = run.inPlace + " / " + run.gapsTotal + " in place";
@@ -669,7 +638,7 @@ function atrnRenderWinTrain(run) {
   for (const ch of letters) {
     const w = document.createElement("span");
     w.className = "at-win-car";
-    w.style.setProperty("--cc", ATRN_COLORS[ALPHABET.indexOf(ch) % ATRN_COLORS.length]);
+    w.style.setProperty("--cc", ARCADE_SHELL.letterColor(ch));
     w.textContent = atrnShow(ch);
     el.appendChild(w);
   }
@@ -800,8 +769,8 @@ function atrnPlace(b, slot) {
     run.correct++;
     run.streak++;
     run.bestStreak = Math.max(run.bestStreak, run.streak);
-    const bonus = Math.min(15, 5 * (run.streak - 1));
-    run.score += 10 + bonus;
+    const gained = ARCADE_SHELL.streakGain(run.streak);
+    run.score += gained;
     run.gapsFilled++;
     atrnSnd(sndMatch);
     const runRef = run;
@@ -816,7 +785,7 @@ function atrnPlace(b, slot) {
     const idx = atrnIdxFor(run.puzzle, slot.i);
     const word = atrnStore.opts.words ? ATRN_WORDS[answer] : null;
     atrnSay(praise + " " + atrnRelPhrase(answer, idx, full) + (word ? " " + answer + " for " + word + "!" : ""));
-    atrnFb(praise + "  +" + (10 + bonus) + " ⭐");
+    atrnFb(praise + "  +" + gained + " ⭐");
     run.selected = null;
     atrnResetHintTimer();
     atrnUpdateHud();
@@ -835,7 +804,7 @@ function atrnPlace(b, slot) {
       slot.el.classList.remove("shake"); void slot.el.offsetWidth; slot.el.classList.add("shake");
       later(() => { if (slot.el) slot.el.classList.remove("shake"); }, 650);
     }
-    const now = (window.performance && performance.now) ? performance.now() : Date.now();
+    const now = ARCADE_SHELL.now();
     if (now - atrnLastOops > 1400) {
       atrnLastOops = now;
       atrnSay(pick(ATRN_OOPS));
@@ -875,7 +844,7 @@ function atrnSwap(i, j) {
       run.correct++;
       run.streak++;
       run.bestStreak = Math.max(run.bestStreak, run.streak);
-      run.score += 10 + Math.min(15, 5 * (run.streak - 1));
+      run.score += ARCADE_SHELL.streakGain(run.streak);
     }
     run.inPlace = run.slots.filter((s, k) => s.ch === run.puzzle.slice[k]).length;
     atrnSnd(sndMatch);
@@ -897,7 +866,7 @@ function atrnSwap(i, j) {
     run.wrongsInPuzzle++;
     run.streak = 0;
     atrnSnd(sndBoop);
-    const now = (window.performance && performance.now) ? performance.now() : Date.now();
+    const now = ARCADE_SHELL.now();
     if (now - atrnLastOops > 1400) {
       atrnLastOops = now;
       atrnSay(pick(ATRN_OOPS));

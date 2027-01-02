@@ -26,8 +26,9 @@ LittleMindGames-Modular/
 ├── server/
 │   ├── app.js                 # HTTP routes
 │   ├── config.js              # Shared paths
-│   ├── render.js              # Shell, screen, script, and service-worker rendering
-│   └── static.js              # Safe static-file serving
+│   ├── render.js              # Shell, screen, script, and service-worker rendering (cached)
+│   ├── response.js            # Shared HTTP response helper
+│   └── static.js              # Safe static-file serving (ETag/304, streaming, caching)
 ├── config/
 │   └── app-manifest.json      # Ordered screens, styles, scripts, and assets
 ├── templates/
@@ -46,10 +47,12 @@ LittleMindGames-Modular/
 │   ├── styles/                # Base, components, games, layout, features
 │   ├── vendor/                # Vendored libraries
 │   └── icons and manifest
-└── tests/                     # Smoke and server tests
+└── tests/                     # Smoke, server, and game characterization tests
 ```
 
 The Node server renders `index.html` from the shell and screen partials. The manifest controls stylesheet/script order and automatically supplies the service worker's asset list.
+
+Rendering is cached in memory: the manifest, templates and rendered output are read once on first use, so serving `/` touches no disk afterwards. Edits to templates or the manifest made while the server is running are picked up automatically (file-watch invalidation); deploys pick up changes on restart (`deploy.sh` restarts the service). Static assets are served with `ETag`/`Last-Modified` (conditional requests answer `304`), stream from disk instead of buffering, and are cacheable (`public, max-age=300`); the app shell and `sw.js` stay `no-store` because service-worker update detection depends on fresh bytes.
 
 ## Add or remove a feature
 

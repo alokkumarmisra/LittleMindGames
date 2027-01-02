@@ -70,3 +70,17 @@ function renderGameCards() {
 }
 renderGameCards();
 
+/* Startup validation (Phase 2): by the time `load` fires every classic script
+   has run, so a starter that is missing, renamed, or typo'd is reported here
+   instead of silently dead-clicking a card (the old globalThis[g.starter]
+   lookup failed as `undefined` with no trace). */
+function validateGameStarters() {
+  const missing = GAMES
+    .filter((g) => typeof globalThis[g.starter] !== "function")
+    .map((g) => g.key + " -> " + g.starter);
+  if (missing.length) console.error("Game starter(s) missing at startup:\n  " + missing.join("\n  "));
+  return missing.length === 0;
+}
+if (document.readyState === "complete") validateGameStarters();
+else window.addEventListener("load", validateGameStarters);
+

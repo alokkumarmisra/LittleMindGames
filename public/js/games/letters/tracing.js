@@ -347,7 +347,7 @@ function traceNextLetter() {
     loadTraceLetter(nextL);
   } else {
     winGame("You traced the whole alphabet! 🎊",
-      `You earned ${stars} star${stars === 1 ? "" : "s"}! Writing champion! ✏️`);
+      winSub("Writing champion! ✏️"));
   }
 }
 
@@ -640,7 +640,7 @@ function htNextLetter() {
     loadHtLetter(next.L);
   } else {
     winGame("You traced all हिंदी अक्षर! 🎊",
-      `You earned ${stars} star${stars === 1 ? "" : "s"}! हिंदी writing champion! ✍️`);
+      winSub("हिंदी writing champion! ✍️"));
   }
 }
 

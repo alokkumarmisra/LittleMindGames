@@ -6,11 +6,7 @@ const RT_ROUNDS = 10;
 let rtRound = 0, rtPair = null, rtAnswer = null;
 
 function startRhymes() {
-  ensureAudio(); sndPop();
-  mode = "rhymes";
-  rtRound = 1;
-  nextRhyme();
-  show("screen-rhymes");
+  startGame({ mode: "rhymes", screen: "screen-rhymes", reset() { rtRound = 1; }, next: nextRhyme });
 }
 
 function rhymeEnding(word) {
@@ -59,26 +55,11 @@ function nextRhyme() {
 }
 
 function answerRhyme(word, btn, e) {
-  if (locked) return;
-  if (word === rtAnswer[1]) {
-    locked = true;
-    sndYay();
-    addStar(e);
-    yayFb("rt-fb", `${rtPair[1]} and ${rtPair[3]} rhyme! 🎵 ${pick(PRAISE)}`);
-    speak(`${rtPair[1]} and ${rtPair[3]} rhyme! Great job!`);
-    btn.style.transform = "scale(1.12)";
-    later(() => {
-      rtRound++;
-      if (rtRound > RT_ROUNDS) {
-        winGame("Rhyme master! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Rhyming champion! 🎵`);
-      } else nextRhyme();
-    }, 1500);
-  } else {
-    sndBoop();
-    ohFb("rt-fb", "Say both words out loud — do they sound the same? 😊");
-    btn.classList.add("shake");
-    later(() => btn.classList.remove("shake"), 450);
-  }
+  answerTap({ fb: "rt-fb", okMsg: `${rtPair[1]} and ${rtPair[3]} rhyme! 🎵 ${pick(PRAISE)}`, wrongMsg: "Say both words out loud — do they sound the same? 😊", speakOk: `${rtPair[1]} and ${rtPair[3]} rhyme! Great job!`,
+    reveal() { btn.style.transform = "scale(1.12)"; },
+    delay: 1500,
+    advance: () => { rtRound++; rtRound > RT_ROUNDS ? winGame("Rhyme master! 🎊", winSub("Rhyming champion! 🎵")) : nextRhyme(); } },
+    word === rtAnswer[1], btn, e);
 }
 
 /* ============================================================
@@ -88,11 +69,7 @@ const FL_ROUNDS = 10;
 let flRound = 0, flWord = null, flHidden = 0, flAnswer = "";
 
 function startFillIn() {
-  ensureAudio(); sndPop();
-  mode = "fillin";
-  flRound = 1;
-  nextFillIn();
-  show("screen-fillin");
+  startGame({ mode: "fillin", screen: "screen-fillin", reset() { flRound = 1; }, next: nextFillIn });
 }
 
 function nextFillIn() {
@@ -130,29 +107,11 @@ function nextFillIn() {
 }
 
 function answerFillIn(letter, btn, e) {
-  if (locked) return;
-  if (letter === flAnswer) {
-    locked = true;
-    sndYay();
-    addStar(e);
-    yayFb("fl-fb", `${flWord[1]}! ${flAnswer} was missing! ${pick(PRAISE)}`);
-    speak(`${flWord[1]}. Well done!`);
-    document.querySelectorAll("#fl-row .fill-chip.gone").forEach(c => {
-      c.classList.remove("gone");
-      c.style.animation = "pop-in 0.4s ease";
-    });
-    later(() => {
-      flRound++;
-      if (flRound > FL_ROUNDS) {
-        winGame("Word detective! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Missing letter master! 🧩`);
-      } else nextFillIn();
-    }, 1400);
-  } else {
-    sndBoop();
-    ohFb("fl-fb", "Look at the picture and say the word slowly! 😊");
-    btn.classList.add("shake");
-    later(() => btn.classList.remove("shake"), 450);
-  }
+  answerTap({ fb: "fl-fb", okMsg: `${flWord[1]}! ${flAnswer} was missing! ${pick(PRAISE)}`, wrongMsg: "Look at the picture and say the word slowly! 😊", speakOk: `${flWord[1]}. Well done!`,
+    reveal() { document.querySelectorAll("#fl-row .fill-chip.gone").forEach(c => { c.classList.remove("gone"); c.style.animation = "pop-in 0.4s ease"; }); },
+    delay: 1400,
+    advance: () => { flRound++; flRound > FL_ROUNDS ? winGame("Word detective! 🎊", winSub("Missing letter master! 🧩")) : nextFillIn(); } },
+    letter === flAnswer, btn, e);
 }
 
 /* ============================================================
@@ -189,7 +148,7 @@ function tapAbcTile(letter, tile, e) {
     aoExpecting++;
     addStar(e);
     if (aoExpecting >= ALPHABET.length) {
-      winGame("You know your ABCs! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Alphabet conductor! 🚂`);
+      winGame("You know your ABCs! 🎊", winSub("Alphabet conductor! 🚂"));
       return;
     }
     $("ao-prompt").textContent = `Find letter ${ALPHABET[aoExpecting]} 👆`;
@@ -216,11 +175,7 @@ const VP_ROUNDS = 10;
 let vpRound = 0, vpVowelsLeft = 0;
 
 function startVowels() {
-  ensureAudio(); sndPop();
-  mode = "vowels";
-  vpRound = 1;
-  nextVowels();
-  show("screen-vowels");
+  startGame({ mode: "vowels", screen: "screen-vowels", reset() { vpRound = 1; }, next: nextVowels });
 }
 
 function nextVowels() {
@@ -270,7 +225,7 @@ function popVowel(letter, btn, e) {
       later(() => {
         vpRound++;
         if (vpRound > VP_ROUNDS) {
-          winGame("Vowel popper! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! A E I O U champion! 🎈`);
+          winGame("Vowel popper! 🎊", winSub("A E I O U champion! 🎈"));
         } else {
           locked = false;
           nextVowels();
@@ -294,10 +249,7 @@ const LH_ROUNDS = 10;
 let lhRound = 0, lhTarget = "", lhLeft = 0;
 
 function startHunt() {
-  ensureAudio(); sndPop();
-  mode = "hunt";
-  lhRound = 1;
-  nextLetterHunt(); show("screen-hunt");
+  startGame({ mode: "hunt", screen: "screen-hunt", reset() { lhRound = 1; }, next: nextLetterHunt });
 }
 
 function nextLetterHunt() {
@@ -345,7 +297,7 @@ function tapHuntTile(letter, tile, e) {
       later(() => {
         lhRound++;
         if (lhRound > LH_ROUNDS) {
-          winGame("Letter detective! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Hidden letter hunter! 🔍`);
+          winGame("Letter detective! 🎊", winSub("Hidden letter hunter! 🔍"));
         } else {
           locked = false;
           nextLetterHunt();       }
@@ -368,11 +320,7 @@ const CS_ROUNDS = 10;
 let csMatchRound = 0, csLetter = "", csHeroUpper = true;
 
 function startCaseMatch() {
-  ensureAudio(); sndPop();
-  mode = "case";
-  csMatchRound = 1;
-  nextCase();
-  show("screen-case");
+  startGame({ mode: "case", screen: "screen-case", reset() { csMatchRound = 1; }, next: nextCase });
 }
 
 function nextCase() {
@@ -413,26 +361,10 @@ function caseOpt(v, i) {
 }
 
 function answerCase(letter, btn, e) {
-  if (locked) return;
   const answer = csHeroUpper ? csLetter.toLowerCase() : csLetter;
-  if (letter === answer) {
-    locked = true;
-    sndYay();
-    addStar(e);
-    yayFb("case-fb", `${csLetter} and ${answer} match! ${pick(PRAISE)}`);
-    speak(`${csLetter}! Yes, they match!`);
-    later(() => {
-      csMatchRound++;
-      if (csMatchRound > CS_ROUNDS) {
-        winGame("Case match champion! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Big and small expert! 🔠`);
-      } else nextCase();
-    }, 1400);
-  } else {
-    sndBoop();
-    ohFb("case-fb", "That one doesn't match. Look for the same letter! 😊");
-    btn.classList.add("shake");
-    later(() => btn.classList.remove("shake"), 450);
-  }
+  answerTap({ fb: "case-fb", okMsg: `${csLetter} and ${answer} match! ${pick(PRAISE)}`, wrongMsg: "That one doesn't match. Look for the same letter! 😊", speakOk: `${csLetter}! Yes, they match!`, delay: 1400,
+    advance: () => { csMatchRound++; csMatchRound > CS_ROUNDS ? winGame("Case match champion! 🎊", winSub("Big and small expert! 🔠")) : nextCase(); } },
+    letter === answer, btn, e);
 }
 
 /* ============================================================

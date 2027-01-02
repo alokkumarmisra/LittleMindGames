@@ -43,13 +43,8 @@ const AM_THEMES = [
   { id: "puzzle", emoji: "🧩", label: "Puzzle", wins: 5 },
 ];
 const AM_PRAISE = ["Amazing!", "Excellent!", "Great job!", "Wonderful matching!", "That's correct!", "You are doing amazing!", "Fantastic!"];
-const AM_COLORS = ["#E8457F", "#F4693B", "#E8871E", "#3FB95C", "#0FA3A3", "#2E9BDD", "#8B5CF6", "#C2478F"];
-const AM_WORDS = {
-  A: "Apple", B: "Ball", C: "Cat", D: "Dog", E: "Elephant", F: "Fish", G: "Goat", H: "Hat",
-  I: "Ice cream", J: "Jelly", K: "Kite", L: "Lion", M: "Moon", N: "Nest", O: "Orange",
-  P: "Penguin", Q: "Queen", R: "Rainbow", S: "Sun", T: "Tree", U: "Umbrella", V: "Violin",
-  W: "Watermelon", X: "Xylophone", Y: "Yo-yo", Z: "Zebra",
-};
+const AM_COLORS = ARCADE_SHELL.COLORS;   /* shared arcade palette (shell.js) */
+const AM_WORDS = ARCADE_SHELL.WORDS;     /* shared letter-word list (shell.js) */
 const AM_STORE_KEY = "littlemindgames-alphabet-match-v1";
 const AM_STUDY_MS = 3000;
 
@@ -80,7 +75,7 @@ function amLoad() {
         if (d.best && typeof d.best === "object") {
           for (const m of Object.keys(AM_MODES)) amStore.best[m] = Math.max(0, Math.floor(Number(d.best[m]) || 0));
         }
-        amStore.unlockedLevel = Math.min(6, Math.max(1, Math.floor(Number(d.unlockedLevel) || 1)));
+        amStore.unlockedLevel = ARCADE_SHELL.clampInt(d.unlockedLevel, 1, 6);
         amStore.wins = Math.max(0, Math.floor(Number(d.wins) || 0));
         if (Array.isArray(d.themes)) {
           const loaded = d.themes.filter(t => AM_THEMES.some(x => x.id === t && x.id !== "auto"));
@@ -91,44 +86,35 @@ function amLoad() {
         if (d.theme === "auto" || AM_THEMES.some(x => x.id === d.theme)) amTheme = d.theme;
         if (d.method === "tap" || d.method === "drag") amMethod = d.method;
         amMemory = d.memory === true;
-        if (d.opts && typeof d.opts === "object") {
-          for (const k of Object.keys(amStore.opts)) amStore.opts[k] = d.opts[k] !== false;
-        }
+        ARCADE_SHELL.mergeOpts(amStore.opts, d.opts);
       }
-    } else if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    } else if (prefersReducedMotion.matches) {
       amStore.opts.calm = true;   /* fresh install + OS asks for calm → honour it */
     }
   } catch (e) { /* fresh start */ }
   amSave();
 }
 function amSave() {
-  try {
-    localStorage.setItem(AM_STORE_KEY, JSON.stringify({
-      best: amStore.best, unlockedLevel: amStore.unlockedLevel, wins: amStore.wins,
-      themes: amStore.themes, mode: amMode, level: amLevel, theme: amTheme,
-      method: amMethod, memory: amMemory, opts: amStore.opts,
-    }));
-  } catch (e) { /* storage blocked — game still works */ }
+  ARCADE_SHELL.writeStore(AM_STORE_KEY, {
+    best: amStore.best, unlockedLevel: amStore.unlockedLevel, wins: amStore.wins,
+    themes: amStore.themes, mode: amMode, level: amLevel, theme: amTheme,
+    method: amMethod, memory: amMemory, opts: amStore.opts,
+  });
 }
-function amCalm() { return amStore.opts.calm || !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
-function amSnd(fn) { if (amStore.opts.sfx) fn(); }
-function amSay(text) { if (amStore.opts.voice) speak(text); }
+function amCalm() { return ARCADE_SHELL.calm(amStore.opts); }
+function amSnd(fn) { ARCADE_SHELL.snd(amStore.opts, fn); }
+function amSay(text) { ARCADE_SHELL.say(amStore.opts, text); }
 
 /* ---------------- views ---------------- */
 function amShowView(name) {
-  const menu = $("am-menu"), play = $("am-play"), win = $("am-win");
-  if (menu) menu.hidden = name !== "menu";
-  if (play) play.hidden = name !== "play";
-  if (win) win.hidden = name !== "win";
-  const chip = $("am-round");
-  if (chip) {
-    if (name === "menu") chip.textContent = "Choose your setup";
-    else if (name === "win") chip.textContent = "Complete! 🎉";
-    else chip.textContent = AM_MODES[amMode].emoji + " " + AM_MODES[amMode].label + " · Lv " + amLevel;
-  }
-  const scr = $("screen-alphabet-match");
-  if (scr) scr.classList.toggle("calm", amCalm());
-  if (name !== "play") amPaused = false;
+  ARCADE_SHELL.showView({
+    menuId: "am-menu", playId: "am-play", winId: "am-win",
+    chipId: "am-round", screenId: "screen-alphabet-match",
+    menuChip: "Choose your setup", winChip: "Complete! 🎉",
+    playChip: () => AM_MODES[amMode].emoji + " " + AM_MODES[amMode].label + " · Lv " + amLevel,
+    calm: amCalm,
+    onLeavePlay: () => { amPaused = false; },
+  }, name);
 }
 
 /* ---------------- entry points ---------------- */
@@ -174,10 +160,7 @@ function amTogglePause() {
 }
 function amSetPauseUI(paused) {
   amPaused = paused;
-  const ov = $("am-pause-overlay");
-  if (ov) ov.hidden = !paused;
-  const btn = $("am-pause-btn");
-  if (btn) btn.textContent = paused ? "▶ Resume" : "⏸ Pause";
+  ARCADE_SHELL.setPauseUI(paused, "am-pause-overlay", "am-pause-btn");
 }
 
 function amShowHow() {
@@ -241,25 +224,13 @@ function amToggleMusic() {
   toggleMusicBtn();       /* shared hub music state (musicOn + gain + saveProgress) */
   amPaintToggles();
 }
-function currentAmView() {
-  const menu = $("am-menu"), win = $("am-win");
-  if (menu && !menu.hidden) return "menu";
-  if (win && !win.hidden) return "win";
-  return "play";
-}
+function currentAmView() { return ARCADE_SHELL.currentView("am-menu", "am-win"); }
 function amPaintToggles() {
-  const set = (id, on, label) => {
-    const el = $(id);
-    if (!el) return;
-    el.classList.toggle("off", !on);
-    el.setAttribute("aria-pressed", on ? "true" : "false");
-    if (label) el.innerHTML = label;
-  };
-  set("am-tgl-music", musicOn, "🎵 Music");
-  set("am-tgl-fx", amStore.opts.sfx, "🔊 Sounds");
-  set("am-tgl-voice", amStore.opts.voice, "🗣 Voice");
-  set("am-tgl-words", amStore.opts.words, "📖 Words");
-  set("am-tgl-calm", amCalm(), "🌙 Calm");
+  ARCADE_SHELL.paintToggle("am-tgl-music", musicOn, "🎵 Music");
+  ARCADE_SHELL.paintToggle("am-tgl-fx", amStore.opts.sfx, "🔊 Sounds");
+  ARCADE_SHELL.paintToggle("am-tgl-voice", amStore.opts.voice, "🗣 Voice");
+  ARCADE_SHELL.paintToggle("am-tgl-words", amStore.opts.words, "📖 Words");
+  ARCADE_SHELL.paintToggle("am-tgl-calm", amCalm(), "🌙 Calm");
 }
 function amPaintMenu() {
   for (const m of Object.keys(AM_MODES)) {
@@ -373,10 +344,9 @@ function amFinish() {
   if (!run || run.done) return;
   run.done = true;
   run.ready = false;
-  run.score += 20;   /* level completion bonus */
-  const total = run.correct + run.wrong;
-  const acc = total ? Math.round((run.correct / total) * 100) : 100;
-  const starN = acc >= 85 ? 3 : acc >= 60 ? 2 : 1;   /* never zero — no failure screens */
+  run.score += ARCADE_SHELL.FINISH_BONUS;   /* level completion bonus */
+  const acc = ARCADE_SHELL.accPct(run.correct, run.wrong);
+  const starN = ARCADE_SHELL.starN(acc);
   const isNewBest = run.score > (amStore.best[run.mode] || 0);
   if (isNewBest) amStore.best[run.mode] = run.score;
   amStore.wins++;
@@ -394,15 +364,14 @@ function amFinish() {
   amSave();
   amSnd(sndFanfare);
   burstConfetti(amCalm() ? 60 : 150);
-  const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
-  set("am-win-score", run.score);
-  set("am-win-best", amStore.best[run.mode]);
-  set("am-win-acc", acc + "%");
-  set("am-win-pairs", run.correct);
-  set("am-win-wrong", run.wrong);
-  set("am-win-stars", "✨ " + run.correct);
-  set("am-win-bonus", "+20");
-  set("am-win-stars-big", "★".repeat(starN) + "☆".repeat(3 - starN));
+  ARCADE_SHELL.setText("am-win-score", run.score);
+  ARCADE_SHELL.setText("am-win-best", amStore.best[run.mode]);
+  ARCADE_SHELL.setText("am-win-acc", acc + "%");
+  ARCADE_SHELL.setText("am-win-pairs", run.correct);
+  ARCADE_SHELL.setText("am-win-wrong", run.wrong);
+  ARCADE_SHELL.setText("am-win-stars", "✨ " + run.correct);
+  ARCADE_SHELL.setText("am-win-bonus", "+" + ARCADE_SHELL.FINISH_BONUS);
+  ARCADE_SHELL.setText("am-win-stars-big", ARCADE_SHELL.starString(starN));
   const nb = $("am-win-newbest");
   if (nb) nb.hidden = !isNewBest;
   const ul = $("am-win-unlock");
@@ -479,7 +448,7 @@ function amUpdateHud() {
   const run = amRun;
   if (!run) return;
   const s = $("am-score");
-  if (s) { s.textContent = run.score; const chip = s.parentElement; if (chip) { chip.classList.remove("bump"); void chip.offsetWidth; chip.classList.add("bump"); } }
+  if (s) { s.textContent = run.score; ARCADE_SHELL.bump(s.parentElement); }
   const p = $("am-progress");
   if (p) p.textContent = run.matched + " / " + run.pairs.length;
   const lc = $("am-level-chip");
@@ -597,8 +566,8 @@ function amTryMatch(up, lp) {
     run.correct++;
     run.streak++;
     run.bestStreak = Math.max(run.bestStreak, run.streak);
-    const bonus = Math.min(15, 5 * (run.streak - 1));
-    run.score += 10 + bonus;
+    const gained = ARCADE_SHELL.streakGain(run.streak);
+    run.score += gained;
     up.matched = true;
     lp.matched = true;
     run.matched++;
@@ -620,7 +589,7 @@ function amTryMatch(up, lp) {
     const praise = pick(AM_PRAISE);
     const word = amStore.opts.words ? AM_WORDS[up.ch] : null;
     amSay(praise + " " + up.ch + " matches " + up.lower + (word ? " — " + up.ch + " for " + word + "!" : "!"));
-    amFb(praise + "  +" + (10 + bonus) + " ⭐");
+    amFb(praise + "  +" + gained + " ⭐");
     run.selected = null;
     amUpdateHud();
     if (run.matched >= run.pairs.length) {
@@ -650,7 +619,7 @@ function amTryMatch(up, lp) {
     } else {
       lp.wasCovered = false;
     }
-    const now = (window.performance && performance.now) ? performance.now() : Date.now();
+    const now = ARCADE_SHELL.now();
     if (now - amLastOops > 1400) {
       amLastOops = now;
       amSay("Oops! That's little " + lp.lower + ". Can you find little " + up.lower + "?");

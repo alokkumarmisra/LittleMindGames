@@ -90,6 +90,14 @@ function playNext() {
   next.click(); /* runs the card's inline starter for the next game */
 }
 
+/* Standard win-screen sub-line (Phase 3): "You earned N star(s)!" plus an
+   optional theme phrase. Replaces the ~65 hand-rolled copies of the same
+   template string in the games (one of which — the batch games' — pluralised
+   wrongly for 1 star; this spelling is correct everywhere now). */
+function winSub(phrase) {
+  return "You earned " + stars + " star" + (stars === 1 ? "" : "s") + "!" + (phrase ? " " + phrase : "");
+}
+
 function winGame(title, sub) {
   const active = document.querySelector(".screen.active");
   lastGameCategory = (mode && typeof QUIZ_CATEGORY !== "undefined" && QUIZ_CATEGORY[mode]) || (active && GAME_CATEGORY[active.id]) || lastCategory || null;

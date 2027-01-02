@@ -6,11 +6,7 @@ const HI_ROUNDS = 10;
 let hiRound = 0, hiLetter = null, hiMode = "recognize";
 
 function startHindi() {
-  ensureAudio(); sndPop();
-  mode = "hindi";
-  hiRound = 1;
-  nextHindi();
-  show("screen-hindi");
+  startGame({ mode: "hindi", screen: "screen-hindi", reset() { hiRound = 1; }, next: nextHindi });
 }
 
 function hindiPool() {
@@ -75,25 +71,9 @@ function hindiOpt(h, i) {
 }
 
 function answerHindi(h, btn, e) {
-  if (locked) return;
-  if (h[0] === hiLetter[0]) {
-    locked = true;
-    sndYay();
-    addStar(e);
-    yayFb("hi-fb", `${hiLetter[0]} — ${hiLetter[1] }! ${pick(PRAISE)}`);
-    speakHindi(`${hiLetter[0]}। बहुत बढ़िया!`);
-    later(() => {
-      hiRound++;
-      if (hiRound > HI_ROUNDS) {
-        winGame("शाबाश! You know your हिंदी! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! हिंदी champion! 🌟`);
-      } else nextHindi();
-    }, 1400);
-  } else {
-    sndBoop();
-    ohFb("hi-fb", `That's ${h[0]}. Try again! 😊`);
-    btn.classList.add("shake");
-    later(() => btn.classList.remove("shake"), 450);
-  }
+  answerTap({ fb: "hi-fb", okMsg: `${hiLetter[0]} — ${hiLetter[1]}! ${pick(PRAISE)}`, wrongMsg: `That's ${h[0]}. Try again! 😊`, speakOk: `${hiLetter[0]}। बहुत बढ़िया!`, voice: speakHindi, delay: 1400,
+    advance: () => { hiRound++; hiRound > HI_ROUNDS ? winGame("शाबाश! You know your हिंदी! 🎊", winSub("हिंदी champion! 🌟")) : nextHindi(); } },
+    h[0] === hiLetter[0], btn, e);
 }
 
 /* ============================================================
@@ -103,11 +83,7 @@ const TN_ROUNDS = 10;
 let tnRound = 0, tnTotal = 0;
 
 function startTeen() {
-  ensureAudio(); sndPop();
-  mode = "teen";
-  tnRound = 1;
-  nextTeen();
-  show("screen-teen");
+  startGame({ mode: "teen", screen: "screen-teen", reset() { tnRound = 1; }, next: nextTeen });
 }
 
 function nextTeen() {
@@ -154,25 +130,9 @@ function nextTeen() {
 }
 
 function answerTeen(num, btn, e) {
-  if (locked) return;
-  if (num === tnTotal) {
-    locked = true;
-    sndYay();
-    addStar(e);
-    yayFb("tn-fb", `10 and ${num - 10} more is ${num}! ${pick(PRAISE)}`);
-    speak(`Ten and ${num - 10} more makes ${num}!`);
-    later(() => {
-      tnRound++;
-      if (tnRound > TN_ROUNDS) {
-        winGame("Teen numbers are easy! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Teen number hero! 🌟`);
-      } else nextTeen();
-    }, 1500);
-  } else {
-    sndBoop();
-    ohFb("tn-fb", "Count the big box first — it's 10! Then add the rest 💪");
-    btn.classList.add("shake");
-    later(() => btn.classList.remove("shake"), 450);
-  }
+  answerTap({ fb: "tn-fb", okMsg: `10 and ${num - 10} more is ${num}! ${pick(PRAISE)}`, wrongMsg: "Count the big box first — it's 10! Then add the rest 💪", speakOk: `Ten and ${num - 10} more makes ${num}!`, delay: 1500,
+    advance: () => { tnRound++; tnRound > TN_ROUNDS ? winGame("Teen numbers are easy! 🎊", winSub("Teen number hero! 🌟")) : nextTeen(); } },
+    num === tnTotal, btn, e);
 }
 
 /* ============================================================
@@ -191,11 +151,7 @@ const MONTHS = [
 let dmRound = 0, dmMissing = null, dmIsMonth = false;
 
 function startDaysMonths() {
-  ensureAudio(); sndPop();
-  mode = "daysmonths";
-  dmRound = 1;
-  nextDaysMonths();
-  show("screen-daysmonths");
+  startGame({ mode: "daysmonths", screen: "screen-daysmonths", reset() { dmRound = 1; }, next: nextDaysMonths });
 }
 
 function nextDaysMonths() {
@@ -243,31 +199,18 @@ function dmOpt(item, i) {
 }
 
 function answerDaysMonths(item, btn, e) {
-  if (locked) return;
-  if (item[0] === dmMissing[0]) {
-    locked = true;
-    sndYay();
-    addStar(e);
-    yayFb("dm-fb", `${item[0]}! ${pick(PRAISE)}`);
-    speak(`Yes! ${item[0]}`);
-    // fill the missing cell
-    const cell = document.querySelector("#dm-strip .missing");
-    if (cell) {
-      cell.classList.remove("missing");
-      cell.classList.add("filled-cell");
-      cell.innerHTML = `<span class="s-emoji">${item[1]}</span><span>${item[0]}</span>`;
-    }
-    later(() => {
-      dmRound++;
-      if (dmRound > DM_ROUNDS) {
-        winGame("You know your calendar! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Days and months master! 🌟`);
-      } else nextDaysMonths();
-    }, 1400);
-  } else {
-    sndBoop();
-    ohFb("dm-fb", "Look at the days in order! 👀");
-    btn.classList.add("shake");
-    later(() => btn.classList.remove("shake"), 450);
-  }
+  answerTap({ fb: "dm-fb", okMsg: `${item[0]}! ${pick(PRAISE)}`, wrongMsg: "Look at the days in order! 👀", speakOk: `Yes! ${item[0]}`,
+    reveal() {
+      // fill the missing cell
+      const cell = document.querySelector("#dm-strip .missing");
+      if (cell) {
+        cell.classList.remove("missing");
+        cell.classList.add("filled-cell");
+        cell.innerHTML = `<span class="s-emoji">${item[1]}</span><span>${item[0]}</span>`;
+      }
+    },
+    delay: 1400,
+    advance: () => { dmRound++; dmRound > DM_ROUNDS ? winGame("You know your calendar! 🎊", winSub("Days and months master! 🌟")) : nextDaysMonths(); } },
+    item[0] === dmMissing[0], btn, e);
 }
 

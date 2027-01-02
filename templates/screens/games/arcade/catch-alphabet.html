@@ -64,8 +64,8 @@
         <span class="ca-hill ca-hill-2"></span>
       </div>
       <canvas id="ca-canvas" aria-label="Falling letters and danger balls game area"></canvas>
-      <!-- floating arcade HUD: level+score | target letters | sound/pause/fullscreen/exit,
-           with the speed / milestone / goal strip as a second row (v81: moved up from the bottom) -->
+      <!-- floating arcade HUD: level+score | sound/pause/fullscreen/exit (v90: the
+           speed / next / goal chips moved out to the right-edge vertical rail) -->
       <div class="ca-hud" id="ca-hud">
         <span class="ca-hud-row">
           <span class="ca-hud-left">
@@ -80,11 +80,14 @@
             <button type="button" class="ca-ic-btn ca-ic-exit" onclick="caExitGame()" aria-label="Exit game">✕</button>
           </span>
         </span>
-        <span class="ca-status" id="ca-status">
-          <span class="ca-chip">🚀 Speed <b id="ca-speed">1.5</b></span>
-          <span class="ca-chip">⏩ Next <b id="ca-next">100</b></span>
-          <span class="ca-chip">🎯 <b id="ca-goal">0</b> / <span id="ca-goal-max">200</span></span>
-        </span>
+      </div>
+      <!-- v90: speed / next-milestone / goal ride a VERTICAL rail at the RIGHT edge
+           (mirroring the target-letter rail on the left) — out of the top bar so
+           the falling letters own the full width -->
+      <div class="ca-status" id="ca-status" aria-label="Level status">
+        <span class="ca-chip">🚀 Speed <b id="ca-speed">1.5</b></span>
+        <span class="ca-chip">⏩ Next <b id="ca-next">100</b></span>
+        <span class="ca-chip">🎯 <b id="ca-goal">0</b> / <span id="ca-goal-max">200</span></span>
       </div>
       <!-- v89: the target letters ride a vertical rail at the LEFT edge (vertically centered) -->
       <span class="ca-hud-mid">

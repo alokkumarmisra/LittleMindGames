@@ -8,7 +8,10 @@
    edge-to-edge viewport, floating glass HUD, Fullscreen API
    on START GAME, sky/clouds/hills, hand-drawn basket · v81:
    status strip moved into the top HUD, letters 10% smaller,
-   swipe-relative basket steering)
+   swipe-relative basket steering · v90: caught letters visibly
+   drop INTO the basket (pop + sink behind the weave) with a
+   ring/spark/star catch burst; speed · next · goal chips ride a
+   right-edge rail)
    Letters and dangerous red balls fall from the sky. The child
    steers a basket (finger / mouse / arrow keys) to catch ONLY the
    target letters announced before the level starts. Catching a red
@@ -35,6 +38,7 @@ const CA_TARGET_PITY = 3.5;   /* seconds without a target spawn → force one (f
 const CA_PRAISE = ["Excellent!", "Amazing!", "You got it!", "Wonderful job!", "Super catching!", "Yes! Great job!"];
 const CA_OOPS = ["That one wasn't a target!", "Oops! Look for the target letters!", "No worries — keep catching the targets!", "Almost! Only the target letters score."];
 const CA_WRONG_PENALTY = 10;  /* wrong letter costs 10 points — score never goes below 0 */
+const CA_SINK_DUR = 0.46;     /* seconds a caught letter takes to pop + sink into the basket */
 const CA_COLORS = ["#E8457F", "#E8871E", "#2E9BDD", "#3FB95C", "#8B5CF6", "#F4693B", "#0FA3A3", "#C2478F"];
 const CA_FONT = '"Fredoka", "Baloo 2", "Nunito", "Segoe UI Rounded", "Comic Sans MS", system-ui, sans-serif';
 const CA_EMOJI_FONT = '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
@@ -252,6 +256,7 @@ function caStartLevel(lv, keepTargets) {
     speedFrame: cfg.speed, speedPx: cfg.speed * 60,
     catchFx: 0, dangerFx: 0, shake: 0, dangerWarned: false,
     blast: null,
+    sinks: [], fxList: [],
     hitX: 0, hitY: 0, fbUntil: 0,
   };
   for (const ch of caRun.targets) caRun.tally[ch] = 0;
@@ -536,6 +541,26 @@ function caUpdate(dt) {
     run.blast.smoke = run.blast.smoke.filter(s => s.life > 0);
     if (run.blast.t > 1.6 && !run.blast.parts.length && !run.blast.smoke.length) run.blast = null;
   }
+  /* caught letters keep sinking into the basket and catch bursts keep sparkling
+     even while the level is frozen (danger blast / level complete) */
+  if (run.sinks.length) {
+    for (const s of run.sinks) {
+      s.t += dt;
+      s.y += s.vy * dt * (1 + s.t * 2.5);   /* accelerates as it drops in */
+      s.rot += s.spin * dt;
+    }
+    run.sinks = run.sinks.filter(s => s.t < s.dur);
+  }
+  if (run.fxList.length) {
+    for (const fx of run.fxList) {
+      fx.t += dt;
+      for (const p of fx.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 480 * dt; p.life -= dt; }
+      fx.parts = fx.parts.filter(p => p.life > 0);
+      for (const st of fx.stars) { st.x += st.vx * dt; st.y += st.vy * dt; st.vy += 380 * dt; st.rot += st.vr * dt; st.life -= dt; }
+      fx.stars = fx.stars.filter(st => st.life > 0);
+    }
+    run.fxList = run.fxList.filter(fx => fx.t < 1.15);
+  }
   const fb = $("ca-fb");
   if (fb && run.fbUntil && run.time > run.fbUntil) { fb.classList.remove("show"); run.fbUntil = 0; }
   /* intro / game-over / complete: no steering, spawning, falling or catching */
@@ -582,18 +607,20 @@ function updateFallingSpeed() {
   if (nx) nx.textContent = (run.tier + 1) * CA_MILESTONE;
 }
 
-/* Spec entry: basket vs falling objects. */
+/* Spec entry: basket vs falling objects. Catches happen AT the basket mouth —
+   the rim centre exactly where caDrawBasket paints it — and the caught letter
+   is handed to a sink animation so it visibly drops INTO the basket instead of
+   vanishing behind it. */
 function checkCollisions() {
   const run = caRun;
   if (!run || run.over || run.done) return;
   const { W, H } = caFieldSize();
   const bw = caBasketW(W);
-  const bh = bw * 0.7;
-  const basketTop = H - bh - 6;
+  const mouthY = H - bw * 0.538 - 4;   /* rim centre in draw coords (caDrawBasket) */
   const bx = run.basketX * W;
   for (const o of run.objects) {
     if (o.dead) continue;
-    if (o.y + o.size * 0.3 >= basketTop && o.y <= basketTop + bh && Math.abs(o.x - bx) < bw * 0.55) {
+    if (o.y >= mouthY - o.size * 0.1 && Math.abs(o.x - bx) < bw * 0.55) {
       o.dead = true;
       if (o.type === "danger") catchDangerBall(o);
       else catchAlphabet(o);
@@ -616,9 +643,11 @@ function catchAlphabet(o) {
     caPaintTally();
     run.catchFx = 0.45;
     caSnd(sndYay);
+    caStartSink(o);
+    caCatchBurst(o.x, o.y, o.color, true, "+10");
     if (f) {
       const fr = f.getBoundingClientRect();
-      burstSparkles(fr.left + o.x, fr.top + Math.max(20, o.y), 14);
+      burstSparkles(fr.left + o.x, fr.top + Math.max(20, o.y), 16);
       flyStar(fr.left + o.x, fr.top + Math.max(20, o.y));
     }
     caFb(pick(CA_PRAISE) + "  +10 ⭐");
@@ -629,6 +658,9 @@ function catchAlphabet(o) {
     run.wrong++;
     run.score = Math.max(0, run.score - CA_WRONG_PENALTY);   /* wrong catch: −10, floored at 0 */
     caSnd(sndBoop);
+    run.catchFx = 0.3;
+    caStartSink(o);
+    caCatchBurst(o.x, o.y, "#AEB6C2", false, "−10");
     if (f) {
       const fr = f.getBoundingClientRect();
       burstSparkles(fr.left + o.x, fr.top + Math.max(20, o.y), 5);
@@ -638,6 +670,60 @@ function catchAlphabet(o) {
     caFb(pick(CA_OOPS) + "  −10 ❌");
     caHud();
   }
+}
+
+/* A caught letter becomes a sink animation: it pops up once, then tumbles down
+   into the basket while shrinking, spinning and fading. It is drawn BEFORE the
+   basket in caDraw, so the woven front wall covers it — the letter truly goes
+   inside instead of disappearing behind the bucket. */
+function caStartSink(o) {
+  const run = caRun;
+  if (!run) return;
+  run.sinks.push({
+    ch: o.ch, x: o.x, y: o.y, size: o.size, color: o.color, isTarget: o.isTarget,
+    t: 0, dur: CA_SINK_DUR,
+    vy: Math.max(run.speedPx * 0.85, 190),
+    spin: (Math.random() < 0.5 ? -1 : 1) * (1.5 + Math.random() * 2.5),
+    rot: 0,
+  });
+}
+
+/* Cool catch effect at the basket mouth: expanding ring + spark shower +
+   spinning stars + a floating score popup (plus a warm flash on targets). */
+function caCatchBurst(x, y, color, isTarget, points) {
+  const run = caRun;
+  if (!run) return;
+  const reduced = prefersReducedMotion.matches;
+  const fx = {
+    t: 0, x, y, isTarget, points,
+    ring: isTarget ? "255, 205, 70" : "190, 198, 210",
+    textColor: isTarget ? "#FFB020" : "#7C8794",
+    parts: [], stars: [],
+  };
+  const n = reduced ? 0 : (isTarget ? 18 : 8);
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.35;   /* mostly upward */
+    const sp = 120 + Math.random() * 240;
+    const life = 0.5 + Math.random() * 0.45;
+    fx.parts.push({
+      x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+      r: 2 + Math.random() * 3.5, life, max: life,
+      color: pick(isTarget ? [color, "#FFD43B", "#FFF3BF", "#FFA94D", "#FFFFFF"] : ["#C3CAD6", "#9AA4B2", "#E2E7EE"]),
+    });
+  }
+  if (isTarget && !reduced) {
+    for (let i = 0; i < 6; i++) {
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.15;
+      const sp = 90 + Math.random() * 180;
+      const life = 0.6 + Math.random() * 0.5;
+      fx.stars.push({
+        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        r: 5 + Math.random() * 5, rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 9,
+        life, max: life, color: pick(["#FFD43B", "#FFE066", "#FFF3BF", color]),
+      });
+    }
+  }
+  run.fxList.push(fx);
 }
 
 /* Spec entry: the basket caught a red danger ball → hand over to gameOver(). */
@@ -831,11 +917,121 @@ function caDraw() {
     ctx.restore();
   }
 
+  /* caught letters sinking INTO the basket — drawn before the basket so its
+     woven front wall covers them: the letter really goes inside */
+  for (const s of run.sinks) caDrawSink(ctx, s);
+
   /* the bomb blast where the danger ball was caught */
   if (run.blast) caDrawBlast(ctx, run.hitX, run.hitY, run.blast);
 
   /* the basket — cartoon woven weave with a bounce on catches and a shake on danger */
   caDrawBasket(ctx, run, W, H);
+
+  /* catch bursts (ring · sparks · stars · floating score) on top of everything */
+  for (const fx of run.fxList) caDrawCatchFx(ctx, fx);
+}
+
+/* one caught letter mid-sink: a quick happy pop, then it tumbles down,
+   shrinks and fades into the basket */
+function caDrawSink(ctx, s) {
+  const k = Math.min(1, s.t / s.dur);
+  const scale = k < 0.26 ? 1 + (k / 0.26) * 0.24            /* pop up first */
+                         : Math.max(0.22, 1.24 - ((k - 0.26) / 0.74) * 1.1);
+  const alpha = k < 0.5 ? 1 : Math.max(0, 1 - (k - 0.5) / 0.5);
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(s.x, s.y);
+  ctx.rotate(s.rot);
+  ctx.scale(scale, scale);
+  if (s.isTarget) { ctx.shadowColor = "rgba(255, 214, 90, 0.9)"; ctx.shadowBlur = 16; }
+  ctx.beginPath();
+  ctx.arc(0, 0, s.size * 0.56, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+  ctx.fill();
+  ctx.lineWidth = Math.max(2, s.size * 0.055);
+  ctx.strokeStyle = s.color;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.font = "800 " + Math.round(s.size) + "px " + CA_FONT;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.lineWidth = Math.max(3, s.size * 0.14);
+  ctx.strokeStyle = "#FFFFFF";
+  ctx.strokeText(s.ch, 0, s.size * 0.03);
+  ctx.fillStyle = s.color;
+  ctx.fillText(s.ch, 0, s.size * 0.03);
+  ctx.restore();
+}
+
+/* five-point star path centred on the current origin */
+function caStarPath(ctx, r) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const rr = i % 2 === 0 ? r : r * 0.45;
+    const a = (Math.PI / 5) * i - Math.PI / 2;
+    const px = Math.cos(a) * rr;
+    const py = Math.sin(a) * rr;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+}
+
+/* one catch burst: expanding ring → warm flash (targets) → spark shower →
+   spinning stars → floating "+10" / "−10" score popup */
+function caDrawCatchFx(ctx, fx) {
+  const t = fx.t;
+  if (t < 0.45) {
+    const e = t / 0.45;
+    ctx.beginPath();
+    ctx.arc(fx.x, fx.y, 12 + e * (fx.isTarget ? 76 : 46), 0, Math.PI * 2);
+    ctx.lineWidth = 6 * (1 - e) + 1;
+    ctx.strokeStyle = "rgba(" + fx.ring + ", " + (0.75 * (1 - e)).toFixed(3) + ")";
+    ctx.stroke();
+  }
+  if (fx.isTarget && t < 0.18) {
+    const e = t / 0.18;
+    const g = ctx.createRadialGradient(fx.x, fx.y, 2, fx.x, fx.y, 48);
+    g.addColorStop(0, "rgba(255, 246, 195, " + (0.9 * (1 - e)).toFixed(3) + ")");
+    g.addColorStop(1, "rgba(255, 214, 90, 0)");
+    ctx.beginPath();
+    ctx.arc(fx.x, fx.y, 48, 0, Math.PI * 2);
+    ctx.fillStyle = g;
+    ctx.fill();
+  }
+  for (const p of fx.parts) {
+    const a = Math.max(0, p.life / p.max);
+    ctx.globalAlpha = a;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r * (0.5 + a * 0.5), 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  for (const st of fx.stars) {
+    const a = Math.max(0, st.life / st.max);
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.translate(st.x, st.y);
+    ctx.rotate(st.rot);
+    caStarPath(ctx, st.r * (0.6 + a * 0.4));
+    ctx.fillStyle = st.color;
+    ctx.fill();
+    ctx.restore();
+  }
+  if (t < 0.95) {
+    const e = t / 0.95;
+    const alpha = e < 0.6 ? 1 : 1 - (e - 0.6) / 0.4;
+    ctx.globalAlpha = Math.max(0, alpha);
+    ctx.font = "800 " + (fx.isTarget ? 26 : 21) + "px " + CA_FONT;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.strokeText(fx.points, fx.x, fx.y - 28 - e * 52);
+    ctx.fillStyle = fx.textColor;
+    ctx.fillText(fx.points, fx.x, fx.y - 28 - e * 52);
+    ctx.globalAlpha = 1;
+  }
 }
 
 /* Hand-drawn cartoon basket: woven trapezoid + glossy rim + soft ground
@@ -913,6 +1109,16 @@ function caDrawBasket(ctx, run, W, H) {
   ctx.ellipse(-topW * 0.18, rimY - h * 0.05, topW * 0.22, h * 0.045, -0.15, 0, Math.PI * 2);
   ctx.fillStyle = "rgba(255, 240, 214, 0.55)";
   ctx.fill();
+
+  /* v90: golden catch glow around the rim right after a catch */
+  if (run.catchFx > 0) {
+    const g = Math.min(1, run.catchFx / 0.45);
+    ctx.beginPath();
+    ctx.ellipse(0, rimY, topW * 0.62, h * 0.17, 0, 0, Math.PI * 2);
+    ctx.lineWidth = Math.max(2, w * 0.035);
+    ctx.strokeStyle = "rgba(255, 214, 90, " + (0.7 * g).toFixed(3) + ")";
+    ctx.stroke();
+  }
 
   ctx.restore();
 }

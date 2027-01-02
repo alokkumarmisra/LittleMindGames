@@ -4,6 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 const { getManifest, renderIndex, renderServiceWorker } = require("../server/render");
 const { publicDir } = require("../server/config");
 
@@ -30,20 +31,15 @@ test("the rendered app contains every screen once and no duplicate element IDs",
   assert.equal(ids.length, new Set(ids).size, "Duplicate HTML element IDs found");
 });
 
+/* The registry files build GAMES through registerCategory (registry/base.js).
+   Run them in a vm and read back the real entries — no text parsing, so the
+   factory's derivations and load-time validation are what the test exercises. */
 function readGames() {
-  const catalogFiles = manifest.scripts.filter((file) =>
-    file.startsWith("js/games/registry/") && !file.endsWith("/base.js")
-  );
+  const catalogFiles = manifest.scripts.filter((file) => file.startsWith("js/games/registry/"));
   const source = catalogFiles.map(readPublic).join("\n");
-  return source.split(/\r?\n/)
-    .filter((line) => line.includes("{ key: \""))
-    .map((line) => ({
-      key: line.match(/key: "([^"]+)"/)[1],
-      mode: line.match(/mode: "([^"]+)"/)[1],
-      screen: line.match(/screen: "([^"]+)"/)[1],
-      starter: line.match(/starter: "([^"]+)"/)[1],
-      category: line.match(/category: "([^"]+)"/)[1],
-    }));
+  const context = { console };
+  vm.runInNewContext(source + "\n;globalThis.__games = GAMES;", context);
+  return context.__games;
 }
 
 test("game catalogs contain 180 unique games, 30 per category", () => {

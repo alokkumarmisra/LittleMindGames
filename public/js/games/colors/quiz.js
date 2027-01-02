@@ -3,9 +3,8 @@
    COLOR — 16 new games (c2-*)
    ============================================================ */
 function startC2Name() { quizStart({ mode: "c2-name", title: "Color Name", hint: "Tap the color that matches the name!", winTitle: "Color name champ! 🎨", gen() {
-  const [name, hex] = pick(COLORS);
-  const others = pickFrom(COLORS.filter((x) => x[0] !== name), 2);
-  return { prompt: "Tap the color: " + name, stage: '<div class="qbig">' + name + "</div>", options: shuffle([name, ...others.map((x) => x[0])]).map((n) => qOpt(n, n, { style: "background:" + colorName(n) + ";font-weight:700" })), correct: name, speak: "Tap the color " + name };
+  const [name] = pick(COLORS);
+  return { prompt: "Tap the color: " + name, stage: '<div class="qbig">' + name + "</div>", options: buildDistractors(name, COLOR_NAMES, 2).map((n) => qOpt(n, n, { style: "background:" + colorName(n) + ";font-weight:700" })), correct: name, speak: "Tap the color " + name };
 }}); }
 function startC2What() { quizStart({ mode: "c2-what", title: "What Color?", hint: "What color is the big swatch?", winTitle: "Color spotter! 👀", gen() {
   const [name, hex] = pick(COLORS);
@@ -13,8 +12,7 @@ function startC2What() { quizStart({ mode: "c2-what", title: "What Color?", hint
 }}); }
 function startC2Mix2() { quizStart({ mode: "c2-mix2", title: "Mix It Up", hint: "Which color do you get by mixing?", winTitle: "Mixing master! 🖌️", gen() {
   const [a, b, c] = pick(Q_MIXES);
-  const others = pickFrom(COLORS.map((x) => x[0]).filter((x) => x !== c), 2);
-  return { prompt: "Mix " + a + " + " + b + " = ?", stage: '<div class="qbig">' + a + " + " + b + "</div>", options: wordOpts(c, [c, ...others], 3), correct: c, speak: "Mix " + a + " and " + b + ". What color do you get?" };
+  return { prompt: "Mix " + a + " + " + b + " = ?", stage: '<div class="qbig">' + a + " + " + b + "</div>", options: wordOpts(c, COLOR_NAMES, 3), correct: c, speak: "Mix " + a + " and " + b + ". What color do you get?" };
 }}); }
 function startC2Rainbow2() { quizStart({ mode: "c2-rainbow2", title: "Rainbow Colors", hint: "What color comes next in the rainbow?", winTitle: "Rainbow ranger! 🌈", gen() {
   const idx = ri(0, 5), correct = Q_RAINBOW[idx + 1];
@@ -36,29 +34,24 @@ function startCBright() { quizStart({ mode: "c2-bright", title: "Bright or Dark"
 }}); }
 function startC2Object() { quizStart({ mode: "c2-object", title: "Object Colors", hint: "What color is the object?", winTitle: "Object color expert! 🎯", gen() {
   const [obj, color] = pick(Q_COLOR_OBJECTS);
-  const others = pickFrom(COLORS.map((x) => x[0]).filter((x) => x !== color), 2);
-  return { prompt: "What color is a " + obj + "?", stage: '<div class="qbig">' + obj + "</div>", options: wordOpts(color, [color, ...others], 3), correct: color, speak: "What color is a " + obj + "?" };
+  return { prompt: "What color is a " + obj + "?", stage: '<div class="qbig">' + obj + "</div>", options: wordOpts(color, COLOR_NAMES, 3), correct: color, speak: "What color is a " + obj + "?" };
 }}); }
 function startC2Animal() { quizStart({ mode: "c2-animal", title: "Animal Colors", hint: "What color is the animal?", winTitle: "Animal color ace! 🦁", gen() {
   const data = [["Lion", "Orange"], ["Penguin", "Black"], ["Frog", "Green"], ["Butterfly", "Purple"], ["Panda", "Black"], ["Parrot", "Green"]];
   const [animal, color] = pick(data);
-  const others = pickFrom(COLORS.map((x) => x[0]).filter((x) => x !== color), 2);
-  return { prompt: "What color is a " + animal + "?", stage: '<div class="qbig">' + animal + "</div>", options: wordOpts(color, [color, ...others], 3), correct: color, speak: "What color is a " + animal + "?" };
+  return { prompt: "What color is a " + animal + "?", stage: '<div class="qbig">' + animal + "</div>", options: wordOpts(color, COLOR_NAMES, 3), correct: color, speak: "What color is a " + animal + "?" };
 }}); }
 function startCNature() { quizStart({ mode: "c2-nature", title: "Nature Colors", hint: "Colors you see in nature!", winTitle: "Nature color pro! 🌿", gen() {
   const [obj, color] = pick([["Grass", "Green"], ["Sky", "Blue"], ["Sun", "Yellow"], ["Ocean", "Blue"], ["Leaf", "Green"], ["Snow", "White"]]);
-  const others = pickFrom(COLORS.map((x) => x[0]).filter((x) => x !== color), 2);
-  return { prompt: "What color is " + obj.toLowerCase() + "?", stage: '<div class="qbig">' + obj + "</div>", options: wordOpts(color, [color, ...others], 3), correct: color, speak: "What color is " + obj.toLowerCase() + "?" };
+  return { prompt: "What color is " + obj.toLowerCase() + "?", stage: '<div class="qbig">' + obj + "</div>", options: wordOpts(color, COLOR_NAMES, 3), correct: color, speak: "What color is " + obj.toLowerCase() + "?" };
 }}); }
 function startCClothing() { quizStart({ mode: "c2-clothing", title: "Clothing Colors", hint: "What color are the clothes?", winTitle: "Fashion color star! 👕", gen() {
   const [item, color] = pick([["Jeans", "Blue"], ["T-Shirt", "Red"], ["Shirt", "White"], ["Shorts", "Green"], ["Dress", "Pink"], ["Cap", "Orange"]]);
-  const others = pickFrom(COLORS.map((x) => x[0]).filter((x) => x !== color), 2);
-  return { prompt: "What color are " + item.toLowerCase() + "?", stage: '<div class="qbig">' + item + "</div>", options: wordOpts(color, [color, ...others], 3), correct: color, speak: "What color are " + item.toLowerCase() + "?" };
+  return { prompt: "What color are " + item.toLowerCase() + "?", stage: '<div class="qbig">' + item + "</div>", options: wordOpts(color, COLOR_NAMES, 3), correct: color, speak: "What color are " + item.toLowerCase() + "?" };
 }}); }
 function startCFoodColor() { quizStart({ mode: "c2-foodc", title: "Food Colors", hint: "What color is the food?", winTitle: "Food color finder! 🍎", gen() {
   const [food, color] = pick([["Apple", "Red"], ["Banana", "Yellow"], ["Carrot", "Orange"], ["Grape", "Purple"], ["Lemon", "Yellow"], ["Chocolate", "Brown"]]);
-  const others = pickFrom(COLORS.map((x) => x[0]).filter((x) => x !== color), 2);
-  return { prompt: "What color is a " + food.toLowerCase() + "?", stage: '<div class="qbig">' + food + "</div>", options: wordOpts(color, [color, ...others], 3), correct: color, speak: "What color is a " + food.toLowerCase() + "?" };
+  return { prompt: "What color is a " + food.toLowerCase() + "?", stage: '<div class="qbig">' + food + "</div>", options: wordOpts(color, COLOR_NAMES, 3), correct: color, speak: "What color is a " + food.toLowerCase() + "?" };
 }}); }
 function startCShapeColor() { quizStart({ mode: "c2-shape", title: "Shape Colors", hint: "Which shape has the color you hear?", winTitle: "Shape color master! 🔶", gen() {
   const names = ["Circle", "Square", "Triangle", "Star"];

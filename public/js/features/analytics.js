@@ -1,17 +1,16 @@
 "use strict";
-/* analytics.js — Google Tag Manager dataLayer tracking for the single-page app.
-   Load AFTER navigation.js, effects.js and daily-adventure.js (it wraps show,
+/* analytics.js — Google Analytics 4 (GA4) tracking for the single-page app,
+   sent directly through gtag.js (measurement ID G-86NHMM55TQ, stream "Little
+   Mind Game"). Load AFTER navigation.js, effects.js and daily-adventure.js (it wraps show,
    addStar and winGame) and BEFORE bootstrap.js (so the very first show() is
    already tracked).
 
-   Tracking is ALWAYS ON: analytics.js injects the GTM container on every page
-   load and push() sends every event unconditionally. The dataLayer stub in
-   app-shell.html is harmless offline and lets events queue until the container
-   script arrives.
+   Tracking is ALWAYS ON: app-shell.html loads gtag.js and push() sends every
+   event unconditionally. The dataLayer stub in app-shell.html queues gtag
+   commands harmlessly offline until the script arrives, so nothing is lost.
    Because every "page" here is a div that show() swaps in place, the browser
-   never navigates and GTM sees no page views on its own — this module pushes
-   one event per view/game action so the GTM/GA4 container gets complete
-   tracking:
+   never navigates and GA4 sees no page views on its own — this module sends
+   one event per view/game action so the GA4 property gets complete tracking:
 
      page_view    every screen the child lands on (screen id/title, game,
                   category, page_location hash)
@@ -22,10 +21,10 @@
      page_hide    tab/app backgrounded or closed (stay time so far)
 
    No personal data is ever sent — screen ids, game keys and durations only.
-   If the GTM snippet is missing (dataLayer undefined) this module stays
+   If the dataLayer stub is missing (e.g. in tests) this module stays
    completely silent, so the app never breaks because of analytics. */
-/* No-op stub — replaced inside the IIFE below when GTM is present, so
-   ARCADE_SHELL.awardHub can always call window.trackArcadeWin (the six arcade
+/* No-op stub — replaced inside the IIFE below, so ARCADE_SHELL.awardHub can
+   always call window.trackArcadeWin (the six arcade
    games finish on their own win cards, so winGame — and with it the game_win
    event — never fires for them). */
 window.trackArcadeWin = function () {};
@@ -33,25 +32,22 @@ window.trackArcadeWin = function () {};
 (function () {
   if (typeof window.dataLayer === "undefined") return;
 
+  /* Send one event to GA4 through gtag(). gtag() (defined in app-shell.html)
+     queues the command in dataLayer and the gtag.js library flushes it once
+     loaded — so events fired before the script arrives are kept, not lost.
+     Falls back to a plain dataLayer push if gtag is somehow unavailable. */
   function push(obj) {
-    try { window.dataLayer.push(obj); } catch (e) { /* never break the app */ }
-  }
-
-  /* The GTM container tag, injected on every page load (bootstrap calls this
-     once at startup; the guard keeps a second call from double-loading). */
-  const GTM_ID = "GTM-W3QBHLXG";
-  function injectGtmContainer() {
-    if (window.__gtmLoaded) return;
-    window.__gtmLoaded = true;
     try {
-      window.dataLayer.push(["js", new Date()]);
-      const s = document.createElement("script");
-      s.async = true;
-      s.src = "https://www.googletagmanager.com/gtm.js?id=" + GTM_ID;
-      document.head.appendChild(s);
+      if (typeof gtag === "function") {
+        const params = Object.assign({}, obj);
+        const name = params.event;
+        delete params.event;
+        gtag("event", name, params);
+      } else {
+        window.dataLayer.push(obj);
+      }
     } catch (e) { /* never break the app */ }
   }
-  window.injectGtmContainer = injectGtmContainer;
 
   const now = () => (window.performance && performance.now) ? performance.now() : Date.now();
 

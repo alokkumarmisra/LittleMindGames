@@ -89,22 +89,26 @@ test("GTM dataLayer tracking: views, games, stars, wins and stay time", async ()
 
   const dl = () => window.dataLayer;
   assert.ok(Array.isArray(dl()) && dl().length, "dataLayer exists and received events");
-  const events = (name) => dl().filter((e) => e && e.event === name);
+  /* Events arrive as gtag commands pushed by the gtag() stub — the `arguments`
+     object ['event', name, params] (an Arguments, not a real Array), exactly as
+     Google's official snippet produces and gtag.js consumes. */
+  const events = (name) => dl().filter((e) => e && e[0] === "event" && e[1] === name);
+  const P = (cmd) => cmd[2] || {};
 
   /* 1. boot view */
   const boot = events("page_view");
   assert.ok(boot.length >= 1, "page_view pushed on boot");
-  assert.equal(boot[0].screen_id, "screen-welcome");
-  assert.ok(boot[0].page_location.includes("#welcome"));
+  assert.equal(P(boot[0]).screen_id, "screen-welcome");
+  assert.ok(P(boot[0]).page_location.includes("#welcome"));
 
   /* 2. navigation pushes screen_exit (with stay time) + page_view */
   window.show("screen-home");
   await sleep(30);
   const exits = events("screen_exit");
   assert.ok(exits.length >= 1, "screen_exit pushed when leaving a screen");
-  assert.equal(exits[0].screen_id, "screen-welcome");
-  assert.equal(typeof exits[0].ms_on_screen, "number");
-  const homeViews = events("page_view").filter((e) => e.screen_id === "screen-home");
+  assert.equal(P(exits[0]).screen_id, "screen-welcome");
+  assert.equal(typeof P(exits[0]).ms_on_screen, "number");
+  const homeViews = events("page_view").filter((e) => P(e).screen_id === "screen-home");
   assert.ok(homeViews.length >= 1, "page_view pushed for screen-home");
 
   /* 3. category screen + game start via a real starter */
@@ -117,8 +121,8 @@ test("GTM dataLayer tracking: views, games, stars, wins and stay time", async ()
   await sleep(60);
   const starts = events("game_start");
   assert.ok(starts.length >= 1, "game_start pushed when a game begins");
-  assert.equal(starts[0].game_key, game.key);
-  assert.equal(starts[0].category, "numbers");
+  assert.equal(P(starts[0]).game_key, game.key);
+  assert.equal(P(starts[0]).category, "numbers");
   assert.ok(document.getElementById(game.screen).classList.contains("active"));
 
   /* 4. a star pushes star_earned */
@@ -127,15 +131,15 @@ test("GTM dataLayer tracking: views, games, stars, wins and stay time", async ()
   await sleep(20);
   assert.ok(events("star_earned").length > starsBefore, "star_earned pushed");
   const lastStar = events("star_earned").slice(-1)[0];
-  assert.equal(lastStar.game_key, game.key);
+  assert.equal(P(lastStar).game_key, game.key);
 
   /* 5. winning pushes game_win with the right game + duration */
   window.winGame("Great job!", "test");
   await sleep(30);
   const wins = events("game_win");
   assert.ok(wins.length >= 1, "game_win pushed");
-  assert.equal(wins[0].game_key, game.key);
-  assert.ok(wins[0].ms_in_game >= 0);
+  assert.equal(P(wins[0]).game_key, game.key);
+  assert.ok(P(wins[0]).ms_in_game >= 0);
 
   /* 6. backgrounding the tab flushes stay time (page_hide) */
   Object.defineProperty(document, "hidden", { value: true, configurable: true });
@@ -143,7 +147,7 @@ test("GTM dataLayer tracking: views, games, stars, wins and stay time", async ()
   await sleep(20);
   const hides = events("page_hide");
   assert.ok(hides.length >= 1, "page_hide pushed when tab hidden");
-  assert.equal(typeof hides[hides.length - 1].ms_on_screen, "number");
+  assert.equal(typeof P(hides[hides.length - 1]).ms_on_screen, "number");
 
   /* 7. analytics never breaks the app: no script errors */
   assert.deepEqual(errors, [], "no script errors while analytics runs");
@@ -151,11 +155,11 @@ test("GTM dataLayer tracking: views, games, stars, wins and stay time", async ()
   dom.window.close();
 });
 
-test("analytics stays silent when the GTM snippet is absent", async () => {
+test("analytics stays silent when the GA snippet is absent", async () => {
   const manifest = getManifest();
   let page = renderIndex();
-  /* strip the GTM tag + dataLayer bootstrap so dataLayer is undefined */
-  page = page.replace(/<!-- Google Tag Manager -->[\s\S]*?<!-- End Google Tag Manager -->/, "");
+  /* strip the GA snippet + dataLayer bootstrap so dataLayer is undefined */
+  page = page.replace(/<!-- Google Analytics[\s\S]*?<!-- End Google Analytics -->/, "");
   for (const f of manifest.scripts.filter((f) => f.endsWith(".js") && !f.startsWith("vendor/"))) {
     const code = fs.readFileSync(path.join(publicDir, f), "utf8");
     const esc = f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -187,7 +191,7 @@ test("analytics stays silent when the GTM snippet is absent", async () => {
     },
   });
   await sleep(120);
-  assert.equal(dom.window.dataLayer, undefined, "no dataLayer without GTM");
+  assert.equal(dom.window.dataLayer, undefined, "no dataLayer without the GA snippet");
   /* the app itself must still boot and navigate fine */
   dom.window.show("screen-home");
   await sleep(20);

@@ -3,9 +3,6 @@
    INIT: restore saved progress, sync toggles, enable offline PWA
    ============================================================ */
 loadProgress();
-/* Analytics: inject the GTM container on every load (defined by analytics.js;
-   silent when the GTM stub was stripped, e.g. in tests). */
-if (typeof injectGtmContainer === "function") injectGtmContainer();
 syncSoundBtns();
 syncMusicBtns();
 initHistory();

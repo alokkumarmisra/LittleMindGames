@@ -166,9 +166,18 @@ function updateStars() {
   const fill = $("cert-progress-fill");
   if (fill) fill.style.width = Math.min(100, (stars / CERT_STAR_GOAL) * 100) + "%";
   const label = $("cert-progress-label");
-  if (label) label.textContent = stars >= CERT_STAR_GOAL
-    ? "🎉 Your certificate is ready — tap My Certificate!"
-    : `${stars} / ${CERT_STAR_GOAL} stars — ${CERT_STAR_GOAL - stars} more for your certificate!`;
+  if (label) {
+    if (stars < CERT_STAR_GOAL) {
+      label.textContent = `${stars} / ${CERT_STAR_GOAL} stars — ${CERT_STAR_GOAL - stars} more for your certificate!`;
+    } else {
+      /* Reward economy: past the unlock the label becomes the rank ladder's
+         next step instead of repeating "certificate ready" forever. */
+      const rk = certRank();
+      label.textContent = rk.next
+        ? `${rk.cur.emoji} ${rk.cur.name}! Certificate ready — ${rk.next.min - stars} more for ${rk.next.emoji} ${rk.next.name}!`
+        : `${rk.cur.emoji} Gold Star Champion! Certificate ready — you're at the top! 🌟`;
+    }
+  }
 }
 
 /* Home = the Welcome screen (top of the app). LET'S START goes to Categories.

@@ -33,10 +33,13 @@ function burstSparkles(x, y, n = 12) {
   }
 }
 
-function addStar(e) {
+function addStar(e, opts) {
   stars++;
+  /* opts.bonus: celebration stars (the Daily Hero bonus) join the lifetime
+     total but must NOT inflate per-game progress — gameProgress drives the
+     skill path's done-count and Next-game pick (class-paths.js). */
   const activeScreen = document.querySelector(".screen.active");
-  if (activeScreen && activeScreen.classList.contains("game")) {
+  if (!(opts && opts.bonus) && activeScreen && activeScreen.classList.contains("game")) {
     /* Quiz games share screen-quiz: track progress by mode, not screen id */
     const gid = (mode && typeof QUIZ_CATEGORY !== "undefined" && QUIZ_CATEGORY[mode]) ? mode : activeScreen.id;
     gameProgress[gid] = Math.min(GAME_PROGRESS_MAX, (gameProgress[gid] || 0) + 1);

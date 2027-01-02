@@ -189,6 +189,17 @@
     75% { transform: translateX(-8px); }
   }
 
+  /* Reward economy: staged error-assist on the shared quiz screen (see
+     quiz-engine.js). A faded option is disabled in JS; the glow is a static
+     outline + one-shot pop-in, so reduced-motion users still see it. */
+  .opt.opt-dim { opacity: .3; pointer-events: none; }
+  .opt.opt-glow {
+    outline: 4px solid #FFD54A;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 9px rgba(255, 213, 74, .35), 0 9px 0 rgba(0,0,0,0.2), 0 14px 24px rgba(0,0,0,0.22), inset 0 3px 6px rgba(255,255,255,0.55), inset 0 -6px 10px rgba(0,0,0,0.12);
+    animation: pop-in 0.35s ease;
+  }
+
   .feedback {
     min-height: clamp(40px, 8vw, 56px);
     font-size: clamp(20px, 4.8vw, 38px);

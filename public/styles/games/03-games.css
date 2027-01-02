@@ -1344,6 +1344,13 @@
     color: #8a7a5a;
     letter-spacing: 2px;
     text-transform: uppercase;
+    margin-bottom: clamp(6px, 1.5vw, 10px);
+  }
+  /* Reward economy: the child's current rank on the printable certificate */
+  .cert-rank {
+    font-size: clamp(15px, 3.4vw, 22px);
+    font-weight: 800;
+    color: #7a3fd0;
     margin-bottom: clamp(12px, 3vw, 22px);
   }
   .cert-to {

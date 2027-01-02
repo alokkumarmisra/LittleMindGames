@@ -141,6 +141,11 @@ function winGame(title, sub) {
      when THIS win recorded a completion (replays and non-daily wins stay
      generic, even with 3/3 already done). */
   const dailyAllDone = !!dailyJustRecorded && (dailyDone[dailyKey()] || 0) >= 3;
+  /* Reward economy: 3/3 now pays a concrete +3 "Daily Hero" bonus — the
+     streak used to celebrate with words only. bonus:true keeps it out of
+     per-game progress (skill path). Fires once per day: replays and
+     non-daily wins get dailyJustRecorded = false. */
+  if (dailyAllDone) addStar(null, { bonus: true });
   sndFanfare();
   burstConfetti(160);
   $("win-title").textContent = title;
@@ -148,7 +153,7 @@ function winGame(title, sub) {
      celebration on the win screen — the streak used to confer nothing at
      the exact moment it completed. (dailyStreak() already counts today.) */
   $("win-sub").textContent = dailyAllDone
-    ? sub + " \u{1F389} All 3 daily games done — " + dailyStreak() + "-day streak!"
+    ? sub + " \u{1F389} All 3 daily games done — " + dailyStreak() + "-day streak! \u{1F381} +3 bonus stars!"
     : sub;
   const gen = navGeneration;
   /* Speak AFTER show() — show() calls speechSynthesis.cancel(), so an
@@ -157,7 +162,7 @@ function winGame(title, sub) {
     if (gen !== navGeneration) return;
     show("screen-win"); startStarPop();
     speak(dailyAllDone
-      ? "Hooray! You finished all three daily games! " + dailyStreak() + " day streak!"
+      ? "Hooray! You finished all three daily games! " + dailyStreak() + " day streak! Plus a daily hero bonus of three stars!"
       : "Hooray! You did it!");
   }, 500);
 }

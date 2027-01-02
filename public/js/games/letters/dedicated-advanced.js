@@ -137,6 +137,9 @@ function startAbcOrder() {
     grid.appendChild(t);
   });
   show("screen-abcorder");
+  /* Tier-2 fix: the round-1 prompt was never spoken — the per-tap speech
+     only starts after the first correct tile. Mirror Numbers in Order. */
+  speak("Find letter A");
 }
 
 function tapAbcTile(letter, tile, e) {

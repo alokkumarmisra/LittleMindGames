@@ -83,7 +83,9 @@ function startGame(cfg) {
   mode = cfg.mode;
   if (cfg.reset) cfg.reset();
   cfg.next();
-  show(cfg.screen);
+  /* keepSpeech: cfg.next() may have spoken round 1's prompt already —
+     show() must not cancel it (see navigation.js). */
+  show(cfg.screen, { keepSpeech: true });
 }
 
 /* One answer skeleton for the dedicated round-based games (Phase 3): the

@@ -4,6 +4,9 @@
    ============================================================ */
 let memFirst = null, memLock = false, memPairs = 0;
 const MEM_PAIRS = 8;
+/* Tier-2 fix: name the matched animal out loud — vocabulary building for
+   pre-readers, same pattern as the colour memory game ("Yes! Red matches!"). */
+const MEM_NAMES = { "🐶": "Dog", "🐱": "Cat", "🐰": "Rabbit", "🦊": "Fox", "🐼": "Panda", "🐸": "Frog", "🦁": "Lion", "🐷": "Pig" };
 
 function startMemory() {
   ensureAudio(); sndPop();
@@ -28,6 +31,7 @@ function startMemory() {
     grid.appendChild(card);
   });
   show("screen-memory");
+  speak("Find the matching pairs!");
 }
 
 function flipCard(card) {
@@ -55,6 +59,7 @@ function flipCard(card) {
       addStar();
       memPairs++;
       yayFb("mem-fb", pick(["A pair! 💕","Match! 🎉","Great eyes! 👀","You found it! ⭐"]));
+      speak(`Match! ${MEM_NAMES[first.dataset.emoji] || "Great eyes!"}`);
       memLock = false;
       if (memPairs === MEM_PAIRS) {
         later(() => {
@@ -68,6 +73,7 @@ function flipCard(card) {
       second.classList.remove("flipped");
       memLock = false;
     }, 900);
+    speak("No match! Try again!");
   }
 }
 
@@ -203,6 +209,7 @@ function nextLogic() {
     : lgRound >= 7
       ? "The train is going UP. What comes next? 🚂"
       : "What comes next in the train? 🚂";
+  speak(down ? "The train is going down. What comes next?" : "What comes next in the train?");
 
   // distractors: nearby numbers that are NOT already on the train and
   // NOT the answer (a distractor equal to a train number confuses kids)
@@ -221,7 +228,7 @@ function nextLogic() {
 }
 
 function answerLogic(num, btn, e) {
-  answerTap({ fb: "lg-fb", okMsg: pick(PRAISE), wrongMsg: "Say the numbers out loud. How much does each hop add? 🗣️",
+  answerTap({ fb: "lg-fb", okMsg: pick(PRAISE), wrongMsg: "Say the numbers out loud. How much does each hop add? 🗣️", speakOk: `${lgAnswer}!`,
     reveal() { const q = document.querySelector("#lg-row .q"); if (q) { q.classList.remove("q"); q.textContent = lgAnswer; } },
     delay: 1300,
     advance: () => { lgRound++; lgRound > LG_ROUNDS ? winGame("Logic train completed! 🎊", winSub("Big brain alert! 🧠")) : nextLogic(); } },

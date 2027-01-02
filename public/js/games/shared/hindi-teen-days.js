@@ -91,6 +91,7 @@ function nextTeen() {
   clearFb("tn-fb");
   $("tn-round").textContent = `Round ${tnRound} / ${TN_ROUNDS}`;
   $("tn-prompt").textContent = "One full box means 10! How many in all? 👇";
+  speak("One full box means 10! How many in all?");
 
   // extra = 1..10  →  total = 11..20
   const extra = 1 + ((Math.random() * 10) | 0); /* 1..10 → totals 11..20 */

@@ -111,7 +111,12 @@ function show(id, opts) {
   // clear transient reward particles so nothing floats over the next screen
   qsa(".fly-star, .sparkle").forEach(el => el.remove());
   if (id !== "screen-win") { stopConfetti(); stopStarPop(); }
-  if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  /* Tier-2 fix: keepSpeech lets startGame's round-1 prompt survive this
+     cancel — startGame renders (and speaks) BEFORE show() runs, so without
+     the flag every dedicated game's first spoken prompt was cut off an
+     instant after it started. Safe: speak() cancels any previous utterance
+     itself (voice.js), so no stale audio can leak through. */
+  if (window.speechSynthesis && !(opts && opts.keepSpeech)) { try { window.speechSynthesis.cancel(); } catch (e) {} }
   window.scrollTo(0, 0);
   target.scrollTop = 0; /* scrollable screens scroll internally, not the document */
   updateSerialBadge(id);

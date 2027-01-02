@@ -13,14 +13,14 @@ function ensureAudio() {
 }
 
 function tone(freq, start, dur, type = "sine", vol = 0.25) {
-  if (!audioCtx || !soundOn) return;
+  if (!audioCtx || !soundOn || volumeLevel <= 0) return;
   const t0 = audioCtx.currentTime + start;
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
   osc.type = type;
   osc.frequency.setValueAtTime(freq, t0);
   gain.gain.setValueAtTime(0.0001, t0);
-  gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
+  gain.gain.exponentialRampToValueAtTime(vol * volumeLevel, t0 + 0.02);
   gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
   osc.connect(gain).connect(audioCtx.destination);
   osc.start(t0);
@@ -70,7 +70,7 @@ function ensureMusicBus() {
   if (!audioCtx) return;
   if (!musicGain) {
     musicGain = audioCtx.createGain();
-    musicGain.gain.value = musicOn ? 1 : 0;
+    musicGain.gain.value = musicOn ? volumeLevel : 0;
     musicGain.connect(audioCtx.destination);
   }
 }
@@ -164,10 +164,20 @@ function toggleMusicBtn() {
   musicOn = !musicOn;
   syncMusicBtns();
   ensureMusicBus();
-  if (musicGain) musicGain.gain.value = musicOn ? 1 : 0;
+  if (musicGain) musicGain.gain.value = musicOn ? volumeLevel : 0;
   if (musicOn) updateMusicForScreen();  // resume current screen's track
   else stopMusic();
   saveProgress();
+}
+
+/* Master volume (grown-ups panel): scales SFX + music + speech together.
+   soundOn/musicOn remain the individual on/off toggles. */
+function setVolume(v) {
+  volumeLevel = Math.min(1, Math.max(0, Number(v) || 0));
+  if (musicGain) musicGain.gain.value = musicOn ? volumeLevel : 0;
+  if (volumeLevel <= 0 && "speechSynthesis" in window) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
 }
 
 /* Background-music tracks are derived from the GAMES registry (see below). */

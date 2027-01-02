@@ -135,6 +135,7 @@ function show(id, opts) {
   try { target.querySelectorAll(".opt").forEach(inkOn); } catch (e) {}
   if (fromHistory) lastHistoryView = id;
   else syncHistory(id);
+  checkBreak(); /* grown-ups screen-time limit (no-op while the limit is off) */
 }
 
 /* Delayed game callbacks are cancelled automatically if the child navigates

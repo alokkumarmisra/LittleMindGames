@@ -23,7 +23,7 @@ test("every manifest asset and screen partial exists", () => {
 });
 
 test("the rendered app contains every screen once and no duplicate element IDs", () => {
-  assert.equal(manifest.screens.length, 90);
+  assert.equal(manifest.screens.length, 91); /* 90 + screen-grownups (For Grown-Ups panel) */
   for (const screen of manifest.screens) {
     assert.equal(html.split(`id="${screen.id}"`).length - 1, 1, `Screen rendered incorrectly: ${screen.id}`);
   }

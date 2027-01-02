@@ -1,0 +1,67 @@
+<div class="screen scrollable grownup-screen" id="screen-grownups">
+  <div class="topbar no-print">
+    <button class="nav-btn back-btn" onclick="goHome()" aria-label="Go home"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-label">Home</span></button>
+    <span>For Grown-Ups</span>
+    <span class="topbar-right">
+      <span class="stars" title="Total stars">⭐ <span class="star-count">0</span></span>
+    </span>
+  </div>
+  <div class="grownup-inner">
+    <h2 class="more-title"><span aria-hidden="true">🔒</span> For Grown-Ups</h2>
+    <p class="grownup-sub">Play stats, screen-time limits and privacy — everything here is stored only on this device.</p>
+
+    <section class="more-card" aria-labelledby="gu-stats-title">
+      <h3 class="more-card-title" id="gu-stats-title">📊 Play Stats</h3>
+      <dl class="gu-stats">
+        <div><dt>Stars collected</dt><dd id="gu-stars">0</dd></div>
+        <div><dt>Games completed</dt><dd id="gu-games">0</dd></div>
+        <div><dt>Daily streak</dt><dd id="gu-streak">0</dd></div>
+        <div><dt>Total play time</dt><dd id="gu-total-time">0 sec</dd></div>
+        <div><dt>Played today</dt><dd id="gu-today-time">0 sec</dd></div>
+      </dl>
+      <p class="gu-note">Play time counts only while the app is open and visible. Nothing is uploaded anywhere — these numbers never leave this device.</p>
+    </section>
+
+    <section class="more-card" aria-labelledby="gu-limit-title">
+      <h3 class="more-card-title" id="gu-limit-title">⏰ Screen-Time Limit</h3>
+      <label class="gu-row" for="gu-limit">Daily limit
+        <select id="gu-limit" onchange="setDailyLimit(this.value)">
+          <option value="0">Off</option>
+          <option value="30">30 minutes</option>
+          <option value="45">45 minutes</option>
+          <option value="60">60 minutes</option>
+          <option value="90">90 minutes</option>
+        </select>
+      </label>
+      <p class="gu-note">When the limit is reached, a gentle break screen appears. You can lift or raise the limit here at any time — the break screen has a Grown-Ups button too.</p>
+    </section>
+
+    <section class="more-card" aria-labelledby="gu-vol-title">
+      <h3 class="more-card-title" id="gu-vol-title">🔊 Volume</h3>
+      <label class="gu-row" for="gu-volume">Master volume
+        <input type="range" id="gu-volume" min="0" max="100" step="5" value="100"
+               oninput="guVolumeInput(this)" onchange="saveProgress(); sndPop();"
+               aria-label="Master volume percentage">
+        <span id="gu-volume-label">100%</span>
+      </label>
+      <p class="gu-note">Controls sound effects, music and the helper voice together. The Sound and Music buttons still switch each off individually.</p>
+    </section>
+
+    <section class="more-card" aria-labelledby="gu-consent-title">
+      <h3 class="more-card-title" id="gu-consent-title">📈 Usage Data</h3>
+      <label class="gu-row gu-consent-row" for="gu-consent">
+        <input type="checkbox" id="gu-consent" onchange="setAnalyticsConsent(this.checked)">
+        <span>Share anonymous usage data</span>
+      </label>
+      <p class="gu-note">Off by default. When on, the app reports which screens and games were used and for how long (no names, no personal data) to help improve Little Mind Games. Turning it off stops reporting immediately.</p>
+    </section>
+
+    <section class="more-card gu-danger" aria-labelledby="gu-reset-title">
+      <h3 class="more-card-title" id="gu-reset-title">🔄 Start Fresh</h3>
+      <p class="gu-note">Resetting erases stars, completed games, certificate progress and the settings above (volume, limit, usage-data consent). The usual 3-second hold confirms it.</p>
+      <div class="button-container">
+        <button type="button" class="parent-reset" onclick="resetProgress()">🔒 Reset all progress</button>
+      </div>
+    </section>
+  </div>
+</div>

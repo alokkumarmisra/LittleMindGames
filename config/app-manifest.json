@@ -382,6 +382,10 @@
       "partial": "screens/features/more.html"
     },
     {
+      "id": "screen-grownups",
+      "partial": "screens/features/grownups.html"
+    },
+    {
       "id": "screen-more-games",
       "partial": "screens/features/game-zone.html"
     },

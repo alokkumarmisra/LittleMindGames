@@ -42,11 +42,22 @@ function loadProgress() {
         const today = dailyKey();
         for (const x of data.dailyRecorded) if (typeof x === "string" && x.indexOf(today + "|") === 0) dailyRecorded.add(x);
       }
+      /* Grown-ups settings: validate everything; anything invalid falls back
+         to the safe default (full volume, limit off, consent OFF). */
+      volumeLevel = Number.isFinite(data.volumeLevel) ? Math.min(1, Math.max(0, data.volumeLevel)) : 1;
+      dailyLimitMin = Number.isFinite(data.dailyLimitMin) ? Math.min(240, Math.max(0, Math.floor(data.dailyLimitMin))) : 0;
+      analyticsConsent = data.analyticsConsent === true;
+      playTotalSec = Number.isFinite(data.playTotalSec) ? Math.max(0, Math.floor(data.playTotalSec)) : 0;
+      playTodayKey = typeof data.playTodayKey === "string" ? data.playTodayKey : "";
+      playTodaySec = (playTodayKey === dailyKey() && Number.isFinite(data.playTodaySec))
+        ? Math.max(0, Math.floor(data.playTodaySec)) : 0;
+      if (playTodayKey !== dailyKey()) playTodayKey = "";
     }
   } catch (e) { /* storage unavailable or corrupted — start fresh */ }
 }
 
 function saveProgress() {
+  flushPlay(); /* keep the play-time stats honest on every save */
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       stars,
@@ -58,9 +69,35 @@ function saveProgress() {
       selectedBand,
       dailyDone,
       dailyRecorded: [...dailyRecorded],
+      volumeLevel,
+      dailyLimitMin,
+      analyticsConsent,
+      playTotalSec,
+      playTodayKey,
+      playTodaySec,
     }));
   } catch (e) { /* private mode / quota — game still works in memory */ }
 }
+
+/* ---------- local play-time tracking (grown-ups stats; never uploaded) ----------
+   Visible time only: hidden-tab stretches are not play time. Flushed on every
+   save (saveProgress calls it first), on backgrounding and on pagehide. */
+let playMark = Date.now();
+function flushPlay() {
+  const now = Date.now();
+  const sec = Math.max(0, (now - playMark) / 1000);
+  playMark = now;
+  if (document.hidden) return; /* background time is not play time */
+  playTotalSec += sec;
+  const today = dailyKey();
+  if (playTodayKey !== today) { playTodayKey = today; playTodaySec = 0; }
+  playTodaySec += sec;
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) saveProgress(); /* flush + persist when backgrounded */
+  else playMark = Date.now();
+});
+window.addEventListener("pagehide", () => saveProgress());
 
 /* ---------- parental gate (Tier-3 fix) ----------
    The old reset was protected only by window.confirm() — a single "OK" tap
@@ -70,13 +107,36 @@ function saveProgress() {
    hold completes. */
 const PG_HOLD_MS = 3000;
 let pgRaf = null, pgStart = 0;
+let pgAfter = null;  /* what the completed hold unlocks: reset OR grown-ups panel */
+let pgLabel = "Hold to Reset";
+
+/* One gate, two destinations (backlog: grown-ups panel needs the same
+   deliberate hold). The modal itself lives in app-shell.html (shell level)
+   so it works from the More screen, the panel and the break overlay alike. */
+function openParentGate(after, holdLabel, text) {
+  const gate = $("parent-gate");
+  if (!gate) { if (typeof after === "function") after(); return; } /* markup missing — never trap a parent */
+  pgAfter = typeof after === "function" ? after : null;
+  pgLabel = holdLabel || "Hold to Reset";
+  const hold = $("parent-gate-hold");
+  if (hold) {
+    hold.textContent = pgLabel;
+    hold.setAttribute("aria-label", pgLabel + " — press and hold for 3 seconds");
+  }
+  const txt = $("parent-gate-text");
+  if (txt && text) txt.textContent = text;
+  gate.hidden = false;
+  if (hold) hold.focus();
+}
 
 function resetProgress() {
-  const gate = $("parent-gate");
-  if (!gate) { doResetProgress(); return; } /* markup missing — never trap a parent */
-  gate.hidden = false;
-  const hold = $("parent-gate-hold");
-  if (hold) hold.focus();
+  openParentGate(doResetProgress, "Hold to Reset",
+    "Press and hold the button for 3 seconds to reset all stars, completed games and certificate progress. This cannot be undone.");
+}
+
+function openGrownUps() {
+  openParentGate(function () { show("screen-grownups"); renderGrownUps(); }, "Hold to Open",
+    "Press and hold for 3 seconds to open the Grown-Ups panel: play stats, screen-time limit, volume and usage-data settings.");
 }
 
 function closeParentGate() {
@@ -90,7 +150,7 @@ function pgStopHold() {
   const fill = $("parent-gate-fill");
   if (fill) fill.style.width = "0%";
   const hold = $("parent-gate-hold");
-  if (hold) hold.textContent = "Hold to Reset";
+  if (hold) hold.textContent = pgLabel;
 }
 
 function pgBeginHold() {
@@ -106,7 +166,8 @@ function pgBeginHold() {
     if (pct >= 100) {
       pgRaf = null;
       closeParentGate();
-      doResetProgress();
+      const fn = pgAfter; pgAfter = null;
+      if (fn) fn(); else doResetProgress();
       return;
     }
     pgRaf = requestAnimationFrame(step);
@@ -136,6 +197,96 @@ function pgBeginHold() {
   }
 })();
 
+/* ---------- For Grown-Ups panel ---------- */
+function fmtDuration(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+  if (h > 0) return h + "h " + m + "m";
+  if (m > 0) return m + " min";
+  return sec + " sec";
+}
+function renderGrownUps() {
+  const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+  set("gu-stars", String(stars));
+  set("gu-games", String(gamesWon.size));
+  set("gu-streak", String(dailyStreak()));
+  set("gu-total-time", fmtDuration(playTotalSec));
+  set("gu-today-time", dailyLimitMin > 0
+    ? fmtDuration(playTodaySec) + " / " + dailyLimitMin + " min limit"
+    : fmtDuration(playTodaySec));
+  const vol = $("gu-volume");
+  if (vol) vol.value = String(Math.round(volumeLevel * 100));
+  const vl = $("gu-volume-label");
+  if (vl) vl.textContent = Math.round(volumeLevel * 100) + "%";
+  const lim = $("gu-limit");
+  if (lim) lim.value = String(dailyLimitMin);
+  const con = $("gu-consent");
+  if (con) con.checked = analyticsConsent === true;
+}
+function guVolumeInput(input) {
+  setVolume(input.value / 100);
+  const l = $("gu-volume-label");
+  if (l) l.textContent = input.value + "%";
+}
+function setDailyLimit(min) {
+  dailyLimitMin = Math.min(240, Math.max(0, Math.floor(Number(min) || 0)));
+  saveProgress();
+  checkBreak(); /* lowering it below today's time makes the break appear at once */
+  renderGrownUps();
+}
+function setAnalyticsConsent(on) {
+  analyticsConsent = on === true;
+  saveProgress();
+  /* Turning it OFF stops every event immediately (push() checks the flag);
+     an already-injected GTM container then simply has nothing to fire. */
+  if (analyticsConsent && typeof injectGtmContainer === "function") injectGtmContainer();
+}
+
+/* ---------- screen-time break overlay ----------
+   Gentle, non-punishing: a full-cover card with a spoken cheer, a Home
+   button, and a Grown-Ups escape (the shell-level gate lets a parent lift
+   or raise the limit — checkBreak suppresses the overlay while that panel
+   is the active screen). */
+function limitReached() {
+  return dailyLimitMin > 0 && playTodaySec >= dailyLimitMin * 60;
+}
+function showBreakOverlay() {
+  if (document.getElementById("break-overlay")) return;
+  const d = document.createElement("div");
+  d.id = "break-overlay";
+  d.className = "break-overlay";
+  d.setAttribute("role", "alertdialog");
+  d.setAttribute("aria-modal", "true");
+  d.setAttribute("aria-labelledby", "break-title");
+  d.innerHTML =
+    '<div class="break-card">' +
+    '<div class="break-emoji" aria-hidden="true">🌈</div>' +
+    '<h2 id="break-title">Time for a break!</h2>' +
+    '<p>You have played enough for today.<br>Come back tomorrow for more fun!</p>' +
+    '<div class="break-btns">' +
+    '<button type="button" class="btn btn-gold" onclick="goHome()">🏠 Home</button>' +
+    '<button type="button" class="parent-reset" onclick="openGrownUps()">🔒 Grown-Ups</button>' +
+    '</div></div>';
+  document.body.appendChild(d);
+  const btn = d.querySelector(".btn");
+  if (btn) btn.focus();
+  stopMusic();
+  speak("Time for a break! Come back tomorrow!");
+}
+function hideBreakOverlay() {
+  const d = document.getElementById("break-overlay");
+  if (!d) return;
+  d.remove();
+  updateMusicForScreen();
+}
+function checkBreak() {
+  const active = document.querySelector(".screen.active");
+  if (active && active.id === "screen-grownups") { hideBreakOverlay(); return; } /* parents manage the limit here */
+  if (limitReached()) showBreakOverlay(); else hideBreakOverlay();
+}
+/* Periodic guard: the overlay also appears while a game is running. */
+setInterval(() => { if (!document.hidden) checkBreak(); }, 30000);
+
 /* The actual reset — only ever reached through a completed hold. */
 function doResetProgress() {
   stars = 0;
@@ -155,15 +306,25 @@ function doResetProgress() {
   soundOn = true;
   musicOn = true;
   locked = false;
+  /* Grown-ups settings go back to factory too (documented in the panel). */
+  volumeLevel = 1;
+  dailyLimitMin = 0;
+  analyticsConsent = false;
+  playTotalSec = 0;
+  playTodayKey = "";
+  playTodaySec = 0;
+  playMark = Date.now();
   saveProgress();
   syncSoundBtns();
   syncMusicBtns();
   ensureMusicBus();
-  if (musicGain) musicGain.gain.value = 1;
+  if (musicGain) musicGain.gain.value = volumeLevel;
   updateMusicForScreen();
   updateStars();
   updateMyClassBanner();
   updateDailyBanner();
+  checkBreak();
+  renderGrownUps();
   if (mode === "cert") openCertificate();
   sndPop();
 }

@@ -4,7 +4,12 @@
    addStar and winGame) and BEFORE bootstrap.js (so the very first show() is
    already tracked).
 
-   The GTM container itself is centralized in app-shell.html (one tag).
+   The GTM container is CONSENT-GATED (backlog fix: the old static tag in
+   app-shell.html tracked minors with no gate). analytics.js now injects it
+   only after a grown-up opts in under "For Grown-Ups" (analyticsConsent in
+   localStorage); until then push() is a no-op — no analytics data leaves the
+   device. The dataLayer stub stays in app-shell.html: it is harmless offline
+   and lets events queue from the moment consent exists.
    Because every "page" here is a div that show() swaps in place, the browser
    never navigates and GTM sees no page views on its own — this module pushes
    one event per view/game action so the GTM/GA4 container gets complete
@@ -31,8 +36,29 @@ window.trackArcadeWin = function () {};
   if (typeof window.dataLayer === "undefined") return;
 
   function push(obj) {
+    /* OPT-IN: usage data flows only after a grown-up enabled it in the
+       For Grown-Ups panel. Everything else stays on the device. */
+    if (typeof analyticsConsent === "undefined" || analyticsConsent !== true) return;
     try { window.dataLayer.push(obj); } catch (e) { /* never break the app */ }
   }
+
+  /* The GTM container tag, injected only with consent (bootstrap calls this
+     after loadProgress; the consent toggle calls it again when switched on). */
+  const GTM_ID = "GTM-W3QBHLXG";
+  function injectGtmContainer() {
+    if (typeof analyticsConsent === "undefined" || analyticsConsent !== true) return;
+    if (window.__gtmLoaded) return;
+    window.__gtmLoaded = true;
+    try {
+      window.dataLayer.push(["js", new Date()]);
+      const s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtm.js?id=" + GTM_ID;
+      document.head.appendChild(s);
+    } catch (e) { /* never break the app */ }
+  }
+  window.injectGtmContainer = injectGtmContainer;
+
   const now = () => (window.performance && performance.now) ? performance.now() : Date.now();
 
   /* ---------- game identity ---------- */
@@ -56,6 +82,7 @@ window.trackArcadeWin = function () {};
     "screen-path": "Skill Path",
     "screen-daily": "Daily Adventure",
     "screen-more": "More & Settings",
+    "screen-grownups": "For Grown-Ups",
     "screen-more-games": "Game Zone",
     "screen-win": "Victory",
     "screen-cert": "Certificate",

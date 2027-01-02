@@ -36,6 +36,7 @@ function speak(text, rate = 0.95, lang = "en-US") {
     if (voice) u.voice = voice;
     u.rate = rate;
     u.pitch = 1.7; /* child-like */
+    u.volume = volumeLevel; /* master volume (grown-ups panel) */
     u.lang = lang;
     window.speechSynthesis.speak(u);
   } catch (e) { /* voice not available — game still works */ }

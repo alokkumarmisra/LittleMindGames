@@ -353,3 +353,48 @@ h1, h2, h3, .cat-title, .prompt, .hub-heading, .welcome-title,
   .bg-float, .hero-cloud, .hero-star, .hub-kid, .cert-medal,
   #screen-win .trophy, .topbar .stars { animation: none !important; }
 }
+
+/* ============================================================
+   13. TIER-4 ACCESSIBILITY OVERRIDES — this is the LAST file in
+   the manifest, so these win the cascade against every earlier
+   size rule without needing !important.
+
+   a) Touch targets: persistent controls a child reaches for
+      repeatedly (topbar nav, chips, music button, arcade HUD)
+      now meet the 44px guideline (Apple HIG / WCAG 2.5.5).
+   b) Reduced motion: ONE global rule stops every looping
+      animation. The earlier per-selector blocks covered a handful;
+      ~80 decorative loops (opt-float, emoji-bounce, ring-spin,
+      cat-card-breathe, floaty, blob-wobble, hero-glow, yay-glow,
+      pulse, ambient drifts…) kept moving for sensitive kids.
+      One-shot entrance animations play once and are untouched;
+      hint pulses keep their static outlines.
+   c) Text floor: the smallest chrome labels (round counter,
+      mode notes, level chips, tally) were 9.5–11px — raised to
+      a 12px floor for young readers.
+   ============================================================ */
+
+/* a) 44px touch targets */
+.nav-btn, .back-btn, .home-btn, .back-chip, .more-chip { min-height: 44px; }
+.game-topbar .nav-btn { min-width: 44px; min-height: 44px; }
+#music-btn { width: 44px; height: 44px; }
+#music-btn.in-bar,
+.topbar-right #music-btn.in-bar, .hub-topbar #music-btn.in-bar { width: 44px; height: 44px; }
+.ca-ic-btn { width: 44px; height: 44px; }
+.ca-play-btns .ca-pill, .ca-intro .ca-pill-big, .ca-over .ca-pill-big { min-height: 44px; }
+.parent-gate-cancel { min-height: 44px; }
+
+/* b) reduced motion — stop every loop, keep one-shot entrances */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-iteration-count: 1 !important; }
+}
+
+/* c) 12px text floor for chrome labels */
+.game-round,
+.ca-mode-note, .ca-mode-best, .ca-tally,
+.tb-mode-note, .tb-lv span,
+.am-mode-note, .am-lv span,
+.at-mode-note, .at-lv span,
+.fltr-mode-note, .fltr-lv span,
+.nbp-mode-note,
+.hub-levels, .cat-count-label { font-size: clamp(12px, 2.6vw, 13px); }

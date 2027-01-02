@@ -488,7 +488,9 @@ function startEvenOdd() {
   $("eo-even-btn").onclick = (e) => tapEvenOdd("even", e);
   $("eo-odd-btn").onclick = (e) => tapEvenOdd("odd", e);
   nextEvenOdd();
-  show("screen-evenodd");
+  /* Tier-2 fix: nextEvenOdd() spoke round 1's question, but the show() right
+     after it cancelled the utterance — keepSpeech lets it survive. */
+  show("screen-evenodd", { keepSpeech: true });
 }
 
 function nextEvenOdd() {

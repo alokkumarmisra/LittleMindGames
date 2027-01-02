@@ -347,6 +347,7 @@ function amFinish() {
   run.score += ARCADE_SHELL.FINISH_BONUS;   /* level completion bonus */
   const acc = ARCADE_SHELL.accPct(run.correct, run.wrong);
   const starN = ARCADE_SHELL.starN(acc);
+  ARCADE_SHELL.awardHub("screen-alphabet-match", starN);
   const isNewBest = run.score > (amStore.best[run.mode] || 0);
   if (isNewBest) amStore.best[run.mode] = run.score;
   amStore.wins++;

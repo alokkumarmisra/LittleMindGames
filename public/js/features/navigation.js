@@ -96,17 +96,35 @@ function updateSerialBadge(id) {
 function show(id, opts) {
   const target = $(id);
   if (!target) return;
+  /* Tier-1 fix (winSub): snapshot the star total whenever a GAME screen
+     opens, so the win screen can report the stars earned in THIS game.
+     Every game starter ends with show(), and no game re-shows its own
+     screen mid-run, so this is the single reliable start-of-game moment. */
+  if (id === "screen-quiz" || (typeof GAME_CATEGORY !== "undefined" && GAME_CATEGORY[id])) starsAtGameStart = stars;
   const fromHistory = !!(opts && opts.fromHistory);
   navGeneration++;
   locked = false;
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
   target.classList.add("active");
+  /* Tier-4 fix: move focus to the new screen. Keyboard/switch users and
+     screen readers were stranded on a button belonging to the now-hidden
+     screen (show() never moved focus). tabindex -1 keeps the screen out of
+     the tab order; preventScroll avoids a jump — the screen is scrolled to
+     top a few lines below anyway. Pointer clicks never trigger the visible
+     :focus-visible ring, so mouse play looks unchanged. */
+  target.tabIndex = -1;
+  try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
   mountMusicBtn(id);
   document.body.classList.toggle("playing", target.classList.contains("game") || id === "screen-win");
   // clear transient reward particles so nothing floats over the next screen
   qsa(".fly-star, .sparkle").forEach(el => el.remove());
   if (id !== "screen-win") { stopConfetti(); stopStarPop(); }
-  if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  /* Tier-2 fix: keepSpeech lets startGame's round-1 prompt survive this
+     cancel — startGame renders (and speaks) BEFORE show() runs, so without
+     the flag every dedicated game's first spoken prompt was cut off an
+     instant after it started. Safe: speak() cancels any previous utterance
+     itself (voice.js), so no stale audio can leak through. */
+  if (window.speechSynthesis && !(opts && opts.keepSpeech)) { try { window.speechSynthesis.cancel(); } catch (e) {} }
   window.scrollTo(0, 0);
   target.scrollTop = 0; /* scrollable screens scroll internally, not the document */
   updateSerialBadge(id);
@@ -166,10 +184,11 @@ function goHome() {
   show("screen-welcome");
 }
 
-/* "Play Games" opens a fresh blank page in a new tab; the app itself
-   stays untouched on the current screen. */
+/* "Play Games" opens the Game Zone (the arcade hub) in place. The old
+   version opened about:blank in a new tab — a dead-end that confused kids
+   and left the app they were exploring behind. */
 function openPlayGames() {
-  window.open("about:blank", "_blank", "noopener");
+  openMoreGames();
 }
 
 function startAdventure() {
@@ -235,18 +254,19 @@ function parentView(id) {
   if (id === "screen-class") return "screen-welcome";
   if (lastPathContext && (id === "screen-quiz" || GAME_CATEGORY[id])) return "screen-path";
   if (id === "screen-quiz") return mode && QUIZ_CATEGORY[mode] ? CATEGORY_SCREENS[QUIZ_CATEGORY[mode]] : "screen-home";
-  if (GAME_CATEGORY[id]) return CATEGORY_SCREENS[GAME_CATEGORY[id]] || "screen-home";
+  if (GAME_CATEGORY[id]) {
+    /* Arcade games live in the Game Zone, not a class-band category screen.
+       This check must come BEFORE the generic category lookup below — and
+       it replaces the six hand-rolled arcade branches that used to live
+       further down (they became unreachable once arcade joined GAME_CATEGORY). */
+    if (GAME_CATEGORY[id] === "arcade") return "screen-more-games";
+    return CATEGORY_SCREENS[GAME_CATEGORY[id]] || "screen-home";
+  }
   if (id === "screen-daily") return "screen-home";
   if (id === "screen-home") return "screen-welcome";
   if (id === "screen-cert") return "screen-more";
   if (id === "screen-more") return moreReturnView || "screen-welcome";
   if (id === "screen-more-games") return "screen-welcome";
-  if (id === "screen-catch-alphabet") return "screen-more-games";
-  if (id === "screen-touch-blast") return "screen-more-games";
-  if (id === "screen-alphabet-match") return "screen-more-games";
-  if (id === "screen-alphabet-train") return "screen-more-games";
-  if (id === "screen-find-the-letter") return "screen-more-games";
-  if (id === "screen-number-bubble-pop") return "screen-more-games";
   if (Object.values(CATEGORY_SCREENS).includes(id)) return "screen-home";
   return null;
 }

@@ -568,6 +568,7 @@ function nbpFinish() {
   run.score += ARCADE_SHELL.FINISH_BONUS;   /* round completion bonus */
   const acc = ARCADE_SHELL.accPct(run.correct, run.wrong);
   const starN = ARCADE_SHELL.starN(acc);
+  ARCADE_SHELL.awardHub("screen-number-bubble-pop", starN);
   const M = NBP_LEVELS[run.level - 1] || NBP_LEVELS[0];
   const isNewBest = run.score > (nbpStore.best[M.key] || 0);
   if (isNewBest) nbpStore.best[M.key] = run.score;

@@ -16,11 +16,16 @@ function nextCountRound() {
   targetCount = countRound;
   renderObjects("count-area", targetCount, pick(OBJECTS));
   renderOptions("count-options", makeOptions(targetCount), answerCount);
+  /* Tier-2 fix: these six number games were the only dedicated games with no
+     spoken prompts — the youngest players (Nursery/KG) are pre-readers, so
+     the voice IS the instruction channel. Pattern matches every other
+     dedicated family: speak the question, confirm the answer, nudge in text. */
+  speak("Count the objects! How many do you see?");
 }
 
 function answerCount(num, btn, e) {
   const objs = document.querySelectorAll("#count-area .obj");
-  answerTap({ fb: "count-fb", okMsg: pick(PRAISE), wrongMsg: "Try again! 💪",
+  answerTap({ fb: "count-fb", okMsg: pick(PRAISE), wrongMsg: "Try again! 💪", speakOk: `${targetCount}! Great counting!`,
     reveal() {
       objs.forEach((o, i) => {
         setTimeout(() => {
@@ -55,6 +60,7 @@ function startOrder() {
     grid.appendChild(t);
   });
   show("screen-order");
+  speak("Find number 1");
 }
 
 function tapTile(n, tile, e) {
@@ -70,6 +76,7 @@ function tapTile(n, tile, e) {
       return;
     }
     $("order-prompt").textContent = `Find number ${expectingNext} 👆`;
+    speak(`Find number ${expectingNext}`);
     hintNext();
   } else {
     sndBoop();
@@ -89,7 +96,7 @@ function hintNext() {
    GAME 3: MORE OR LESS  (compare two groups)
    ============================================================ */
 const ML_ROUNDS = 10;
-let mlRound = 0, mlCorrectSide = null;
+let mlRound = 0, mlCorrectSide = null, mlMoreCount = 0;
 
 function startMoreLess() {
   startGame({ mode: "moreless", screen: "screen-moreless", reset() { mlRound = 1; }, next: nextMoreLess });
@@ -114,6 +121,8 @@ function nextMoreLess() {
   left.classList.remove("winner"); right.classList.remove("winner");
   fillGroup(left, leftN, kind);
   fillGroup(right, rightN, kind);
+  mlMoreCount = Math.max(leftN, rightN);
+  speak("Count each side. Which side has more?");
 }
 
 function fillGroup(el, n, kind) {
@@ -133,6 +142,7 @@ function tapGroup(sideId, e) {
     sndYay();
     addStar(e);
     yayFb("ml-fb", pick(PRAISE));
+    speak(`Yes! ${mlMoreCount} is more!`);
     $(sideId).classList.add("winner");
     const objs = $(sideId).querySelectorAll(".obj");
     objs.forEach((o, i) => setTimeout(() => {
@@ -186,10 +196,11 @@ function nextMissing() {
   });
 
   renderOptions("ms-options", makeMissingOptions(msHidden, seq), answerMissing);
+  speak("Which number is missing? Look carefully!");
 }
 
 function answerMissing(num, btn, e) {
-  answerTap({ fb: "ms-fb", okMsg: pick(PRAISE), wrongMsg: "Look again! 🔍",
+  answerTap({ fb: "ms-fb", okMsg: pick(PRAISE), wrongMsg: "Look again! 🔍", speakOk: `${msHidden} was missing! Great eyes!`,
     reveal() { document.querySelectorAll("#ms-seq .chip.gone").forEach(c => { c.classList.remove("gone"); c.style.animation = "pop-in 0.4s ease"; }); },
     delay: 1200,
     advance: () => { msRound++; msRound > MS_ROUNDS ? winGame("All the numbers found! 🎊", winSub("Detective of numbers! 🌟")) : nextMissing(); } },
@@ -200,7 +211,7 @@ function answerMissing(num, btn, e) {
    GAME 5: HAPPY ADDING  (sums ≤ 10)
    ============================================================ */
 const ADD_ROUNDS = 10;
-let addRound = 0, addTotal = 0;
+let addRound = 0, addTotal = 0, addA = 0, addB = 0;
 
 function startAdd() {
   startGame({ mode: "add", screen: "screen-add", reset() { addRound = 1; }, next: nextAdd });
@@ -214,6 +225,7 @@ function nextAdd() {
   const a = 1 + ((Math.random() * 4) | 0);
   const b = 1 + ((Math.random() * (9 - a)) | 0);
   addTotal = a + b;
+  addA = a; addB = b;
 
   const kind = pick(OBJECTS);
   renderObjects("add-left", a, kind);
@@ -224,10 +236,11 @@ function nextAdd() {
   box.classList.remove("filled");
 
   renderOptions("add-options", makeOptions(addTotal), answerAdd);
+  speak("Add them together! How many in all?");
 }
 
 function answerAdd(num, btn, e) {
-  answerTap({ fb: "add-fb", okMsg: pick(PRAISE), wrongMsg: "Count them all again! 💪",
+  answerTap({ fb: "add-fb", okMsg: pick(PRAISE), wrongMsg: "Count them all again! 💪", speakOk: `${addA} plus ${addB} is ${addTotal}!`,
     reveal() { const box = $("add-box"); box.textContent = addTotal; box.classList.add("filled"); },
     delay: 1400,
     advance: () => { addRound++; addRound > ADD_ROUNDS ? winGame("Adding is easy for you! 🎊", winSub("Math star! 🌟")) : nextAdd(); } },
@@ -238,7 +251,7 @@ function answerAdd(num, btn, e) {
    GAME 6: TAKE AWAY  (subtraction)
    ============================================================ */
 const SUB_ROUNDS = 10;
-let subRound = 0, subLeft = 0;
+let subRound = 0, subLeft = 0, subTotal = 0, subAway = 0;
 
 function startSub() {
   startGame({ mode: "sub", screen: "screen-sub", reset() { subRound = 1; }, next: nextSub });
@@ -252,6 +265,7 @@ function nextSub() {
   const total = 3 + ((Math.random() * 8) | 0);
   const away = 1 + ((Math.random() * (total - 1)) | 0);
   subLeft = total - away;
+  subTotal = total; subAway = away;
 
   const kind = pick(OBJECTS);
   const area = $("sub-area");
@@ -268,10 +282,11 @@ function nextSub() {
   }
 
   renderOptions("sub-options", makeOptions(subLeft, [], 3, 10), answerSub);
+  speak("Some go away! How many are left?");
 }
 
 function answerSub(num, btn, e) {
-  answerTap({ fb: "sub-fb", okMsg: pick(PRAISE), wrongMsg: "Count the ones left! 💪", delay: 1400,
+  answerTap({ fb: "sub-fb", okMsg: pick(PRAISE), wrongMsg: "Count the ones left! 💪", speakOk: `${subTotal} take away ${subAway} is ${subLeft}!`, delay: 1400,
     advance: () => { subRound++; subRound > SUB_ROUNDS ? winGame("Take Away — you did it! 🎊", winSub("Subtraction star! 🌟")) : nextSub(); } },
     num === subLeft, btn, e);
 }

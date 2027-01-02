@@ -72,7 +72,7 @@
     <div class="welcome-levels"><span aria-hidden="true">🌈</span> Nursery • Preschool • Class 1–5 <span aria-hidden="true">🌈</span></div>
 
     <div class="welcome-games-pill">
-      <span class="games-num">180</span> Fun Games
+      <span class="games-num js-games-count" id="games-num">186</span> Fun Games
     </div>
 
     <div class="welcome-stars-card">
@@ -84,8 +84,14 @@
     </div>
 
     <button type="button" class="cta-start" onclick="startAdventure()">LET&apos;S START <span class="cta-arrow" aria-hidden="true">→</span></button>
-    <!-- v71: secondary link right under the CTA — opens the Game Zone
-         page (a Back-only topbar; the game list lands there later). -->
-    <button type="button" class="more-games-link" onclick="openMoreGames()">🎮 Game Zone</button>
+    <!-- Tier-3 fix: the daily loop, Game Zone and settings were buried behind
+         tiny text links on inner screens — a first-time user could never find
+         the retention loop. One secondary-link row under the CTA surfaces all
+         three on the very first screen. (v71's lone Game Zone link folded in.) -->
+    <div class="welcome-links" role="group" aria-label="More ways to play">
+      <button type="button" class="more-games-link" onclick="startDaily()">🌟 Daily Adventure</button>
+      <button type="button" class="more-games-link" onclick="openMoreGames()">🎮 Game Zone</button>
+      <button type="button" class="more-games-link" onclick="openMore()">⚙️ More</button>
+    </div>
   </div>
 </div>

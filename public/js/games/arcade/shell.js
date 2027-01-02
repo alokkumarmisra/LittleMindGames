@@ -207,6 +207,32 @@ const ARCADE_SHELL = {
     };
   },
 
+  /* ---- hub engagement credit (Tier-1 fix) ----
+     The six arcade games keep their own coins/levels/best-scores economy, but
+     finishing a run must ALSO feed the hub, or they stayed invisible to the
+     whole engagement system (no stars, no card progress, no certificate
+     credit, no daily credit, no analytics game_win — they finish on their own
+     win cards, never on the hub win screen). Called once per completed run
+     from each game's finish handler with the registry key + run star rating
+     (1–3). addStar does the heavy lifting: lifetime stars, per-game card
+     progress (x/10, keyed by screen id like every dedicated game) and the
+     star_earned analytics event. Never throws — hub credit must not break a
+     run. */
+  awardHub(key, rating) {
+    try {
+      if (typeof GAMES === "undefined") return;
+      const g = GAMES.find((x) => x.key === key || x.screen === key);
+      if (!g) return;
+      const n = Math.min(3, Math.max(1, Math.floor(Number(rating) || 1)));
+      for (let i = 0; i < n; i++) addStar(null);
+      gamesWon.add(g.mode);            /* same identity winGame uses (mode) — the certificate tallies gamesWon.size */
+      lastPlayedKey = g.key;           /* what recordDailyCompletion matches the daily launch against */
+      if (typeof recordDailyCompletion === "function") recordDailyCompletion();
+      saveProgress();                  /* persist gamesWon (addStar already saved the stars) */
+      if (typeof window.trackArcadeWin === "function") window.trackArcadeWin(g);
+    } catch (e) { /* hub credit is best-effort — the arcade run already finished */ }
+  },
+
   /* ---- shared arcade data (byte-identical across touch-blast,
      alphabet-match, alphabet-train; catch-alphabet passes its own
      reordered palette to letterColor) ---- */

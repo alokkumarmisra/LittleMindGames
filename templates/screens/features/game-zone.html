@@ -5,60 +5,12 @@
     </div>
     <div class="mg-body">
       <h2 class="mg-title"><span aria-hidden="true">🎮</span> Game Zone</h2>
-      <!-- v72: GAME 01 lives here — Catch the Correct Alphabet -->
-      <button type="button" class="mg-game-card" onclick="startCatchAlphabet()" aria-label="Play Catch the Correct Alphabet">
-        <span class="mg-game-art" aria-hidden="true">🧺</span>
-        <span class="mg-game-info">
-          <span class="mg-game-name">Catch the Correct Alphabet</span>
-          <span class="mg-game-meta">Catch the falling letters · Ages 3–5 · A–Z</span>
-        </span>
-        <span class="mg-game-play" aria-hidden="true">▶</span>
-      </button>
-      <!-- v73: GAME 02 lives here — Touch & Blast Alphabet -->
-      <button type="button" class="mg-game-card" onclick="startTouchBlast()" aria-label="Play Touch and Blast Alphabet">
-        <span class="mg-game-art mg-game-art-2" aria-hidden="true">🎈</span>
-        <span class="mg-game-info">
-          <span class="mg-game-name">Touch &amp; Blast Alphabet</span>
-          <span class="mg-game-meta">Blast the right letter bubble · Ages 3–7 · A–Z</span>
-        </span>
-        <span class="mg-game-play" aria-hidden="true">▶</span>
-      </button>
-      <!-- v74: GAME 03 lives here — Alphabet Match -->
-      <button type="button" class="mg-game-card" onclick="startAlphabetMatch()" aria-label="Play Alphabet Match">
-        <span class="mg-game-art mg-game-art-3" aria-hidden="true">🧩</span>
-        <span class="mg-game-info">
-          <span class="mg-game-name">Alphabet Match</span>
-          <span class="mg-game-meta">Match big and small letters · Ages 3–7 · A–Z</span>
-        </span>
-        <span class="mg-game-play" aria-hidden="true">▶</span>
-      </button>
-      <!-- v75: GAME 04 lives here — Alphabet Train -->
-      <button type="button" class="mg-game-card" onclick="startAlphabetTrain()" aria-label="Play Alphabet Train">
-        <span class="mg-game-art mg-game-art-4" aria-hidden="true">🚂</span>
-        <span class="mg-game-info">
-          <span class="mg-game-name">Alphabet Train</span>
-          <span class="mg-game-meta">Complete the letter journey · Ages 3–7 · A–Z</span>
-        </span>
-        <span class="mg-game-play" aria-hidden="true">▶</span>
-      </button>
-      <!-- v76: GAME 05 lives here — Find the Letter -->
-      <button type="button" class="mg-game-card" onclick="startFindTheLetter()" aria-label="Play Find the Letter">
-        <span class="mg-game-art mg-game-art-5" aria-hidden="true">🔍</span>
-        <span class="mg-game-info">
-          <span class="mg-game-name">Find the Letter</span>
-          <span class="mg-game-meta">Picture alphabet challenge · Ages 3–5 · A–Z</span>
-        </span>
-        <span class="mg-game-play" aria-hidden="true">▶</span>
-      </button>
-      <!-- v77: GAME 06 lives here — Number Bubble Pop -->
-      <button type="button" class="mg-game-card" onclick="startNumberBubblePop()" aria-label="Play Number Bubble Pop">
-        <span class="mg-game-art mg-game-art-6" aria-hidden="true">🫧</span>
-        <span class="mg-game-info">
-          <span class="mg-game-name">Number Bubble Pop</span>
-          <span class="mg-game-meta">Pop the right number bubble · Ages 3–8 · 1–100</span>
-        </span>
-        <span class="mg-game-play" aria-hidden="true">▶</span>
-      </button>
+      <!-- Tier-1 fix: the arcade catalog is rendered from the GAMES registry
+           (category "arcade") by renderGameCards() — the same cards, x/10
+           progress and #serial badges as every other game. The six games used
+           to be hard-coded buttons here, invisible to stars, daily adventure,
+           skill paths and analytics. -->
+      <div class="hub-grid mg-grid" data-grid="arcade"></div>
       <p class="mg-soon">More games are coming soon — check back real soon! ⭐</p>
     </div>
   </div>

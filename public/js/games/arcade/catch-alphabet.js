@@ -779,6 +779,7 @@ function completeLevel() {
   caSnd(sndFanfare);
   burstConfetti(160);
   const starN = run.wrong === 0 ? 3 : run.wrong <= 3 ? 2 : 1;   /* never zero */
+  ARCADE_SHELL.awardHub("screen-catch-alphabet", starN);   /* hub stars + card progress + daily/certificate credit */
   const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
   set("ca-win-title", lv >= CA_MAX_LEVEL ? "🏆 ALPHABET MASTER!" : "🎉 Level " + lv + " Complete!");
   set("ca-win-stars", "★".repeat(starN) + "☆".repeat(3 - starN));

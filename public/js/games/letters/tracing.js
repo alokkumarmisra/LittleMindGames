@@ -15,10 +15,14 @@ function startTracing() {
   tCanvas = $("trace-canvas");
   tCtx = tCanvas.getContext("2d");
   buildTraceLetterRow();
-  loadTraceLetter(TRACE_LETTERS[0]);
   clearFb("tr-fb");
+  /* Tier-2 fix: show() cancels speech synthesis, so the first letter's spoken
+     prompt must come AFTER show() — previously round 1 was always silent.
+     Sizing also needs the screen visible (rect is 0 while hidden), and
+     resizeTraceCanvas redraws the guide letter at the new size. */
   show("screen-tracing");
   sizeTraceCanvas(); // size after the screen is visible (rect is 0 while hidden)
+  loadTraceLetter(TRACE_LETTERS[0]);
   requestAnimationFrame(sizeTraceCanvas); // re-size once layout/fonts have settled
 }
 
@@ -382,10 +386,12 @@ function startHindiTrace() {
   htCanvas = $("ht-canvas");
   htCtx = htCanvas.getContext("2d");
   buildHtLetterRow();
-  loadHtLetter(HINDI_TRACE_SET[0].L);
   clearFb("ht-fb");
+  /* Tier-2 fix: show() cancels speech synthesis — speak the first letter
+     AFTER show() so round 1 isn't silent (same fix as startTracing). */
   show("screen-hindi-trace");
   sizeHtCanvas(); // size after the screen is visible (rect is 0 while hidden)
+  loadHtLetter(HINDI_TRACE_SET[0].L);
   requestAnimationFrame(sizeHtCanvas); // re-size once layout/fonts have settled
 }
 

@@ -55,6 +55,16 @@ function quizNext() {
   });
   if (quizQ.speak) speak(quizQ.speak);
 }
+
+/* Tier-4 fix: the shared quiz screen's "Hear it again" button. Re-speaks
+   the current round's speech — the generator's speak string when defined,
+   else the visible prompt — so pre-readers who missed it can replay it. */
+function repeatQuizPrompt() {
+  if (!quizQ) return;
+  ensureAudio();
+  speak(quizQ.speak || quizQ.prompt || "");
+}
+
 function quizAnswer(v, btn, e) {
   if (locked) return;
   if (v === quizQ.correct) {

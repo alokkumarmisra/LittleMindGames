@@ -106,6 +106,14 @@ function show(id, opts) {
   locked = false;
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
   target.classList.add("active");
+  /* Tier-4 fix: move focus to the new screen. Keyboard/switch users and
+     screen readers were stranded on a button belonging to the now-hidden
+     screen (show() never moved focus). tabindex -1 keeps the screen out of
+     the tab order; preventScroll avoids a jump — the screen is scrolled to
+     top a few lines below anyway. Pointer clicks never trigger the visible
+     :focus-visible ring, so mouse play looks unchanged. */
+  target.tabIndex = -1;
+  try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
   mountMusicBtn(id);
   document.body.classList.toggle("playing", target.classList.contains("game") || id === "screen-win");
   // clear transient reward particles so nothing floats over the next screen

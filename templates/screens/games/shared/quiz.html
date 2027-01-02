@@ -15,9 +15,13 @@
   </div>
   <div class="game-body">
     <p class="game-hint" id="quiz-hint"></p>
-    <p class="prompt" id="quiz-prompt">?</p>
+    <p class="prompt" id="quiz-prompt" aria-live="polite">?</p>
+    <!-- Tier-4 fix: pre-readers who miss the spoken question need a way to
+         hear it again (the arcade games always had one). Re-speaks the
+         round's speak text, falling back to the visible prompt. -->
+    <button type="button" class="quiz-repeat" id="quiz-repeat" onclick="repeatQuizPrompt()" aria-label="Say the question again">🔊 Hear it again</button>
     <div class="quiz-stage" id="quiz-stage"></div>
-    <div class="fb" id="quiz-fb"></div>
+    <div class="fb" id="quiz-fb" aria-live="polite"></div>
     <div class="options" id="quiz-options"></div>
   </div>
 </div>

@@ -76,6 +76,29 @@
     font-weight: bold;
   }
 
+  /* Tier-4: "Hear it again" — the shared quiz screen's repeat-speech control
+     for pre-readers who missed the spoken question (the arcade games always
+     had one). Compact candy pill; 44px touch target; centered by the
+     .game-body flex column. */
+  .quiz-repeat {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin: 2px 0 6px;
+    padding: 8px 18px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 800;
+    color: #5A3BB5;
+    background: linear-gradient(180deg, #F5EEFF, #E4D6FF);
+    border: 2px solid #fff;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(122, 63, 208, .18), 0 5px 10px rgba(52, 75, 115, .10);
+  }
+  .quiz-repeat:active { transform: translateY(2px) scale(.97); box-shadow: 0 1px 0 rgba(122, 63, 208, .18); }
+
   .object-area {
     display: flex;
     flex-wrap: wrap;

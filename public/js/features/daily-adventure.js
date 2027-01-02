@@ -50,12 +50,16 @@ function recordDailyCompletion() {
   dailyDone[dailyLaunchedKey] = Math.min(3, (dailyDone[dailyLaunchedKey] || 0) + 1);
   saveProgress();
   dailyLaunchedKey = null; dailyLaunchedGame = null;
+  return true; /* a daily completion was recorded (winGame uses this for the 3/3 payoff) */
 }
 function updateDailyBanner() {
   const streakEl = $("daily-streak-label");
   if (streakEl) streakEl.textContent = dailyStreak() > 0 ? "\u{1F525} " + dailyStreak() + "-day streak" : "Start your streak!";
   const doneEl = $("daily-done-label");
-  if (doneEl) doneEl.textContent = (dailyDone[dailyKey()] || 0) + "/3 done today";
+  /* Tier-3 fix: completing all 3 gets an explicit celebration — the streak
+     used to confer nothing at the exact moment it completed. */
+  const done = dailyDone[dailyKey()] || 0;
+  if (doneEl) doneEl.textContent = done >= 3 ? "\u{1F389} All 3 done today!" : done + "/3 done today";
 }
 
 function replay() {
@@ -131,15 +135,31 @@ function winGame(title, sub) {
   lastDailyPlayed = dailyLaunchedGame; /* capture BEFORE recordDailyCompletion clears it — Play Next needs it */
   updateWinNext();
   if (mode) { gamesWon.add(mode); saveProgress(); }
-  recordDailyCompletion(); updateDailyBanner();
+  const dailyJustRecorded = recordDailyCompletion(); updateDailyBanner();
+  /* Tier-3 fix: this win may have completed today's daily set — the win
+     screen then celebrates the streak instead of the generic cheer. Only
+     when THIS win recorded a completion (replays and non-daily wins stay
+     generic, even with 3/3 already done). */
+  const dailyAllDone = !!dailyJustRecorded && (dailyDone[dailyKey()] || 0) >= 3;
   sndFanfare();
   burstConfetti(160);
   $("win-title").textContent = title;
-  $("win-sub").textContent = sub;
+  /* Tier-3 fix: completing all 3 of today's daily games gets an explicit
+     celebration on the win screen — the streak used to confer nothing at
+     the exact moment it completed. (dailyStreak() already counts today.) */
+  $("win-sub").textContent = dailyAllDone
+    ? sub + " \u{1F389} All 3 daily games done — " + dailyStreak() + "-day streak!"
+    : sub;
   const gen = navGeneration;
   /* Speak AFTER show() — show() calls speechSynthesis.cancel(), so an
      utterance fired here would be cut off ~500ms in, every single win. */
-  later(() => { if (gen === navGeneration) { show("screen-win"); startStarPop(); speak("Hooray! You did it!"); } }, 500);
+  later(() => {
+    if (gen !== navGeneration) return;
+    show("screen-win"); startStarPop();
+    speak(dailyAllDone
+      ? "Hooray! You finished all three daily games! " + dailyStreak() + " day streak!"
+      : "Hooray! You did it!");
+  }, 500);
 }
 
 /* ---------- win-screen mini game: Pop the Stars! ---------- */

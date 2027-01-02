@@ -41,9 +41,23 @@
 
     <footer class="app-footer">
       <div class="total-stars">⭐ Total Stars: <span class="star-count">0</span></div>
-      <div class="footer-chips"><span>🎮 180 Games</span><span>📴 Works Offline</span><span>🆓 No Sign-Up</span></div>
+      <div class="footer-chips"><span>🎮 <span class="js-games-count">186</span> Games</span><span>📴 Works Offline</span><span>🆓 No Sign-Up</span></div>
       <button type="button" class="parent-reset" onclick="resetProgress()">🔒 Parent: Reset Progress</button>
       <p class="footer-tagline">Made with 💖 for little learners.</p>
     </footer>
+
+    <!-- Tier-3 fix: a REAL parental gate. The 🔒 reset button used to be
+         protected only by the browser's confirm() — a single tap away for a
+         determined 4-year-old. This modal demands a deliberate 3-second
+         press-and-hold (mouse, touch or keyboard); releasing cancels. -->
+    <div class="parent-gate" id="parent-gate" hidden role="dialog" aria-modal="true" aria-labelledby="parent-gate-title">
+      <div class="parent-gate-card">
+        <h3 class="parent-gate-title" id="parent-gate-title">🔒 Grown-Ups Only</h3>
+        <p class="parent-gate-text">Press and hold the button for 3 seconds to reset all stars, completed games and certificate progress. This cannot be undone.</p>
+        <button type="button" class="parent-gate-hold" id="parent-gate-hold" aria-label="Press and hold for 3 seconds to reset progress">Hold to Reset</button>
+        <div class="parent-gate-track" aria-hidden="true"><div class="parent-gate-fill" id="parent-gate-fill"></div></div>
+        <button type="button" class="parent-gate-cancel" onclick="closeParentGate()">Cancel</button>
+      </div>
+    </div>
   </div>
 </div>

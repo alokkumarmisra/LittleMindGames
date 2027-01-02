@@ -10,9 +10,9 @@ updateMyClassBanner();
 updateDailyBanner();
 updateStars();
 /* Welcome-screen game count: the registry is the source of truth, so the pill
-   never goes stale when games are added or removed. */
-const gamesNumEl = $("games-num");
-if (gamesNumEl) gamesNumEl.textContent = String(GAMES.length);
+   never goes stale when games are added or removed. Same for every
+   .js-games-count span (welcome pill, class-picker skip link, More footer). */
+document.querySelectorAll(".js-games-count").forEach((el) => { el.textContent = String(GAMES.length); });
 const musicBtn = $("music-btn");
 if (musicBtn) {
   musicBtn.textContent = musicOn ? "🎵" : "🔕";

@@ -13,7 +13,7 @@ const SHAPE_EMOJIS = {"square":"⬜","rectangle":"▭","triangle":"🔺","circle
 
 /* ---- SHAPE GAME 1: Shape Builder ---- */
 let sbRound = 0, sbAnswer = null;
-function startShapeBuilder() { ensureAudio(); sndPop(); mode = "shapebuild"; sbRound = 1; nextShapeBuilder(); show("screen-shapebuild"); }
+function startShapeBuilder() { startGame({ mode: "shapebuild", screen: "screen-shapebuild", reset() { sbRound = 1; }, next: nextShapeBuilder }); }
 function nextShapeBuilder() {
   locked = false; clearFb("sb-fb");
   $("sb-round").textContent = `Round ${sbRound} / 10`;
@@ -50,12 +50,11 @@ function sbOpt(v, i) {
 }
 function shapeBuilderOpt(v, i) { const b = document.createElement("button"); b.className = "opt letter"; b.textContent = SHAPE_EMOJIS[v] + " " + v; return b; }
 function answerShapeBuilder(name, btn, e) {
-  if (locked) return;
-  if (name === sbAnswer) { locked = true; sndYay(); addStar(e); yayFb("sb-fb", "Built it! 🔧"); speak(name + " built!");
-    const outline = $("sb-outline");
-    if (outline) outline.style.background = shapeEntry(name)[2];
-    later(() => { sbRound++; sbRound > 10 ? winGame("Builder Pro! 🔧", `You earned ${stars} star${stars===1?'s':''}!`) : nextShapeBuilder(); }, 1400); }
-  else { sndBoop(); ohFb("sb-fb", "Wrong shape!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
+  answerTap({ fb: "sb-fb", okMsg: "Built it! 🔧", wrongMsg: "Wrong shape!", speakOk: name + " built!",
+    reveal() { const outline = $("sb-outline"); if (outline) outline.style.background = shapeEntry(name)[2]; },
+    delay: 1400,
+    advance: () => { sbRound++; sbRound > 10 ? winGame("Builder Pro! 🔧", winSub()) : nextShapeBuilder(); } },
+    name === sbAnswer, btn, e);
 }
 
 /* ---- SHAPE GAME 2: Symmetry Match ---- */
@@ -77,7 +76,7 @@ function halfShapeDiv(name, half) {
   wrap.appendChild(shapeDiv(name));
   return wrap;
 }
-function startSymmetry() { ensureAudio(); sndPop(); mode = "symmetry"; symRound = 1; nextSymmetry(); show("screen-symmetry"); }
+function startSymmetry() { startGame({ mode: "symmetry", screen: "screen-symmetry", reset() { symRound = 1; }, next: nextSymmetry }); }
 function nextSymmetry() {
   locked = false; clearFb("sym-fb");
   $("sym-round").textContent = `Round ${symRound} / 10`;
@@ -105,16 +104,15 @@ function symOpt(v, i) {
   return b;
 }
 function answerSymmetry(name, btn, e) {
-  if (locked) return;
-  if (name === symAnswer) { locked = true; sndYay(); addStar(e); yayFb("sym-fb", "Symmetric! 🪞"); speak("Perfect match!");
-    later(() => { symRound++; symRound > 10 ? winGame("Symmetry Star! 🪞", `You earned ${stars} star${stars===1?'s':''}!`) : nextSymmetry(); }, 1400); }
-  else { sndBoop(); ohFb("sym-fb", "Not a match!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
+  answerTap({ fb: "sym-fb", okMsg: "Symmetric! 🪞", wrongMsg: "Not a match!", speakOk: "Perfect match!", delay: 1400,
+    advance: () => { symRound++; symRound > 10 ? winGame("Symmetry Star! 🪞", winSub()) : nextSymmetry(); } },
+    name === symAnswer, btn, e);
 }
 
 /* ---- SHAPE GAME 3: Shape Memory ---- */
 let shmRound = 0, shmFirst = null, shmPairs = 0, shmBusy = false;
 const SHM_PAIRS = 3;
-function startShapeMemory() { ensureAudio(); sndPop(); mode = "shapememory"; shmRound = 1; nextShapeMemory(); show("screen-shapemem"); }
+function startShapeMemory() { startGame({ mode: "shapememory", screen: "screen-shapemem", reset() { shmRound = 1; }, next: nextShapeMemory }); }
 function nextShapeMemory() {
   locked = false; shmBusy = false; shmFirst = null; shmPairs = 0;
   clearFb("shm-fb");
@@ -149,7 +147,7 @@ function shmTap(btn) {
     shmBusy = false;
     if (shmPairs >= SHM_PAIRS) {
       locked = true;
-      later(() => { shmRound++; shmRound > 10 ? winGame("Memory Master! 🔷", `You earned ${stars} star${stars===1?'s':''}!`) : nextShapeMemory(); }, 1400);
+      later(() => { shmRound++; shmRound > 10 ? winGame("Memory Master! 🔷", winSub()) : nextShapeMemory(); }, 1400);
     }
   } else {
     ohFb("shm-fb", "Not a match! Try again!");
@@ -162,7 +160,7 @@ function shmTap(btn) {
 
 /* ---- SHAPE GAME 4: Build Pattern ---- */
 let bldRound = 0, bldAnswer = null;
-function startBuildPattern() { ensureAudio(); sndPop(); mode = "buildpattern"; bldRound = 1; nextBuildPattern(); show("screen-buildpat"); }
+function startBuildPattern() { startGame({ mode: "buildpattern", screen: "screen-buildpat", reset() { bldRound = 1; }, next: nextBuildPattern }); }
 function nextBuildPattern() {
   locked = false; clearFb("bld-fb");
   $("bld-round").textContent = `Round ${bldRound} / 10`;
@@ -179,15 +177,14 @@ function nextBuildPattern() {
   speak("What comes next in the pattern?");
 }
 function answerBuildPattern(name, btn, e) {
-  if (locked) return;
-  if (name === bldAnswer) { locked = true; sndYay(); addStar(e); yayFb("bld-fb", "Pattern found! 🔺"); speak("Yes!");
-    later(() => { bldRound++; bldRound > 10 ? winGame("Pattern Master! 🔺", `You earned ${stars} star${stars===1?'s':''}!`) : nextBuildPattern(); }, 1400); }
-  else { sndBoop(); ohFb("bld-fb", "Check the pattern!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
+  answerTap({ fb: "bld-fb", okMsg: "Pattern found! 🔺", wrongMsg: "Check the pattern!", speakOk: "Yes!", delay: 1400,
+    advance: () => { bldRound++; bldRound > 10 ? winGame("Pattern Master! 🔺", winSub()) : nextBuildPattern(); } },
+    name === bldAnswer, btn, e);
 }
 
 /* ---- SHAPE GAME 5: Shape Sort ---- */
 let ssRound = 0, ssTarget = null, ssFound = 0, ssTotal = 0;
-function startShapeSort() { ensureAudio(); sndPop(); mode = "shapesort"; ssRound = 1; nextShapeSort(); show("screen-shapesort"); }
+function startShapeSort() { startGame({ mode: "shapesort", screen: "screen-shapesort", reset() { ssRound = 1; }, next: nextShapeSort }); }
 function nextShapeSort() {
   locked = false; clearFb("ss-fb");
   $("ss-round").textContent = `Round ${ssRound} / 10`;
@@ -231,7 +228,7 @@ function onSortTile(btn, entry, e) {
     yayFb("ss-fb", `Sorted ${ssFound} of ${ssTotal}! 📦`);
     if (ssFound >= ssTotal) {
       locked = true;
-      later(() => { ssRound++; ssRound > 10 ? winGame("Shape Sorter! 📦", `You earned ${stars} star${stars===1?'s':''}!`) : nextShapeSort(); }, 1400); }
+      later(() => { ssRound++; ssRound > 10 ? winGame("Shape Sorter! 📦", winSub()) : nextShapeSort(); }, 1400); }
   } else {
     sndBoop(); ohFb("ss-fb", "Not a " + ssTarget[0] + "!"); btn.classList.add("shake");
     later(() => btn.classList.remove("shake"), 450);
@@ -255,7 +252,7 @@ const FRAC_QUIZ = [
   {shaded:5,total:8,fraction:"5/8",display:"5/8"},
   {shaded:1,total:6,fraction:"1/6",display:"⅙"}
 ];
-function startFractionFun() { ensureAudio(); sndPop(); mode = "fraction"; frRound = 1; frOrder = shuffle(FRAC_QUIZ.slice()); nextFractionFun(); show("screen-fraction"); }
+function startFractionFun() { startGame({ mode: "fraction", screen: "screen-fraction", reset() { frRound = 1; frOrder = shuffle(FRAC_QUIZ.slice()); }, next: nextFractionFun }); }
 function nextFractionFun() {
   locked = false; clearFb("fr-fb");
   $("fr-round").textContent = `Round ${frRound} / 10`;
@@ -279,15 +276,14 @@ function nextFractionFun() {
 }
 function fracOpt(v, i) { const b = document.createElement("button"); b.className = "opt letter"; b.textContent = v; b.style.fontSize = "22px"; return b; }
 function answerFractionFun(name, btn, e) {
-  if (locked) return;
-  if (name === frAnswer) { locked = true; sndYay(); addStar(e); yayFb("fr-fb", `${frAnswer}! 🍰`); speak(frAnswer);
-    later(() => { frRound++; frRound > 10 ? winGame("Fraction Master! 🍰", `You earned ${stars} star${stars===1?'s':''}!`) : nextFractionFun(); }, 1400); }
-  else { sndBoop(); ohFb("fr-fb", "Check the shaded parts!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
+  answerTap({ fb: "fr-fb", okMsg: `${frAnswer}! 🍰`, wrongMsg: "Check the shaded parts!", speakOk: frAnswer, delay: 1400,
+    advance: () => { frRound++; frRound > 10 ? winGame("Fraction Master! 🍰", winSub()) : nextFractionFun(); } },
+    name === frAnswer, btn, e);
 }
 
 /* ---- BIG KIDS GAME 2: Shape Puzzles ---- */
 let spRound = 0, spAnswer = null;
-function startShapePuzzles() { ensureAudio(); sndPop(); mode = "shapepuzzle"; spRound = 1; nextShapePuzzle(); show("screen-shapepuz"); }
+function startShapePuzzles() { startGame({ mode: "shapepuzzle", screen: "screen-shapepuz", reset() { spRound = 1; }, next: nextShapePuzzle }); }
 function nextShapePuzzle() {
   locked = false; clearFb("sp-fb");
   $("sp-round").textContent = `Round ${spRound} / 10`;
@@ -312,21 +308,19 @@ function nextShapePuzzle() {
   speak(`Which shape fits the gap?`);
 }
 function answerShapePuzzle(name, btn, e) {
-  if (locked) return;
-  if (name === spAnswer) { locked = true; sndYay(); addStar(e); yayFb("sp-fb", "Perfect fit! 🧩"); speak("Fits!");
-    later(() => { spRound++; spRound > 10 ? winGame("Puzzle Pro! 🧩", `You earned ${stars} star${stars===1?'s':''}!`) : nextShapePuzzle(); }, 1400); }
-  else { sndBoop(); ohFb("sp-fb", "Try a different shape!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
+  answerTap({ fb: "sp-fb", okMsg: "Perfect fit! 🧩", wrongMsg: "Try a different shape!", speakOk: "Fits!", delay: 1400,
+    advance: () => { spRound++; spRound > 10 ? winGame("Puzzle Pro! 🧩", winSub()) : nextShapePuzzle(); } },
+    name === spAnswer, btn, e);
 }
 
 /* ---- BIG KIDS GAME 3: Logic Grid ---- */
 let lg2Round = 0, lg2Target = null, lg2Color = null;
-function startLogicGrid() { ensureAudio(); sndPop(); mode = "logicgrid"; lg2Round = 1; nextLogicGrid(); show("screen-logicgrid"); }
+function startLogicGrid() { startGame({ mode: "logicgrid", screen: "screen-logicgrid", reset() { lg2Round = 1; }, next: nextLogicGrid }); }
 function nextLogicGrid() {
   locked = false; clearFb("lg2-fb");
   $("lg2-round").textContent = `Round ${lg2Round} / 10`;
   lg2Color = pick(COLORS)[0];
-  const otherColors = shuffle(COLORS.filter(c => c[0] !== lg2Color)).slice(0, SHAPE_NAMES.length - 1);
-  const cellColors = shuffle([COLORS.find(c => c[0] === lg2Color), ...otherColors]);
+  const cellColors = buildDistractors(lg2Color, COLORS, SHAPE_NAMES.length - 1, (c) => c[0] !== lg2Color);
   const shapeOrder = shuffle(SHAPE_NAMES);
   lg2Target = shapeOrder[cellColors.findIndex(c => c[0] === lg2Color)];
   $("lg2-grid").innerHTML = `<div style="text-align:center;"><div style="font-size:14px;margin-bottom:10px;">Which shape is <b>${lg2Color}</b>?</div>
@@ -338,15 +332,14 @@ function nextLogicGrid() {
   speak(`Which shape is ${lg2Color}?`);
 }
 function answerLogicGrid(name, btn, e) {
-  if (locked) return;
-  if (name === lg2Target) { locked = true; sndYay(); addStar(e); yayFb("lg2-fb", "Found it! 🔍"); speak("Yes!");
-    later(() => { lg2Round++; lg2Round > 10 ? winGame("Logic Master! 🔍", `You earned ${stars} star${stars===1?'s':''}!`) : nextLogicGrid(); }, 1400); }
-  else { sndBoop(); ohFb("lg2-fb", "Wrong shape! Look at the clues!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
+  answerTap({ fb: "lg2-fb", okMsg: "Found it! 🔍", wrongMsg: "Wrong shape! Look at the clues!", speakOk: "Yes!", delay: 1400,
+    advance: () => { lg2Round++; lg2Round > 10 ? winGame("Logic Master! 🔍", winSub()) : nextLogicGrid(); } },
+    name === lg2Target, btn, e);
 }
 
 /* ---- BIG KIDS GAME 4: Number Grid ---- */
 let ngRound = 0, ngTarget = 1;
-function startNumberGrid() { ensureAudio(); sndPop(); mode = "numgrid"; ngRound = 1; ngTarget = 1; nextNumberGrid(); show("screen-numgrid"); }
+function startNumberGrid() { startGame({ mode: "numgrid", screen: "screen-numgrid", reset() { ngRound = 1; ngTarget = 1; }, next: nextNumberGrid }); }
 function nextNumberGrid() {
   locked = false; clearFb("ng-fb");
   $("ng-round").textContent = `Round ${ngRound} / 10`;
@@ -366,7 +359,7 @@ function numTap(btn, num) {
     locked = true; sndYay(); addStar(e); btn.style.background = "#4CAF50"; btn.style.color = "white";
     yayFb("ng-fb", `${num}! ✅`); speak(`${num} found!`);
     later(() => { ngTarget++; ngRound++;
-      if (ngTarget > 10) winGame("Number Ninja! 🔢", `You earned ${stars} star${stars===1?'s':''}!`);
+      if (ngTarget > 10) winGame("Number Ninja! 🔢", winSub());
       else nextNumberGrid();
     }, 1400);
   } else { sndBoop(); ohFb("ng-fb", `That's ${num}, not ${ngTarget}!`); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }

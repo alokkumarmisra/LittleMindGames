@@ -52,6 +52,15 @@ const COLORS = [
   ["Black","#3a3a3a"],["White","#f2f2f2"],
 ];
 
+/* One color registry (Phase 2): COLORS above is the single source of truth —
+   every game paints a named color the same way. COLOR_LIST / COLOR_BY_NAME /
+   COLOR_NAMES are precomputed once so lookups are O(1) instead of scanning
+   COLORS inside loops, and colorHex() is the one accessor games use. */
+const COLOR_LIST = COLORS.map((c) => ({ name: c[0], hex: c[1] }));
+const COLOR_BY_NAME = new Map(COLOR_LIST.map((c) => [c.name, c]));
+const COLOR_NAMES = COLORS.map((c) => c[0]);
+function colorHex(name) { const c = COLOR_BY_NAME.get(name); return c ? c.hex : null; }
+
 const SHAPES = [
   ["Circle","50%","#ff5d8f",""],
   ["Square","10px","#3aa0e8",""],

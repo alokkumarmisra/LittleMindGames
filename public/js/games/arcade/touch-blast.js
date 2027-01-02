@@ -68,13 +68,8 @@ const TB_THEMES = [
 ];
 const TB_PRAISE = ["Excellent!", "Amazing!", "You got it!", "Wonderful!", "Fantastic!", "Great job!", "You're doing amazing!"];
 const TB_OOPS = ["Almost! Try again!", "No worries — keep looking!", "You can do it! Check the big letter at the top!", "So close! Look again!"];
-const TB_COLORS = ["#E8457F", "#F4693B", "#E8871E", "#3FB95C", "#0FA3A3", "#2E9BDD", "#8B5CF6", "#C2478F"];
-const TB_WORDS = {
-  A: "Apple", B: "Ball", C: "Cat", D: "Dog", E: "Elephant", F: "Fish", G: "Goat", H: "Hat",
-  I: "Ice cream", J: "Jelly", K: "Kite", L: "Lion", M: "Moon", N: "Nest", O: "Orange",
-  P: "Penguin", Q: "Queen", R: "Rainbow", S: "Sun", T: "Tree", U: "Umbrella", V: "Violin",
-  W: "Watermelon", X: "Xylophone", Y: "Yo-yo", Z: "Zebra",
-};
+const TB_COLORS = ARCADE_SHELL.COLORS;   /* shared arcade palette (shell.js) */
+const TB_WORDS = ARCADE_SHELL.WORDS;     /* shared letter-word list (shell.js) */
 const TB_FONT = '"Fredoka", "Baloo 2", "Nunito", "Segoe UI Rounded", "Comic Sans MS", system-ui, sans-serif';
 const TB_STORE_KEY = "littlemindgames-touch-blast-v1";
 const TAU = Math.PI * 2;
@@ -89,8 +84,6 @@ let tbStore = {
   opts: { sfx: true, voice: true, words: true, calm: false },
 };
 let tbRun = null;
-let tbRAF = 0;
-let tbLastT = 0;
 let tbPaused = false;
 let tbBound = false;
 let tbLastOops = 0;
@@ -105,7 +98,7 @@ function tbLoad() {
         if (d.best && typeof d.best === "object") {
           for (const m of Object.keys(TB_MODES)) tbStore.best[m] = Math.max(0, Math.floor(Number(d.best[m]) || 0));
         }
-        tbStore.unlockedLevel = Math.min(6, Math.max(1, Math.floor(Number(d.unlockedLevel) || 1)));
+        tbStore.unlockedLevel = ARCADE_SHELL.clampInt(d.unlockedLevel, 1, 6);
         tbStore.wins = Math.max(0, Math.floor(Number(d.wins) || 0));
         tbStore.coins = Math.max(0, Math.floor(Number(d.coins) || 0));
         tbStore.champions = Math.max(0, Math.floor(Number(d.champions) || 0));
@@ -115,28 +108,24 @@ function tbLoad() {
         if (TB_MODES[d.mode]) tbMode = d.mode;
         if (d.level >= 1 && d.level <= tbStore.unlockedLevel) tbLevel = d.level;
         if (d.theme === "auto" || TB_THEMES.some(x => x.id === d.theme)) tbTheme = d.theme;
-        if (d.opts && typeof d.opts === "object") {
-          for (const k of Object.keys(tbStore.opts)) tbStore.opts[k] = d.opts[k] !== false;
-        }
+        ARCADE_SHELL.mergeOpts(tbStore.opts, d.opts);
       }
-    } else if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    } else if (prefersReducedMotion.matches) {
       tbStore.opts.calm = true;   /* fresh install + OS asks for calm → honour it */
     }
   } catch (e) { /* fresh start */ }
   tbSave();
 }
 function tbSave() {
-  try {
-    localStorage.setItem(TB_STORE_KEY, JSON.stringify({
-      best: tbStore.best, unlockedLevel: tbStore.unlockedLevel, wins: tbStore.wins,
-      coins: tbStore.coins, champions: tbStore.champions,
-      themes: tbStore.themes, mode: tbMode, level: tbLevel, theme: tbTheme, opts: tbStore.opts,
-    }));
-  } catch (e) { /* storage blocked — game still works */ }
+  ARCADE_SHELL.writeStore(TB_STORE_KEY, {
+    best: tbStore.best, unlockedLevel: tbStore.unlockedLevel, wins: tbStore.wins,
+    coins: tbStore.coins, champions: tbStore.champions,
+    themes: tbStore.themes, mode: tbMode, level: tbLevel, theme: tbTheme, opts: tbStore.opts,
+  });
 }
-function tbCalm() { return tbStore.opts.calm || !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
-function tbSnd(fn) { if (tbStore.opts.sfx) fn(); }
-function tbSay(text) { if (tbStore.opts.voice) speak(text); }
+function tbCalm() { return ARCADE_SHELL.calm(tbStore.opts); }
+function tbSnd(fn) { ARCADE_SHELL.snd(tbStore.opts, fn); }
+function tbSay(text) { ARCADE_SHELL.say(tbStore.opts, text); }
 
 /* ---------------- views ---------------- */
 function tbShowView(name) {
@@ -269,13 +258,11 @@ function currentTbView() {
   return "play";
 }
 function tbPaintToggles() {
-  const set = (id, on, label) => {
-    const el = $(id);
-    if (!el) return;
-    el.classList.toggle("off", !on);
-    el.setAttribute("aria-pressed", on ? "true" : "false");
-    if (label) el.innerHTML = label;
-  };
+  ARCADE_SHELL.paintToggle("tb-tgl-music", musicOn, "🎵 Music");
+  ARCADE_SHELL.paintToggle("tb-tgl-fx", tbStore.opts.sfx, "🔊 Sounds");
+  ARCADE_SHELL.paintToggle("tb-tgl-voice", tbStore.opts.voice, "🗣 Voice");
+  ARCADE_SHELL.paintToggle("tb-tgl-words", tbStore.opts.words, "📖 Words");
+  ARCADE_SHELL.paintToggle("tb-tgl-calm", tbCalm(), "🌙 Calm");
   /* v82: the pause card mirrors the same opts with data-tb-opt buttons */
   const setOpt = (key, on) => {
     const el = document.querySelector('[data-tb-opt="' + key + '"]');
@@ -283,11 +270,6 @@ function tbPaintToggles() {
     el.classList.toggle("off", !on);
     el.setAttribute("aria-pressed", on ? "true" : "false");
   };
-  set("tb-tgl-music", musicOn, "🎵 Music");
-  set("tb-tgl-fx", tbStore.opts.sfx, "🔊 Sounds");
-  set("tb-tgl-voice", tbStore.opts.voice, "🗣 Voice");
-  set("tb-tgl-words", tbStore.opts.words, "📖 Words");
-  set("tb-tgl-calm", tbCalm(), "🌙 Calm");
   setOpt("music", musicOn);
   setOpt("sfx", tbStore.opts.sfx);
   setOpt("voice", tbStore.opts.voice);
@@ -338,7 +320,7 @@ function tbRenderMenu() {
 function tbStartRun() {
   /* v82: PLAY is a real user gesture — enter the arcade fullscreen here
      (graceful fallback: the fixed shell keeps filling the viewport) */
-  tbRequestFullscreen();
+  ARCADE_SHELL.fs.request();
   const cfg = TB_MODES[tbMode];
   /* v86: every run rains from the WHOLE alphabet — distractors are all 26 letters */
   const pool = ALPHABET.slice();
@@ -363,7 +345,7 @@ function tbStartRun() {
   tbResize();
   tbBind();
   tbNewTarget();
-  if (!tbRAF) { tbLastT = 0; tbRAF = requestAnimationFrame(tbLoop); }
+  tbLoop.start();
 }
 function tbPickUnlockedTheme() {
   const ids = TB_THEMES.filter(t => t.id !== "auto" && tbStore.themes.includes(t.id)).map(t => t.id);
@@ -401,11 +383,10 @@ function tbFinish() {
   if (!run || run.done) return;
   run.done = true;
   run.ready = false;
-  const bonus = 20;                       /* level-completion reward */
+  const bonus = ARCADE_SHELL.FINISH_BONUS;   /* level-completion reward */
   run.score += bonus;
-  const total = run.correct + run.wrong;
-  const acc = total ? Math.round((run.correct / total) * 100) : 100;
-  const starN = acc >= 85 ? 3 : acc >= 60 ? 2 : 1;   /* never zero */
+  const acc = ARCADE_SHELL.accPct(run.correct, run.wrong);
+  const starN = ARCADE_SHELL.starN(acc);   /* never zero */
   tbStore.wins++;
   if (run.level < 6) tbStore.unlockedLevel = Math.max(tbStore.unlockedLevel, run.level + 1);
   const newThemes = [];
@@ -432,16 +413,15 @@ function tbFinish() {
     later(() => { if (tbRun === runRef) tbShowFinale("superstar", run); }, 650);
     return;
   }
-  const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
-  set("tb-win-score", run.score);
-  set("tb-win-best", tbStore.best[tbMode]);
-  set("tb-win-acc", acc + "%");
-  set("tb-win-correct", run.correct);
-  set("tb-win-wrong", run.wrong);
-  set("tb-win-stars", "✨ " + run.runStars);
-  set("tb-win-bonus", "+" + bonus);
-  set("tb-win-coins", "+" + TB_COIN_LEVEL);
-  set("tb-win-stars-big", "★".repeat(starN) + "☆".repeat(3 - starN));
+  ARCADE_SHELL.setText("tb-win-score", run.score);
+  ARCADE_SHELL.setText("tb-win-best", tbStore.best[tbMode]);
+  ARCADE_SHELL.setText("tb-win-acc", acc + "%");
+  ARCADE_SHELL.setText("tb-win-correct", run.correct);
+  ARCADE_SHELL.setText("tb-win-wrong", run.wrong);
+  ARCADE_SHELL.setText("tb-win-stars", "✨ " + run.runStars);
+  ARCADE_SHELL.setText("tb-win-bonus", "+" + bonus);
+  ARCADE_SHELL.setText("tb-win-coins", "+" + TB_COIN_LEVEL);
+  ARCADE_SHELL.setText("tb-win-stars-big", ARCADE_SHELL.starString(starN));
   const nb = $("tb-win-newbest");
   if (nb) nb.hidden = !isNewBest;
   const un = $("tb-win-unlock");
@@ -457,21 +437,20 @@ function tbFinish() {
 
 /* ---------------- v83 finales: ABC Superstar 👑 + Coin Champion 🏆 ---------------- */
 function tbShowFinale(kind, run, coinsShown) {
-  const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
   if (kind === "coins") {
     const total = coinsShown || TB_COIN_GOAL;
-    set("tb-finale-emoji", "🏆");
-    set("tb-finale-title", "COIN CHAMPION!");
-    set("tb-finale-msg", "You collected " + total.toLocaleString() + " coins — the whole arcade cheers for you! Your coin bank resets for a new chase. 🪙");
-    set("tb-finale-coins", total.toLocaleString() + " 🎉");
+    ARCADE_SHELL.setText("tb-finale-emoji", "🏆");
+    ARCADE_SHELL.setText("tb-finale-title", "COIN CHAMPION!");
+    ARCADE_SHELL.setText("tb-finale-msg", "You collected " + total.toLocaleString() + " coins — the whole arcade cheers for you! Your coin bank resets for a new chase. 🪙");
+    ARCADE_SHELL.setText("tb-finale-coins", total.toLocaleString() + " 🎉");
   } else {
-    set("tb-finale-emoji", "👑");
-    set("tb-finale-title", "ABC SUPERSTAR!");
-    set("tb-finale-msg", "You finished all 6 levels — you know every letter of the alphabet!");
-    set("tb-finale-coins", tbStore.coins.toLocaleString());
+    ARCADE_SHELL.setText("tb-finale-emoji", "👑");
+    ARCADE_SHELL.setText("tb-finale-title", "ABC SUPERSTAR!");
+    ARCADE_SHELL.setText("tb-finale-msg", "You finished all 6 levels — you know every letter of the alphabet!");
+    ARCADE_SHELL.setText("tb-finale-coins", tbStore.coins.toLocaleString());
   }
-  set("tb-finale-score", run ? run.score : 0);
-  set("tb-finale-stars", "✨ " + (run ? run.runStars : 0));
+  ARCADE_SHELL.setText("tb-finale-score", run ? run.score : 0);
+  ARCADE_SHELL.setText("tb-finale-stars", "✨ " + (run ? run.runStars : 0));
   tbShowView("finale");
 }
 /* Coin Champion: the bank hit 10,000 — the game is over in glory, then a fresh chase. */
@@ -546,12 +525,7 @@ function tbSpeedFx() {
   el.classList.add("show");
   later(() => { if (tbRun === runRef) el.classList.remove("show"); }, 1600);
 }
-function tbBump(el) {
-  if (!el) return;
-  el.classList.remove("bump");
-  void el.offsetWidth;
-  el.classList.add("bump");
-}
+function tbBump(el) { ARCADE_SHELL.bump(el); }
 function tbFb(msg) {
   const el = $("tb-fb");
   if (!el) return;
@@ -561,7 +535,7 @@ function tbFb(msg) {
 }
 
 /* ---------------- helpers ---------------- */
-function tbColorFor(ch) { return TB_COLORS[ALPHABET.indexOf(ch) % TB_COLORS.length]; }
+function tbColorFor(ch) { return ARCADE_SHELL.letterColor(ch); }
 function tbFieldSize() {
   const f = $("tb-field");
   return { W: f && f.clientWidth ? f.clientWidth : 320, H: f && f.clientHeight ? f.clientHeight : 320 };
@@ -674,22 +648,17 @@ function tbSyncExact() {
 /* gentle horizontal sway (calm mode keeps bubbles on a straight, slow fall) */
 function tbSway(b, run) { return tbCalm() ? 0 : Math.sin(run.time * b.wobSpd + b.phase) * b.wobAmp; }
 
-/* ---------------- main loop ---------------- */
-function tbLoop(t) {
-  tbRAF = 0;
-  const active = document.querySelector(".screen.active");
-  if (!active || active.id !== "screen-touch-blast" || !tbRun || tbRun.done) {
-    /* the player left the game — leave fullscreen too, but keep state intact (v82) */
-    if (tbIsFs() && (!active || active.id !== "screen-touch-blast")) tbExitFs();
-    return;
-  }
-  if (!tbLastT) tbLastT = t;
-  const dt = Math.min(Math.max((t - tbLastT) / 1000, 0), 0.05);
-  tbLastT = t;
-  if (!tbPaused) tbUpdate(dt);
-  tbDraw();
-  tbRAF = requestAnimationFrame(tbLoop);
-}
+/* ---------------- main loop ----------------
+   Mechanics live in ARCADE_SHELL.makeLoop: dt clamp, screen-leave auto-stop
+   (onExit leaves fullscreen, state stays intact — v82) and the no-double-
+   start kickoff guard. Pause semantics stay here: draw keeps running while
+   paused, update skips — the shell owns no pause flag. */
+const tbLoop = ARCADE_SHELL.makeLoop({
+  screenId: "screen-touch-blast",
+  onFrame: (dt) => { if (!tbPaused) tbUpdate(dt); tbDraw(); },
+  shouldTerminate: () => !tbRun || tbRun.done,
+  onExit: () => ARCADE_SHELL.fs.exit(),
+});
 
 function tbUpdate(dt) {
   const run = tbRun;
@@ -782,8 +751,8 @@ function tbCorrect(b) {
   run.streak++;
   run.bestStreak = Math.max(run.bestStreak, run.streak);
   run.runStars++;
-  const bonus = Math.min(15, 5 * (run.streak - 1));
-  run.score += 10 + bonus;
+  const gained = ARCADE_SHELL.streakGain(run.streak);
+  run.score += gained;
   tbUpdateSpeed();                   /* v83: score milestones speed the fall up */
   b.popping = true;
   b.popT = 0.22;
@@ -797,7 +766,7 @@ function tbCorrect(b) {
   }
   const praise = pick(TB_PRAISE);
   const word = tbStore.opts.words ? TB_WORDS[run.target.ch] : null;
-  tbFb(praise + "  +" + (10 + bonus) + " ⭐  +" + TB_COIN_CATCH + " 🪙");
+  tbFb(praise + "  +" + gained + " ⭐  +" + TB_COIN_CATCH + " 🪙");
   tbSay(praise + "! That's " + run.target.ch + (word ? " — " + run.target.ch + " for " + word : "") + "!");
   tbHud();
   run.tIndex++;
@@ -820,7 +789,7 @@ function tbWrong(b) {
   b.shakeT = 0.5;
   tbSnd(sndBoop);
   tbHud();
-  const now = (window.performance && performance.now) ? performance.now() : Date.now();
+  const now = ARCADE_SHELL.now();
   if (now - tbLastOops > 1400) {
     tbLastOops = now;
     tbSay("Try finding the letter " + run.target.ch + "!");
@@ -979,25 +948,15 @@ function tbDrawSpace(ctx, b) {
 
 /* ---------------- sizing + input ---------------- */
 function tbResize() {
-  const cv = $("tb-canvas");
-  const field = $("tb-field");
-  if (!cv || !field) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(1, field.clientWidth);
-  const h = Math.max(1, field.clientHeight);
-  cv.width = Math.round(w * dpr);
-  cv.height = Math.round(h * dpr);
-  cv.style.width = w + "px";
-  cv.style.height = h + "px";
-  const ctx = cv.getContext("2d");
-  if (ctx && ctx.setTransform) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const size = ARCADE_SHELL.sizeCanvas("tb-canvas", "tb-field");
+  if (!size) return;
   if (tbRun) {
     for (const b of tbRun.bubbles) {
       /* v87: bubbles keep their sky entry; anything stranded below a shrunken field
          re-enters from the top — nothing ever rests along the bottom edge */
-      b.baseX = Math.min(Math.max(b.r + 4, b.baseX), Math.max(b.r + 4, w - b.r - 4));
+      b.baseX = Math.min(Math.max(b.r + 4, b.baseX), Math.max(b.r + 4, size.w - b.r - 4));
       b.x = b.baseX;
-      if (b.y - b.r > h + 8) b.y = -b.r - 10 - Math.random() * 90;
+      if (b.y - b.r > size.h + 8) b.y = -b.r - 10 - Math.random() * 90;
     }
   }
 }
@@ -1012,46 +971,12 @@ function tbPlayVisible() {
    v82 — same arcade contract as Catch the Correct Alphabet: entering happens on the
    PLAY click (a real user gesture) or the HUD ⛶ button. If the browser refuses or
    doesn't support it, the game simply keeps filling the viewport via the fixed arcade
-   shell — never a dead end. The win view never auto-exits fullscreen. */
-function tbIsFs() {
-  return !!(document.fullscreenElement || document.webkitFullscreenElement);
-}
-function tbRequestFullscreen() {
-  if (tbIsFs()) return;
-  const el = document.documentElement;
-  const req = el.requestFullscreen || el.webkitRequestFullscreen;
-  if (!req) return;                       /* unsupported → viewport-fill layout stays */
-  try {
-    const p = req.call(el);
-    if (p && typeof p.catch === "function") p.catch(() => {});   /* denied → keep playing */
-  } catch (e) { /* ignore */ }
-}
-function tbExitFs() {
-  if (!tbIsFs()) return;
-  const ex = document.exitFullscreen || document.webkitExitFullscreen;
-  if (!ex) return;
-  try {
-    const p = ex.call(document);
-    if (p && typeof p.catch === "function") p.catch(() => {});
-  } catch (e) { /* ignore */ }
-}
-function tbToggleFullscreen() {
-  ensureAudio(); tbSnd(sndPop);
-  if (tbIsFs()) tbExitFs(); else tbRequestFullscreen();
-}
+   shell — never a dead end. The win view never auto-exits fullscreen.
+   Mechanics live in ARCADE_SHELL.fs (byte-identical to catch-alphabet's copy). */
+function tbToggleFullscreen() { ARCADE_SHELL.fs.toggle(tbStore.opts, sndPop); }
 /* Exit the game: leave fullscreen only when the player chooses to leave. */
-function tbExitGame() {
-  ensureAudio(); tbSnd(sndPop);
-  tbExitFs();
-  goBack();
-}
-function tbPaintFsBtn() {
-  const b = $("tb-fs-btn");
-  if (!b) return;
-  const on = tbIsFs();
-  b.classList.toggle("on", on);
-  b.setAttribute("aria-label", on ? "Exit fullscreen" : "Enter fullscreen");
-}
+function tbExitGame() { ARCADE_SHELL.fs.exitGame(tbStore.opts, sndPop); }
+function tbPaintFsBtn() { ARCADE_SHELL.fs.paintBtn("tb-fs-btn"); }
 
 function tbBind() {
   if (tbBound) return;

@@ -6,11 +6,7 @@ const AB_ROUNDS = 10;
 let abRound = 0, abLetter = "", abMode = "recognize";
 
 function startAlphabet() {
-  ensureAudio(); sndPop();
-  mode = "alphabet";
-  abRound = 1;
-  nextAlphabet();
-  show("screen-alphabet");
+  startGame({ mode: "alphabet", screen: "screen-alphabet", reset() { abRound = 1; }, next: nextAlphabet });
 }
 
 function nextAlphabet() {
@@ -68,25 +64,9 @@ function letterOpt(v, i) {
 }
 
 function answerAlphabet(letter, btn, e) {
-  if (locked) return;
-  if (letter === abLetter) {
-    locked = true;
-    sndYay();
-    addStar(e);
-    yayFb("ab-fb", pick(PRAISE));
-    speak(`${abLetter}! Yes!`);
-    later(() => {
-      abRound++;
-      if (abRound > AB_ROUNDS) {
-        winGame("You know your ABCs! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Alphabet champion! 🌟`);
-      } else nextAlphabet();
-    }, 1300);
-  } else {
-    sndBoop();
-    ohFb("ab-fb", `That's ${letter}. Try again! 😊`);
-    btn.classList.add("shake");
-    later(() => btn.classList.remove("shake"), 450);
-  }
+  answerTap({ fb: "ab-fb", okMsg: pick(PRAISE), wrongMsg: `That's ${letter}. Try again! 😊`, speakOk: `${abLetter}! Yes!`, delay: 1300,
+    advance: () => { abRound++; abRound > AB_ROUNDS ? winGame("You know your ABCs! 🎊", winSub("Alphabet champion! 🌟")) : nextAlphabet(); } },
+    letter === abLetter, btn, e);
 }
 
 /* ============================================================
@@ -96,11 +76,7 @@ const WB_ROUNDS = 10;
 let wbRound = 0, wbWord = null;
 
 function startWords() {
-  ensureAudio(); sndPop();
-  mode = "words";
-  wbRound = 1;
-  nextWord();
-  show("screen-words");
+  startGame({ mode: "words", screen: "screen-words", reset() { wbRound = 1; }, next: nextWord });
 }
 
 function nextWord() {
@@ -121,25 +97,9 @@ function nextWord() {
 }
 
 function answerWord(letter, btn, e) {
-  if (locked) return;
   const startL = wbWord[1][0].toUpperCase();
-  if (letter === startL) {
-    locked = true;
-    sndYay();
-    addStar(e);
-    yayFb("wb-fb", `${wbWord[1]} starts with ${startL}! 🎉`);
-    speak(`${wbWord[1]} starts with ${startL}! Great job!`);
-    later(() => {
-      wbRound++;
-      if (wbRound > WB_ROUNDS) {
-        winGame("You're a word wizard! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Reading star! 🌟`);
-      } else nextWord();
-    }, 1500);
-  } else {
-    sndBoop();
-    ohFb("wb-fb", "Say the word out loud and try again! 😊");
-    btn.classList.add("shake");
-    later(() => btn.classList.remove("shake"), 450);
-  }
+  answerTap({ fb: "wb-fb", okMsg: `${wbWord[1]} starts with ${startL}! 🎉`, wrongMsg: "Say the word out loud and try again! 😊", speakOk: `${wbWord[1]} starts with ${startL}! Great job!`, delay: 1500,
+    advance: () => { wbRound++; wbRound > WB_ROUNDS ? winGame("You're a word wizard! 🎊", winSub("Reading star! 🌟")) : nextWord(); } },
+    letter === startL, btn, e);
 }
 

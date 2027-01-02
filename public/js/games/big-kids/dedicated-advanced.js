@@ -5,7 +5,7 @@
 
 /* ---- BIG KIDS GAME 5: Division Dash ---- */
 let dvRound = 0, dvAnswer = 0, dvQuotient = "", dvDividend = 0, dvDivisor = 0;
-function startDivisionDash() { ensureAudio(); sndPop(); mode = "division"; dvRound = 1; nextDivisionDash(); show("screen-division"); }
+function startDivisionDash() { startGame({ mode: "division", screen: "screen-division", reset() { dvRound = 1; }, next: nextDivisionDash }); }
 function nextDivisionDash() {
   locked = false; clearFb("dv-fb");
   $("dv-round").textContent = `Round ${dvRound} / 10`;
@@ -24,7 +24,7 @@ function nextDivisionDash() {
   renderOptions("dv-options", shuffle(opts), (v, btn, e) => {
     if (locked) return;
     if (v === dvAnswer) { locked = true; sndYay(); addStar(e); yayFb("dv-fb", `${dvQuotient} = ${v}! ➗`); speak(`The answer is ${v}`);
-      later(() => { dvRound++; dvRound > 10 ? winGame("Division Star! ➗", `You earned ${stars} star${stars===1?'s':''}!`) : nextDivisionDash(); }, 1400); }
+      later(() => { dvRound++; dvRound > 10 ? winGame("Division Star! ➗", winSub()) : nextDivisionDash(); }, 1400); }
     else { sndBoop(); ohFb("dv-fb", "Not quite!"); }
   }, (v, i) => { const b = document.createElement("button"); b.className = "opt c" + i; b.textContent = v; return b; });
   speak(`What is ${dvDividend} divided by ${dvDivisor}?`);
@@ -32,7 +32,7 @@ function nextDivisionDash() {
 
 /* ---- BIG KIDS GAME 6: Measurement Magic ---- */
 let mmgRound = 0, mmgLonger = 0;
-function startMeasurementMagic() { ensureAudio(); sndPop(); mode = "measurement"; mmgRound = 1; nextMeasurementMagic(); show("screen-measure"); }
+function startMeasurementMagic() { startGame({ mode: "measurement", screen: "screen-measure", reset() { mmgRound = 1; }, next: nextMeasurementMagic }); }
 function nextMeasurementMagic() {
   locked = false; clearFb("mmg-fb");
   $("mmg-round").textContent = `Round ${mmgRound} / 10`;
@@ -58,7 +58,7 @@ function mmgTap(side) {
   if (side === mmgLonger) { locked = true; sndYay(); addStar();
     const el = $(`mmg-${side}`); el.classList.add("winner");
     yayFb("mmg-fb", `${side} is longer! 📏`); speak(`${side} is longer!`);
-    later(() => { mmgRound++; mmgRound > 10 ? winGame("Measurement Master! 📏", `You earned ${stars} star${stars===1?'s':''}!`) : nextMeasurementMagic(); }, 1200); }
+    later(() => { mmgRound++; mmgRound > 10 ? winGame("Measurement Master! 📏", winSub()) : nextMeasurementMagic(); }, 1200); }
   else { sndBoop(); ohFb("mmg-fb", "That's not longer!"); }
 }
 
@@ -76,7 +76,7 @@ const PF_PATTERNS = [
   {seq:["💜","💚","💜","💚","💜"],ans:"💚"},
 ];
 let pfRound = 0, pfAnswer = "";
-function startPatternFinder() { ensureAudio(); sndPop(); mode = "patfinder"; pfRound = 1; nextPatternFinder(); show("screen-patfinder"); }
+function startPatternFinder() { startGame({ mode: "patfinder", screen: "screen-patfinder", reset() { pfRound = 1; }, next: nextPatternFinder }); }
 function nextPatternFinder() {
   locked = false; clearFb("pf-fb");
   $("pf-round").textContent = `Round ${pfRound} / 10`;
@@ -93,15 +93,14 @@ function nextPatternFinder() {
   speak(`What comes next in the pattern?`);
 }
 function answerPatternFinder(name, btn, e) {
-  if (locked) return;
-  if (name === pfAnswer) { locked = true; sndYay(); addStar(e); yayFb("pf-fb", "Pattern found! 🔍"); speak("Yes!");
-    later(() => { pfRound++; pfRound > 10 ? winGame("Pattern Pro! 🔍", `You earned ${stars} star${stars===1?'s':''}!`) : nextPatternFinder(); }, 1400); }
-  else { sndBoop(); ohFb("pf-fb", "Wrong pattern!"); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 450); }
+  answerTap({ fb: "pf-fb", okMsg: "Pattern found! 🔍", wrongMsg: "Wrong pattern!", speakOk: "Yes!", delay: 1400,
+    advance: () => { pfRound++; pfRound > 10 ? winGame("Pattern Pro! 🔍", winSub()) : nextPatternFinder(); } },
+    name === pfAnswer, btn, e);
 }
 
 /* ---- BIG KIDS GAME 8: Word Scramble ---- */
 let wsRound = 0, wsWord = "", wsLetters = [], wsPlaced = 0, wsPlacedTiles = [];
-function startWordScramble() { ensureAudio(); sndPop(); mode = "wordscramble"; wsRound = 1; nextWordScramble(); show("screen-wscramble"); }
+function startWordScramble() { startGame({ mode: "wordscramble", screen: "screen-wscramble", reset() { wsRound = 1; }, next: nextWordScramble }); }
 function nextWordScramble() {
   locked = false; clearFb("ws-fb"); wsPlaced = 0; wsPlacedTiles = [];
   $("ws-round").textContent = `Round ${wsRound} / 10`;
@@ -145,7 +144,7 @@ function wsTap(btn, letter) {
       if (built === wsWord) {
         locked = true; sndYay(); addStar();
         yayFb("ws-fb", `${wsWord}! Correct! 🔤`); speak(wsWord);
-        later(() => { wsRound++; wsRound > 10 ? winGame("Word Wizard! 🔤", `You earned ${stars} star${stars===1?'s':''}!`) : nextWordScramble(); }, 1400);
+        later(() => { wsRound++; wsRound > 10 ? winGame("Word Wizard! 🔤", winSub()) : nextWordScramble(); }, 1400);
       } else {
         ohFb("ws-fb", "Not quite! Try again.");
         later(() => wsReset(), 1500);

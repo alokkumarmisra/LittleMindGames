@@ -6,11 +6,7 @@ const CF_ROUNDS = 10;
 let cfRound = 0, cfColor = null, cfMode = "name";
 
 function startColors() {
-  ensureAudio(); sndPop();
-  mode = "colors";
-  cfRound = 1;
-  nextColor();
-  show("screen-colors");
+  startGame({ mode: "colors", screen: "screen-colors", reset() { cfRound = 1; }, next: nextColor });
 }
 
 function nextColor() {
@@ -35,7 +31,7 @@ function nextColor() {
     stage.appendChild(nameEl);
     speak("What color is this?");
 
-    const names = makeColorOptions(cfColor[0], 3);
+    const names = buildDistractors(cfColor[0], COLOR_NAMES, 2);
     renderOptions("cf-options", names, answerColorName, colorNameOpt);
   } else {
     $("cf-prompt").textContent = `Tap the ${cfColor[0]} one! 👆`;
@@ -47,19 +43,8 @@ function nextColor() {
     blob.className = "color-blob";
     blob.style.background = cfColor[1];
     stage.appendChild(blob);
-    const others = shuffle(COLORS.filter(c => c[0] !== cfColor[0]).map(c => c[0])).slice(0, 2);
-    renderOptions("cf-options", shuffle([cfColor[0], ...others]), answerColorFind, colorFindOpt());
+    renderOptions("cf-options", buildDistractors(cfColor[0], COLOR_NAMES, 2), answerColorFind, colorFindOpt());
   }
-}
-
-function makeColorOptions(correctName, count) {
-  const set = new Set([correctName]);
-  let guard = 0;
-  while (set.size < count && guard++ < 100) {
-    const c = pick(COLORS);
-    if (c[0] !== correctName) set.add(c[0]);
-  }
-  return shuffle([...set]);
 }
 
 function colorNameOpt(v, i) {
@@ -75,57 +60,24 @@ function colorFindOpt() {
   return (v, i) => {
     const b = document.createElement("button");
     b.className = "opt";
-    const c = COLORS.find(x => x[0] === v);
-    b.style.background = c ? c[1] : "#ccc";
+    b.style.background = colorHex(v) || "#ccc";
     b.style.border = "5px solid rgba(255,255,255,0.8)";
     return b;
   };
 }
 
 function answerColorName(name, btn, e) {
-  if (locked) return;
-  if (name === cfColor[0]) {
-    locked = true;
-    sndYay();
-    addStar(e);
-    yayFb("cf-fb", `${cfColor[0]}! ${pick(PRAISE)}`);
-    speak(`Yes! ${cfColor[0]}`);
-    const nameEl = document.querySelector("#cf-stage .color-name");
-    if (nameEl) { nameEl.textContent = cfColor[0]; nameEl.style.color = cfColor[1]; }
-    later(() => {
-      cfRound++;
-      if (cfRound > CF_ROUNDS) {
-        winGame("Rainbow expert! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Color champion! 🌟`);
-      } else nextColor();
-    }, 1400);
-  } else {
-    sndBoop();
-    ohFb("cf-fb", "Look at the color again! 👀");
-    btn.classList.add("shake");
-    later(() => btn.classList.remove("shake"), 450);
-  }
+  answerTap({ fb: "cf-fb", okMsg: `${cfColor[0]}! ${pick(PRAISE)}`, wrongMsg: "Look at the color again! 👀", speakOk: `Yes! ${cfColor[0]}`,
+    reveal() { const nameEl = document.querySelector("#cf-stage .color-name"); if (nameEl) { nameEl.textContent = cfColor[0]; nameEl.style.color = cfColor[1]; } },
+    delay: 1400,
+    advance: () => { cfRound++; cfRound > CF_ROUNDS ? winGame("Rainbow expert! 🎊", winSub("Color champion! 🌟")) : nextColor(); } },
+    name === cfColor[0], btn, e);
 }
 
 function answerColorFind(name, btn, e) {
-  if (locked) return;
-  if (name === cfColor[0]) {
-    locked = true;
-    sndYay();
-    addStar(e);
-    yayFb("cf-fb", pick(PRAISE));
-    speak(`Yes! ${cfColor[0]}`);
-    later(() => {
-      cfRound++;
-      if (cfRound > CF_ROUNDS) {
-        winGame("Rainbow expert! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Color champion! 🌟`);
-      } else nextColor();
-    }, 1300);
-  } else {
-    sndBoop();
-    ohFb("cf-fb", `That's not ${cfColor[0]}! Try again 😊`);
-    btn.classList.add("shake");
-    later(() => btn.classList.remove("shake"), 450);
-  }
+  answerTap({ fb: "cf-fb", okMsg: pick(PRAISE), wrongMsg: `That's not ${cfColor[0]}! Try again 😊`, speakOk: `Yes! ${cfColor[0]}`, delay: 1300,
+    advance: () => { cfRound++; cfRound > CF_ROUNDS ? winGame("Rainbow expert! 🎊", winSub("Color champion! 🌟")) : nextColor(); } },
+    name === cfColor[0], btn, e);
 }
 
 /* ============================================================
@@ -148,11 +100,7 @@ const SPLASH_DRAWINGS = [
 ];
 
 function startColorSplash() {
-  ensureAudio(); sndPop();
-  mode = "csplash";
-  csRound = 1;
-  nextColorSplash();
-  show("screen-colorsplash");
+  startGame({ mode: "csplash", screen: "screen-colorsplash", reset() { csRound = 1; }, next: nextColorSplash });
 }
 
 function nextColorSplash() {
@@ -162,7 +110,7 @@ function nextColorSplash() {
   const drawing = SPLASH_DRAWINGS[(csRound - 1) % SPLASH_DRAWINGS.length];
   const colors = ["Red","Blue","Yellow","Green","Orange","Purple"];
   csTarget = pick(colors);
-  const targetHex = COLORS.find(c => c[0] === csTarget)[1];
+  const targetHex = colorHex(csTarget);
   const stage = $("cs-stage");
   stage.innerHTML = `<div style="text-align:center"><p style="font-size:clamp(18px,4.5vw,28px);font-weight:bold;margin-bottom:6px">Paint the ${drawing.name} <span style="color:${targetHex}">${csTarget}</span>!</p>${drawing.svg}</div>`;
   speak(`Paint the ${drawing.name} ${csTarget}!`);
@@ -171,7 +119,7 @@ function nextColorSplash() {
     const b = document.createElement("button");
     b.className = "opt";
     b.style.background = v;
-    optTextOn(b, (COLORS.find((c) => c[0] === v) || [null, "#fff"])[1]);
+    optTextOn(b, colorHex(v) || "#fff");
     b.style.textTransform = "capitalize";
     b.style.fontSize = "clamp(16px,4vw,24px)";
     return b;
@@ -179,28 +127,17 @@ function nextColorSplash() {
 }
 
 function answerCs(name, btn, e) {
-  if (locked) return;
-  if (name === csTarget) {
-    locked = true;
-    sndYay();
-    addStar(e);
-    yayFb("cs-fb", `${csTarget}! ${pick(PRAISE)}`);
-    speak(`Yes! ${csTarget}!`);
-    const hex = COLORS.find(c => c[0] === csTarget)[1];
-    /* Paint every part: fill for shapes AND stroke for <line> parts (rays,
-       legs, antennae, stems) — lines render only via stroke, so blanking it
-       would make them vanish instead of getting painted. */
-    qsa("#cs-stage .splash-part").forEach(p => { p.style.fill = hex; p.style.stroke = hex; });
-    later(() => {
-      csRound++;
-      if (csRound > CFS_ROUNDS) {
-        winGame("Painting pro! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Color artist! 🌟`);
-      } else nextColorSplash();
-    }, 1500);
-  } else {
-    sndBoop();
-    ohFb("cs-fb", `That's not ${csTarget}! Try again!`);
-  }
+  answerTap({ fb: "cs-fb", okMsg: `${csTarget}! ${pick(PRAISE)}`, wrongMsg: `That's not ${csTarget}! Try again!`, speakOk: `Yes! ${csTarget}!`, shake: false,
+    reveal() {
+      const hex = colorHex(csTarget);
+      /* Paint every part: fill for shapes AND stroke for <line> parts (rays,
+         legs, antennae, stems) — lines render only via stroke, so blanking it
+         would make them vanish instead of getting painted. */
+      qsa("#cs-stage .splash-part").forEach(p => { p.style.fill = hex; p.style.stroke = hex; });
+    },
+    delay: 1500,
+    advance: () => { csRound++; csRound > CFS_ROUNDS ? winGame("Painting pro! 🎊", winSub("Color artist! 🌟")) : nextColorSplash(); } },
+    name === csTarget, btn, e);
 }
 
 /* ============================================================
@@ -210,13 +147,15 @@ const MM_ROUNDS = 10;
 let mmRound = 0, mmCorrect = null, mmChosen = [], mmPairsFound = 0;
 
 function startMixedMatch() {
-  ensureAudio(); sndPop();
-  mode = "mmatch";
-  mmRound = 1;
-  mmChosen = [];
-  mmPairsFound = 0;
-  nextMixedMatch();
-  show("screen-mixedmatch");
+  startGame({
+    mode: "mmatch", screen: "screen-mixedmatch",
+    reset() {
+      mmRound = 1;
+      mmChosen = [];
+      mmPairsFound = 0;
+    },
+    next: nextMixedMatch,
+  });
 }
 
 function nextMixedMatch() {
@@ -267,7 +206,7 @@ function onMixedMatch(blob) {
       later(() => {
         mmRound++;
         if (mmRound > MM_ROUNDS) {
-          winGame("Matching master! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Pattern pro! 🌟`);
+          winGame("Matching master! 🎊", winSub("Pattern pro! 🌟"));
         } else nextMixedMatch();
       }, 1400);
     } else {
@@ -276,7 +215,7 @@ function onMixedMatch(blob) {
       speak("No match!");
       const saved = mmChosen;
       mmChosen = [];
-      setTimeout(() => { saved.forEach(b => { b.style.border = "none"; }); }, 800);
+      later(() => { saved.forEach(b => { b.style.border = "none"; }); }, 800);
     }
   }
 }
@@ -288,11 +227,7 @@ const SHD_ROUNDS = 10;
 let shdRound = 0, shdColor = null;
 
 function startShadowColors() {
-  ensureAudio(); sndPop();
-  mode = "shadow";
-  shdRound = 1;
-  nextShadow();
-  show("screen-shadow");
+  startGame({ mode: "shadow", screen: "screen-shadow", reset() { shdRound = 1; }, next: nextShadow });
 }
 
 function nextShadow() {
@@ -305,20 +240,20 @@ function nextShadow() {
   const emoji = pick(["😊","😎","🤩","🥳","😃","🌟","🎈"]);
   const src = document.createElement("div");
   src.className = "shadow-source";
-  src.style.background = COLORS.find(c => c[0] === shdColor)[1];
+  src.style.background = colorHex(shdColor);
   src.textContent = emoji;
   stage.appendChild(src);
   const lbl = document.createElement("div");
   lbl.className = "shadow-label";
   lbl.textContent = shdColor;
   stage.appendChild(lbl);
-  const optColors = [shdColor, ...shuffle([...new Set(COLORS.map(c=>c[0]).filter(c=>c!==shdColor))]).slice(0,2)];
+  const optColors = buildDistractors(shdColor, COLOR_NAMES, 2);
   const opts = document.createElement("div");
   opts.className = "shadow-options";
   shuffle(optColors).forEach(c => {
     const btn = document.createElement("div");
     btn.className = "shadow-opt";
-    btn.style.background = COLORS.find(x => x[0] === c)[1];
+    btn.style.background = colorHex(c);
     btn.textContent = emoji; /* darkened by CSS filter — each shadow keeps its own colour */
     btn.dataset.color = c;
     btn.addEventListener("click", () => onShadow(btn));
@@ -340,7 +275,7 @@ function onShadow(btn) {
     later(() => {
       shdRound++;
       if (shdRound > SHD_ROUNDS) {
-        winGame("Shadow finder! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Shadow expert! 🌟`);
+        winGame("Shadow finder! 🎊", winSub("Shadow expert! 🌟"));
       } else nextShadow();
     }, 1400);
   } else {
@@ -356,21 +291,11 @@ function onShadow(btn) {
 const RM_ROUNDS = 10;
 let rmRound = 0, rmSeq = [], rmTapped = 0;
 
-const RAINBOW_COLORS = [
-  { name: "Red", hex: "#e53935" },
-  { name: "Orange", hex: "#ff9800" },
-  { name: "Yellow", hex: "#ffeb3b" },
-  { name: "Green", hex: "#4caf50" },
-  { name: "Blue", hex: "#2196f3" },
-  { name: "Violet", hex: "#9c27b0" }
-];
+/* Rainbow order derived from the shared color registry (one hex per name). */
+const RAINBOW_COLORS = ["Red", "Orange", "Yellow", "Green", "Blue", "Purple"].map((name) => COLOR_BY_NAME.get(name));
 
 function startRainbowOrder() {
-  ensureAudio(); sndPop();
-  mode = "rainbow";
-  rmRound = 1;
-  nextRainbow();
-  show("screen-rainbow");
+  startGame({ mode: "rainbow", screen: "screen-rainbow", reset() { rmRound = 1; }, next: nextRainbow });
 }
 
 function nextRainbow() {
@@ -401,7 +326,7 @@ function nextRainbow() {
     btn.addEventListener("click", () => onRainbow(btn));
     picks.appendChild(btn);
   });
-  speak("Tap the colors in rainbow order: red, orange, yellow, green, blue, violet!");
+  speak("Tap the colors in rainbow order: red, orange, yellow, green, blue, purple!");
 }
 
 function onRainbow(btn) {
@@ -425,7 +350,7 @@ function onRainbow(btn) {
       later(() => {
         rmRound++;
         if (rmRound > RM_ROUNDS) {
-          winGame("Rainbow master! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Order expert! 🌟`);
+          winGame("Rainbow master! 🎊", winSub("Order expert! 🌟"));
         } else nextRainbow();
       }, 1400);
     }
@@ -441,14 +366,12 @@ function onRainbow(btn) {
     GAME 9f: COLOR SORT  (sort items into bins)
     ============================================================ */
 const CSORT_ROUNDS = 10;
+/* Bins derive from the shared color registry (hexes come from COLORS). */
+const SORT_COLORS = ["Red", "Yellow", "Green", "Orange", "Blue", "Purple"].map((name) => COLOR_BY_NAME.get(name));
 let scRound = 0, scSelected = null, scItems = [];
 
 function startColorSort() {
-  ensureAudio(); sndPop();
-  mode = "csort";
-  scRound = 1;
-  nextColorSort();
-  show("screen-csort");
+  startGame({ mode: "csort", screen: "screen-csort", reset() { scRound = 1; }, next: nextColorSort });
 }
 
 function nextColorSort() {
@@ -457,14 +380,6 @@ function nextColorSort() {
   $("sc-round").textContent = `Round ${scRound} / ${CSORT_ROUNDS}`;
   scSelected = null;
   const sortItems = ["🍎","🍋","🌳","🍊","🫐","🍇"];
-  const sortColors = [
-    { name: "Red", hex: "#e53935" },
-    { name: "Yellow", hex: "#ffeb3b" },
-    { name: "Green", hex: "#4caf50" },
-    { name: "Orange", hex: "#ff9800" },
-    { name: "Blue", hex: "#2196f3" },
-    { name: "Purple", hex: "#9c27b0" }
-  ];
   const sortMap = { "🍎":"Red","🍋":"Yellow","🌳":"Green","🍊":"Orange","🫐":"Blue","🍇":"Purple" };
   scItems = shuffle([...sortItems]).slice(0, 6);
   const area = $("sc-area");
@@ -487,7 +402,7 @@ function nextColorSort() {
   area.appendChild(itemsDiv);
   const binsDiv = document.createElement("div");
   binsDiv.className = "sort-bins";
-  shuffle(sortColors.slice()).forEach(c => {
+  shuffle(SORT_COLORS.slice()).forEach(c => {
     const bin = document.createElement("div");
     bin.className = "sort-bin";
     bin.style.background = c.hex;
@@ -509,7 +424,7 @@ function onSortBin(bin) {
     mini.textContent = scSelected.textContent;
     bin.appendChild(mini);
     bin.classList.add("pop");
-    setTimeout(() => bin.classList.remove("pop"), 400);
+    later(() => bin.classList.remove("pop"), 400);
     scSelected.classList.add("done");
     scSelected.classList.remove("selected");
     scSelected = null;
@@ -522,7 +437,7 @@ function onSortBin(bin) {
       later(() => {
         scRound++;
         if (scRound > CSORT_ROUNDS) {
-          winGame("Sorting star! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Sort master! 🌟`);
+          winGame("Sorting star! 🎊", winSub("Sort master! 🌟"));
         } else nextColorSort();
       }, 1400);
     }
@@ -539,19 +454,14 @@ const CM_ROUNDS = 10;
 let cmRound = 0, cmTargetColor = null, cmFound = 0, cmTotal = 0;
 
 function startColorMaze() {
-  ensureAudio(); sndPop();
-  mode = "cmaze";
-  cmRound = 1;
-  nextColorMaze();
-  show("screen-cmaze");
+  startGame({ mode: "cmaze", screen: "screen-cmaze", reset() { cmRound = 1; }, next: nextColorMaze });
 }
 
 function nextColorMaze() {
   locked = false;
   clearFb("cm-fb");
   $("cm-round").textContent = `Round ${cmRound} / ${CM_ROUNDS}`;
-  const allNames = COLORS.map(c => c[0]);
-  cmTargetColor = pick(allNames);
+  cmTargetColor = pick(COLOR_NAMES);
   cmFound = 0;
   const cmPrompt = $("cm-prompt");
   if (cmPrompt) cmPrompt.textContent = `Follow the ${cmTargetColor.toLowerCase()} path! Tap only ${cmTargetColor.toLowerCase()}! 🔴`;
@@ -560,7 +470,7 @@ function nextColorMaze() {
   /* Fill with NON-target colors first: otherwise random cells can already
      be the target, inflating cmTotal beyond the intended 3-4 and scattering
      "path" squares far from each other. */
-  const fillNames = allNames.filter(n => n !== cmTargetColor);
+  const fillNames = COLOR_NAMES.filter(n => n !== cmTargetColor);
   for (let i = 0; i < gridSize; i++) cellColors.push(pick(fillNames));
   const targetCount = 3 + ((Math.random() * 2) | 0);
   const spots = shuffle(Array.from({ length: gridSize }, (_, i) => i)).slice(0, targetCount);
@@ -572,7 +482,7 @@ function nextColorMaze() {
   cellColors.forEach(c => {
     const cell = document.createElement("div");
     cell.className = "maze-cell";
-    cell.style.background = COLORS.find(x => x[0] === c)[1];
+    cell.style.background = colorHex(c);
     cell.dataset.color = c;
     cell.addEventListener("click", () => onMazeCell(cell));
     grid.appendChild(cell);
@@ -595,7 +505,7 @@ function onMazeCell(cell) {
       later(() => {
         cmRound++;
         if (cmRound > CM_ROUNDS) {
-          winGame("Color hunter! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Maze master! 🌟`);
+          winGame("Color hunter! 🎊", winSub("Maze master! 🌟"));
         } else nextColorMaze();
       }, 1400);
     }
@@ -614,11 +524,7 @@ const CB_ROUNDS = 10;
 let cbRound = 0, cbCalled = "", cbMarked = 0;
 
 function startColorBingo() {
-  ensureAudio(); sndPop();
-  mode = "cbingo";
-  cbRound = 1;
-  nextColorBingo();
-  show("screen-cbingo");
+  startGame({ mode: "cbingo", screen: "screen-cbingo", reset() { cbRound = 1; }, next: nextColorBingo });
 }
 
 function nextColorBingo() {
@@ -635,7 +541,7 @@ function nextColorBingo() {
     const cell = document.createElement("div");
     cell.className = "bingo-cell";
     cell.dataset.color = usedColors[i];
-    cell.style.background = COLORS.find(x => x[0] === cell.dataset.color)[1];
+    cell.style.background = colorHex(cell.dataset.color);
     cell.addEventListener("click", () => onBingo(cell));
     grid.appendChild(cell);
   }
@@ -645,7 +551,7 @@ function nextColorBingo() {
   caller.className = "bingo-caller";
   cbCalled = usedColors[Math.floor(Math.random() * usedColors.length)];
   caller.textContent = `Called: ${cbCalled}`;
-  caller.style.background = COLORS.find(x => x[0] === cbCalled)[1];
+  caller.style.background = colorHex(cbCalled);
   optTextOn(caller, caller.style.background);
   grid.parentNode.insertBefore(caller, grid);
   speak(`Find all the ${cbCalled} cells!`);
@@ -677,7 +583,7 @@ function onBingo(cell) {
         if (caller) caller.remove();
         cbRound++;
         if (cbRound > CB_ROUNDS) {
-          winGame("Bingo star! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Bingo champ! 🌟`);
+          winGame("Bingo star! 🎊", winSub("Bingo champ! 🌟"));
         } else nextColorBingo();
       }, 1500);
     }
@@ -695,17 +601,11 @@ function onBingo(cell) {
 const CW_ROUNDS = 10;
 let cwRound = 0, cwResult = null;
 
-const MIX_HEX = {
-  "Red": "#e53935", "Blue": "#2196f3", "Yellow": "#ffeb3b",
-  "Purple": "#9c27b0", "Orange": "#ff9800", "Green": "#4caf50"
-};
+/* The six mixable colors; hexes come from the shared registry. */
+const MIX_HEX = Object.fromEntries(["Red", "Blue", "Yellow", "Purple", "Orange", "Green"].map((n) => [n, colorHex(n)]));
 
 function startColorWheel() {
-  ensureAudio(); sndPop();
-  mode = "cwheel";
-  cwRound = 1;
-  nextColorWheel();
-  show("screen-cwheel");
+  startGame({ mode: "cwheel", screen: "screen-cwheel", reset() { cwRound = 1; }, next: nextColorWheel });
 }
 
 function nextColorWheel() {
@@ -721,7 +621,7 @@ function nextColorWheel() {
   cwResult = pair.result;
   const stage = $("cw-stage");
   stage.innerHTML = `<div class="wheel-mix"><div class="wheel-circle" style="background:${MIX_HEX[pair.a]}">${pair.a}</div><div class="wheel-plus">+</div><div class="wheel-circle" style="background:${MIX_HEX[pair.b]}">${pair.b}</div><div class="wheel-plus">=</div><div class="wheel-result">?</div></div>`;
-  const options = shuffle([cwResult, ...shuffle(["Purple","Orange","Green"]).filter(c => c !== cwResult)].slice(0, 3));
+  const options = buildDistractors(cwResult, ["Purple", "Orange", "Green"], 2);
   renderOptions("cw-options", options, answerCw, (v) => {
     const b = document.createElement("button");
     b.className = "opt";
@@ -735,25 +635,14 @@ function nextColorWheel() {
 }
 
 function answerCw(name) {
-  if (locked) return;
-  if (name === cwResult) {
-    locked = true;
-    sndYay();
-    addStar(null);
-    yayFb("cw-fb", `${cwResult}! ${pick(PRAISE)}`);
-    speak(`Yes! ${cwResult}!`);
-    const result = document.querySelector("#cw-stage .wheel-result");
-    if (result) { result.textContent = cwResult; result.style.background = MIX_HEX[cwResult]; result.classList.add("filled"); }
-    later(() => {
-      cwRound++;
-      if (cwRound > CW_ROUNDS) {
-        winGame("Color mixer! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Mixing expert! 🌟`);
-      } else nextColorWheel();
-    }, 1500);
-  } else {
-    sndBoop();
-    ohFb("cw-fb", "Not quite! Try again!");
-  }
+  answerTap({ fb: "cw-fb", okMsg: `${cwResult}! ${pick(PRAISE)}`, wrongMsg: "Not quite! Try again!", speakOk: `Yes! ${cwResult}!`,
+    reveal() {
+      const result = document.querySelector("#cw-stage .wheel-result");
+      if (result) { result.textContent = cwResult; result.style.background = MIX_HEX[cwResult]; result.classList.add("filled"); }
+    },
+    delay: 1500,
+    advance: () => { cwRound++; cwRound > CW_ROUNDS ? winGame("Color mixer! 🎊", winSub("Mixing expert! 🌟")) : nextColorWheel(); } },
+    name === cwResult, null, null);
 }
 
 /* ============================================================
@@ -763,11 +652,7 @@ const CP_ROUNDS = 10;
 let cpRound = 0, cpAnswer = null;
 
 function startColorPattern() {
-  ensureAudio(); sndPop();
-  mode = "cpattern";
-  cpRound = 1;
-  nextColorPattern();
-  show("screen-cpattern");
+  startGame({ mode: "cpattern", screen: "screen-cpattern", reset() { cpRound = 1; }, next: nextColorPattern });
 }
 
 function nextColorPattern() {
@@ -800,7 +685,7 @@ function nextColorPattern() {
   mystery.className = "pat-mystery";
   mystery.textContent = "?";
   row.appendChild(mystery);
-  const options = shuffle([cpAnswer, ...shuffle(["Red","Blue","Yellow","Green","Orange","Purple"]).filter(c => c !== cpAnswer)].slice(0, 3));
+  const options = buildDistractors(cpAnswer, ["Red", "Blue", "Yellow", "Green", "Orange", "Purple"], 3);
   renderOptions("cp-options", options, answerCp, (v) => {
     const b = document.createElement("button");
     b.className = "opt";
@@ -814,24 +699,13 @@ function nextColorPattern() {
 }
 
 function answerCp(name) {
-  if (locked) return;
-  if (name === cpAnswer) {
-    locked = true;
-    sndYay();
-    addStar(null);
-    yayFb("cp-fb", `${cpAnswer}! ${pick(PRAISE)}`);
-    speak(`Yes! ${cpAnswer}!`);
-    const mystery = document.querySelector("#cp-row .pat-mystery");
-    if (mystery) { mystery.style.background = MIX_HEX[cpAnswer]; mystery.style.border = "4px solid #4caf50"; mystery.style.animation = "none"; mystery.textContent = "✓"; mystery.classList.add("pat-color"); mystery.classList.remove("pat-mystery"); }
-    later(() => {
-      cpRound++;
-      if (cpRound > CP_ROUNDS) {
-        winGame("Pattern pro! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Pattern master! 🌟`);
-      } else nextColorPattern();
-    }, 1500);
-  } else {
-    sndBoop();
-    ohFb("cp-fb", "Think about the pattern!");
-  }
+  answerTap({ fb: "cp-fb", okMsg: `${cpAnswer}! ${pick(PRAISE)}`, wrongMsg: "Think about the pattern!", speakOk: `Yes! ${cpAnswer}!`,
+    reveal() {
+      const mystery = document.querySelector("#cp-row .pat-mystery");
+      if (mystery) { mystery.style.background = MIX_HEX[cpAnswer]; mystery.style.border = "4px solid #4caf50"; mystery.style.animation = "none"; mystery.textContent = "✓"; mystery.classList.add("pat-color"); mystery.classList.remove("pat-mystery"); }
+    },
+    delay: 1500,
+    advance: () => { cpRound++; cpRound > CP_ROUNDS ? winGame("Pattern pro! 🎊", winSub("Pattern master! 🌟")) : nextColorPattern(); } },
+    name === cpAnswer, null, null);
 }
 

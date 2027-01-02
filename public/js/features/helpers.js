@@ -59,6 +59,60 @@ function makeMissingOptions(correct, exclude, count = 3) {
   return shuffle(opts);
 }
 
+/* One distractor builder (Phase 2): the correct answer plus `count` distinct
+   wrong answers drawn uniformly from `pool`, all shuffled together. `isWrong`
+   narrows what counts as a wrong answer (default: anything !== correct).
+   Replaces the copy-pasted "shuffle(pool.filter(...)).slice(0, n)" one-liners
+   across the colour/shape games. The NUMERIC generators (makeOptions above,
+   makeMissingOptions, and the games' nearOptions/coinOptions) keep their own
+   tuned distributions — near-bias, coin steps, board exclusion — which are
+   deliberately different from plain uniform sampling, so they stay separate. */
+function buildDistractors(correct, pool, count = 3, isWrong = (x) => x !== correct) {
+  const wrongs = shuffle(pool.filter(isWrong)).slice(0, count);
+  return shuffle([correct, ...wrongs]);
+}
+
+/* One dedicated-game starter (Phase 3): the audio ping, mode switch, per-game
+   state reset, first-round render, and screen switch that every dedicated
+   game's start*() repeated by hand. `reset` carries the round counter and any
+   other per-game state; `next` renders round 1. Games render BEFORE show(),
+   exactly as the hand-written originals did. Starters with real setup logic
+   (canvas sizing, deck builds, multi-step flows) keep their own body. */
+function startGame(cfg) {
+  ensureAudio(); sndPop();
+  mode = cfg.mode;
+  if (cfg.reset) cfg.reset();
+  cfg.next();
+  show(cfg.screen);
+}
+
+/* One answer skeleton for the dedicated round-based games (Phase 3): the
+   lock → celebrate → advance, or nudge → shake sequence every answer handler
+   repeated by hand. `correct` is computed at the call site (each game knows
+   its own comparison); cfg carries the copy and `advance` (round++ then
+   next-or-win). `reveal` paints any per-round DOM tweak a correct answer
+   earns; `shake` defaults on (a few games never shake). Games with multi-step
+   mechanics (memory pairs, painting, tile placement) keep their own handlers. */
+function answerTap(cfg, correct, btn, e) {
+  if (locked) return;
+  if (!correct) {
+    sndBoop();
+    ohFb(cfg.fb, cfg.wrongMsg);
+    if (cfg.shake !== false && btn) {
+      btn.classList.add("shake");
+      later(() => btn.classList.remove("shake"), 450);
+    }
+    return;
+  }
+  locked = true;
+  sndYay();
+  addStar(e);
+  yayFb(cfg.fb, cfg.okMsg);
+  if (cfg.speakOk) (cfg.voice || speak)(cfg.speakOk);
+  if (cfg.reveal) cfg.reveal();
+  later(cfg.advance, cfg.delay);
+}
+
 /* Long word / shape-name answers get the smaller wrappable pill class so
    they stay readable inside the round option tiles on narrow phones.
    Auto-width pill options (days/months, clock) already size to their text.
@@ -74,34 +128,59 @@ function fitOptLabel(b) {
   }
 }
 
-/* v60: measured font-fit for option labels — call AFTER the button is in
-   the DOM (needs real layout). .opt clips overflow, so a 4-digit label
-   like "1400" at the base 26px font would be cut off inside the fixed
-   square; step the font down 1px at a time until nothing overflows.
-   opt-word pills carry font-size:!important and wrap at full width, so
-   they never overflow and the loop is a no-op for them. */
+/* v60: measured font-fit — call AFTER the element is in the DOM (needs real
+   layout). Steps the font down by `step` px until the content fits
+   (scrollWidth <= clientWidth), at most `guard` iterations, never below
+   `min`. Returns the final font size. One implementation behind fitOptText
+   and fitGameName (Phase 2); a binary search could replace the step loop
+   later without touching callers. */
+function fitText(el, step, guard, min = 12, fallback = 0) {
+  if (!el) return 0;
+  let size = parseFloat(window.getComputedStyle(el).fontSize) || fallback;
+  while (el.scrollWidth > el.clientWidth && size > min && guard-- > 0) {
+    size -= step;
+    el.style.fontSize = size + "px";
+  }
+  return size;
+}
+
 function fitOptText(b) {
   if (!b || !b.clientWidth) return;
-  let size = parseFloat(window.getComputedStyle(b).fontSize) || 0;
-  let guard = 0;
-  while (b.scrollWidth > b.clientWidth && size > 12 && guard++ < 32) {
-    size -= 1;
-    b.style.fontSize = size + "px";
-  }
+  fitText(b, 1, 32);
+}
+
+/* One luminance core (Phase 2): WCAG relative luminance from 0–255 channel
+   values. Shared by wcagLum (computed CSS colour strings) and hexLum
+   (palette hexes), so every readability decision in the app uses the same
+   formula. */
+function lumFromChannels(r, g, b) {
+  const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+/* WCAG relative luminance of a "#rrggbb" (or bare "rrggbb") string; null when
+   the input is not a full 6-digit hex — callers then keep their default ink,
+   exactly as the old hex-only regex in optTextOn did. */
+function hexLum(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex).trim());
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  return lumFromChannels((n >> 16) & 255, (n >> 8) & 255, n & 255);
 }
 
 /* Readable ink for option buttons painted with an arbitrary colour: white
    text on dark/saturated colours, dark charcoal on light ones (yellow,
    white, pale tints), with a matching text-shadow. Keeps every colour-answer
-   button legible — no more white-on-white. */
+   button legible — no more white-on-white.
+   Phase 2: the old NTSC formula (0.299/0.587/0.114, cut 0.55) is gone; this
+   runs on the shared WCAG core instead. The 0.35 cut is calibrated so every
+   colour that actually reaches here — the COLORS palette, the rainbow/mix
+   hexes, "#fff" — keeps the exact ink decision the NTSC formula made
+   (verified across the whole palette; the two scales rank a few mid-tones
+   differently, hence a different threshold than NTSC's 0.55). */
 function optTextOn(btn, bgHex) {
-  const m = /^#?([0-9a-f]{6})$/i.exec(String(bgHex).trim());
-  let dark = false;
-  if (m) {
-    const n = parseInt(m[1], 16);
-    const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
-    dark = lum > 0.55;
-  }
+  const lum = hexLum(bgHex);
+  const dark = lum !== null && lum > 0.35;
   btn.style.color = dark ? "#333" : "#fff";
   btn.style.textShadow = dark ? "none" : "0 2px 4px rgba(0,0,0,0.25)";
 }
@@ -117,8 +196,7 @@ function wcagLum(css) {
   const num = (s, max) => (s.slice(-1) === "%" ? (parseFloat(s) / 100) * max : parseFloat(s));
   const a = p.length > 3 ? num(p[3], 1) : 1;
   if (!(a >= 0.5)) return null;
-  const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
-  return 0.2126 * lin(num(p[0], 255)) + 0.7152 * lin(num(p[1], 255)) + 0.0722 * lin(num(p[2], 255));
+  return lumFromChannels(num(p[0], 255), num(p[1], 255), num(p[2], 255));
 }
 
 /* v61 (user): app-wide readability guarantee for INLINE-painted backgrounds.
@@ -160,12 +238,7 @@ function fitGameName(scope) {
     : document.querySelector(".screen.active .game-name");
   if (!n) return;
   n.style.fontSize = "";
-  let size = parseFloat(window.getComputedStyle(n).fontSize) || 16;
-  let guard = 0;
-  while (n.scrollWidth > n.clientWidth && size > 12 && guard++ < 16) {
-    size -= 0.5;
-    n.style.fontSize = size + "px";
-  }
+  fitText(n, 0.5, 16, 12, 16);
 }
 if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
   document.fonts.ready.then(() => {

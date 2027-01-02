@@ -6,11 +6,7 @@ const SPRT_ROUNDS = 10;
 let sprtRound = 0, sprtAnswer = 0;
 
 function startSprint() {
-  ensureAudio(); sndPop();
-  mode = "sprint";
-  sprtRound = 1;
-  nextSprint();
-  show("screen-sprint");
+  startGame({ mode: "sprint", screen: "screen-sprint", reset() { sprtRound = 1; }, next: nextSprint });
 }
 
 function nextSprint() {
@@ -75,25 +71,9 @@ function coinOptions(total, step, count = 3) {
 }
 
 function answerSprint(num, btn, e) {
-  if (locked) return;
-  if (num === sprtAnswer) {
-    locked = true;
-    sndYay();
-    addStar(e);
-    yayFb("sprt-fb", `${sprtAnswer}! ${pick(PRAISE)}`);
-    speak(`${sprtAnswer}. Correct!`);
-    later(() => {
-      sprtRound++;
-      if (sprtRound > SPRT_ROUNDS) {
-        winGame("Math Sprint champion! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Quick math star! ⚡`);
-      } else nextSprint();
-    }, 1400);
-  } else {
-    sndBoop();
-    ohFb("sprt-fb", "Try again! 💪");
-    btn.classList.add("shake");
-    later(() => btn.classList.remove("shake"), 450);
-  }
+  answerTap({ fb: "sprt-fb", okMsg: `${sprtAnswer}! ${pick(PRAISE)}`, wrongMsg: "Try again! 💪", speakOk: `${sprtAnswer}. Correct!`, delay: 1400,
+    advance: () => { sprtRound++; sprtRound > SPRT_ROUNDS ? winGame("Math Sprint champion! 🎊", winSub("Quick math star! ⚡")) : nextSprint(); } },
+    num === sprtAnswer, btn, e);
 }
 
 /* ============================================================
@@ -103,11 +83,7 @@ const TBL_ROUNDS = 10;
 let tblRound = 0, tblAnswer = 0;
 
 function startTables() {
-  ensureAudio(); sndPop();
-  mode = "tables";
-  tblRound = 1;
-  nextTables();
-  show("screen-tables");
+  startGame({ mode: "tables", screen: "screen-tables", reset() { tblRound = 1; }, next: nextTables });
 }
 
 function nextTables() {
@@ -146,25 +122,9 @@ function nextTables() {
 }
 
 function answerTables(num, btn, e) {
-  if (locked) return;
-  if (num === tblAnswer) {
-    locked = true;
-    sndYay();
-    addStar(e);
-    yayFb("tbl-fb", `${tblAnswer}! ${pick(PRAISE)}`);
-    speak(`${tblAnswer}. Yes!`);
-    later(() => {
-      tblRound++;
-      if (tblRound > TBL_ROUNDS) {
-        winGame("Tables master! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Multiplication champ! ✖️`);
-      } else nextTables();
-    }, 1400);
-  } else {
-    sndBoop();
-    ohFb("tbl-fb", "Count the groups again! 🔢");
-    btn.classList.add("shake");
-    later(() => btn.classList.remove("shake"), 450);
-  }
+  answerTap({ fb: "tbl-fb", okMsg: `${tblAnswer}! ${pick(PRAISE)}`, wrongMsg: "Count the groups again! 🔢", speakOk: `${tblAnswer}. Yes!`, delay: 1400,
+    advance: () => { tblRound++; tblRound > TBL_ROUNDS ? winGame("Tables master! 🎊", winSub("Multiplication champ! ✖️")) : nextTables(); } },
+    num === tblAnswer, btn, e);
 }
 
 /* ============================================================
@@ -174,11 +134,7 @@ const CMP_ROUNDS = 10;
 let cmpRound = 0, cmpBig = null;
 
 function startCompare() {
-  ensureAudio(); sndPop();
-  mode = "compare";
-  cmpRound = 1;
-  nextCompare();
-  show("screen-compare");
+  startGame({ mode: "compare", screen: "screen-compare", reset() { cmpRound = 1; }, next: nextCompare });
 }
 
 function nextCompare() {
@@ -215,7 +171,7 @@ function tapCompare(side, e) {
     later(() => {
       cmpRound++;
       if (cmpRound > CMP_ROUNDS) {
-        winGame("Number comparison champ! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Big number boss! 🐘`);
+        winGame("Number comparison champ! 🎊", winSub("Big number boss! 🐘"));
       } else nextCompare();
     }, 1400);
   } else {
@@ -233,12 +189,7 @@ const CLK_ROUNDS = 10;
 let clkRound = 0, clkHour = 0, clkMinute = 0;
 
 function startClock() {
-  ensureAudio(); sndPop();
-  mode = "clock";
-  clkRound = 1;
-  buildClockFace();
-  nextClock();
-  show("screen-clock");
+  startGame({ mode: "clock", screen: "screen-clock", reset() { clkRound = 1; buildClockFace(); }, next: nextClock });
 }
 
 function buildClockFace() {
@@ -304,25 +255,9 @@ function clkOpt(v, i) {
 }
 
 function answerClock(v, btn, e) {
-  if (locked) return;
-  if (v === clockText(clkHour, clkMinute)) {
-    locked = true;
-    sndYay();
-    addStar(e);
-    yayFb("clk-fb", `${v}! ${pick(PRAISE)}`);
-    speak(`Yes! ${v}`);
-    later(() => {
-      clkRound++;
-      if (clkRound > CLK_ROUNDS) {
-        winGame("Time expert! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Clock master! 🕐`);
-      } else nextClock();
-    }, 1400);
-  } else {
-    sndBoop();
-    ohFb("clk-fb", "Look at the short hand for the hour! 👀");
-    btn.classList.add("shake");
-    later(() => btn.classList.remove("shake"), 450);
-  }
+  answerTap({ fb: "clk-fb", okMsg: `${v}! ${pick(PRAISE)}`, wrongMsg: "Look at the short hand for the hour! 👀", speakOk: `Yes! ${v}`, delay: 1400,
+    advance: () => { clkRound++; clkRound > CLK_ROUNDS ? winGame("Time expert! 🎊", winSub("Clock master! 🕐")) : nextClock(); } },
+    v === clockText(clkHour, clkMinute), btn, e);
 }
 
 /* ============================================================
@@ -333,11 +268,7 @@ let mnyRound = 0, mnyTotal = 0;
 const COINS = [1, 2, 5, 10];
 
 function startMoney() {
-  ensureAudio(); sndPop();
-  mode = "money";
-  mnyRound = 1;
-  nextMoney();
-  show("screen-money");
+  startGame({ mode: "money", screen: "screen-money", reset() { mnyRound = 1; }, next: nextMoney });
 }
 
 function nextMoney() {
@@ -370,26 +301,11 @@ function nextMoney() {
 }
 
 function answerMoney(num, btn, e) {
-  if (locked) return;
-  if (num === mnyTotal) {
-    locked = true;
-    sndYay();
-    addStar(e);
-    yayFb("mny-fb", `₹${mnyTotal}! ${pick(PRAISE)}`);
-    speak(`Yes! ${mnyTotal} rupees.`);
-    $("mny-total").textContent = `Total = ₹${mnyTotal} 💰`;
-    later(() => {
-      mnyRound++;
-      if (mnyRound > MNY_ROUNDS) {
-        winGame("Money smart! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Rupee expert! 🪙`);
-      } else nextMoney();
-    }, 1600);
-  } else {
-    sndBoop();
-    ohFb("mny-fb", "Count one by one: 1, 2, 5… 💪");
-    btn.classList.add("shake");
-    later(() => btn.classList.remove("shake"), 450);
-  }
+  answerTap({ fb: "mny-fb", okMsg: `₹${mnyTotal}! ${pick(PRAISE)}`, wrongMsg: "Count one by one: 1, 2, 5… 💪", speakOk: `Yes! ${mnyTotal} rupees.`,
+    reveal() { $("mny-total").textContent = `Total = ₹${mnyTotal} 💰`; },
+    delay: 1600,
+    advance: () => { mnyRound++; mnyRound > MNY_ROUNDS ? winGame("Money smart! 🎊", winSub("Rupee expert! 🪙")) : nextMoney(); } },
+    num === mnyTotal, btn, e);
 }
 
 /* ============================================================
@@ -404,11 +320,7 @@ const SPL_ROUNDS = 10;
 let splRound = 0, splWord = "", splTyped = [];   // splTyped: [{L, tile}]
 
 function startSpell() {
-  ensureAudio(); sndPop();
-  mode = "spell";
-  splRound = 1;
-  nextSpell();
-  show("screen-spell");
+  startGame({ mode: "spell", screen: "screen-spell", reset() { splRound = 1; }, next: nextSpell });
 }
 
 function nextSpell() {
@@ -499,7 +411,7 @@ function checkSpell() {
     later(() => {
       splRound++;
       if (splRound > SPL_ROUNDS) {
-        winGame("Word builder superstar! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Spelling champion! 🔡`);
+        winGame("Word builder superstar! 🎊", winSub("Spelling champion! 🔡"));
       } else nextSpell();
     }, 1500);
   } else {
@@ -521,11 +433,7 @@ const NB_ROUNDS = 10;
 let nbRound = 0, nbAnswer = 0, nbKind = "";
 
 function startNeighbors() {
-  ensureAudio(); sndPop();
-  mode = "neighbors";
-  nbRound = 1;
-  nextNeighbors();
-  show("screen-neighbors");
+  startGame({ mode: "neighbors", screen: "screen-neighbors", reset() { nbRound = 1; }, next: nextNeighbors });
 }
 
 function nextNeighbors() {
@@ -562,25 +470,9 @@ function nextNeighbors() {
 }
 
 function answerNeighbors(num, btn, e) {
-  if (locked) return;
-  if (num === nbAnswer) {
-    locked = true;
-    sndYay();
-    addStar(e);
-    yayFb("nb-fb", `${nbAnswer}! ${pick(PRAISE)}`);
-    speak(`${nbAnswer}. Yes!`);
-    later(() => {
-      nbRound++;
-      if (nbRound > NB_ROUNDS) {
-        winGame("Neighbor expert! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Number street champion! 🏠`);
-      } else nextNeighbors();
-    }, 1400);
-  } else {
-    sndBoop();
-    ohFb("nb-fb", "Count on your fingers! 1, 2, 3… 💪");
-    btn.classList.add("shake");
-    later(() => btn.classList.remove("shake"), 450);
-  }
+  answerTap({ fb: "nb-fb", okMsg: `${nbAnswer}! ${pick(PRAISE)}`, wrongMsg: "Count on your fingers! 1, 2, 3… 💪", speakOk: `${nbAnswer}. Yes!`, delay: 1400,
+    advance: () => { nbRound++; nbRound > NB_ROUNDS ? winGame("Neighbor expert! 🎊", winSub("Number street champion! 🏠")) : nextNeighbors(); } },
+    num === nbAnswer, btn, e);
 }
 
 /* ============================================================
@@ -627,7 +519,7 @@ function tapEvenOdd(guess, e) {
     later(() => {
       eoRound++;
       if (eoRound > EO_ROUNDS) {
-        winGame("Even–odd expert! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Sorting superstar! ⚖️`);
+        winGame("Even–odd expert! 🎊", winSub("Sorting superstar! ⚖️"));
       } else nextEvenOdd();
     }, 1400);
   } else {
@@ -645,11 +537,7 @@ const SK_ROUNDS = 10;
 let skRound = 0, skAnswer = 0, skStep = 2;
 
 function startSkip() {
-  ensureAudio(); sndPop();
-  mode = "skip";
-  skRound = 1;
-  nextSkip();
-  show("screen-skip");
+  startGame({ mode: "skip", screen: "screen-skip", reset() { skRound = 1; }, next: nextSkip });
 }
 
 function nextSkip() {
@@ -685,25 +573,9 @@ function nextSkip() {
 }
 
 function answerSkip(num, btn, e) {
-  if (locked) return;
-  if (num === skAnswer) {
-    locked = true;
-    sndYay();
-    addStar(e);
-    yayFb("sk-fb", `${skAnswer}! ${pick(PRAISE)}`);
-    speak(`${skAnswer}. Well done!`);
-    later(() => {
-      skRound++;
-      if (skRound > SK_ROUNDS) {
-        winGame("Skip counting star! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Jumping number champ! 🐸`);
-      } else nextSkip();
-    }, 1400);
-  } else {
-    sndBoop();
-    ohFb("sk-fb", `Jump by ${skStep}s again! 🔢`);
-    btn.classList.add("shake");
-    later(() => btn.classList.remove("shake"), 450);
-  }
+  answerTap({ fb: "sk-fb", okMsg: `${skAnswer}! ${pick(PRAISE)}`, wrongMsg: `Jump by ${skStep}s again! 🔢`, speakOk: `${skAnswer}. Well done!`, delay: 1400,
+    advance: () => { skRound++; skRound > SK_ROUNDS ? winGame("Skip counting star! 🎊", winSub("Jumping number champ! 🐸")) : nextSkip(); } },
+    num === skAnswer, btn, e);
 }
 
 /* ============================================================
@@ -713,11 +585,7 @@ const BD_ROUNDS = 10;
 let bdRound = 0, bdWhole = 0, bdMissingSide = "bd-left", bdMissing = 0;
 
 function startBonds() {
-  ensureAudio(); sndPop();
-  mode = "bonds";
-  bdRound = 1;
-  nextBonds();
-  show("screen-bonds");
+  startGame({ mode: "bonds", screen: "screen-bonds", reset() { bdRound = 1; }, next: nextBonds });
 }
 
 function nextBonds() {
@@ -762,28 +630,15 @@ function nextBonds() {
 }
 
 function answerBonds(num, btn, e) {
-  if (locked) return;
-  if (num === bdMissing) {
-    locked = true;
-    sndYay();
-    addStar(e);
-    yayFb("bd-fb", pick(PRAISE));
-    // reveal the missing part with real objects
-    const hideSide = $(bdMissingSide);
-    hideSide.innerHTML = "";
-    fillGroup(hideSide, bdMissing, pick(OBJECTS));
-    later(() => {
-      bdRound++;
-      if (bdRound > BD_ROUNDS) {
-        winGame("Bond master! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Parts and wholes champion! 🧩`);
-      } else nextBonds();
-    }, 1600);
-  } else {
-    sndBoop();
-    ohFb("bd-fb", "Count the visible part, then think! 💪");
-    btn.classList.add("shake");
-    later(() => btn.classList.remove("shake"), 450);
-  }
+  answerTap({ fb: "bd-fb", okMsg: pick(PRAISE), wrongMsg: "Count the visible part, then think! 💪",
+    reveal() { // reveal the missing part with real objects
+      const hideSide = $(bdMissingSide);
+      hideSide.innerHTML = "";
+      fillGroup(hideSide, bdMissing, pick(OBJECTS));
+    },
+    delay: 1600,
+    advance: () => { bdRound++; bdRound > BD_ROUNDS ? winGame("Bond master! 🎊", winSub("Parts and wholes champion! 🧩")) : nextBonds(); } },
+    num === bdMissing, btn, e);
 }
 
 /* ============================================================
@@ -793,11 +648,7 @@ const PV_ROUNDS = 10;
 let pvRound = 0, pvAnswer = 0;
 
 function startPlace() {
-  ensureAudio(); sndPop();
-  mode = "place";
-  pvRound = 1;
-  nextPlace();
-  show("screen-place");
+  startGame({ mode: "place", screen: "screen-place", reset() { pvRound = 1; }, next: nextPlace });
 }
 
 function nextPlace() {
@@ -863,24 +714,8 @@ function nextPlace() {
 }
 
 function answerPlace(num, btn, e) {
-  if (locked) return;
-  if (num === pvAnswer) {
-    locked = true;
-    sndYay();
-    addStar(e);
-    yayFb("pv-fb", `${pvAnswer}! ${pick(PRAISE)}`);
-    speak(`${pvAnswer}. Correct!`);
-    later(() => {
-      pvRound++;
-      if (pvRound > PV_ROUNDS) {
-        winGame("Place value pro! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Tens and ones master! 🏗️`);
-      } else nextPlace();
-    }, 1400);
-  } else {
-    sndBoop();
-    ohFb("pv-fb", "Count the blue sticks (tens) first, then the pink cubes! 👀");
-    btn.classList.add("shake");
-    later(() => btn.classList.remove("shake"), 450);
-  }
+  answerTap({ fb: "pv-fb", okMsg: `${pvAnswer}! ${pick(PRAISE)}`, wrongMsg: "Count the blue sticks (tens) first, then the pink cubes! 👀", speakOk: `${pvAnswer}. Correct!`, delay: 1400,
+    advance: () => { pvRound++; pvRound > PV_ROUNDS ? winGame("Place value pro! 🎊", winSub("Tens and ones master! 🏗️")) : nextPlace(); } },
+    num === pvAnswer, btn, e);
 }
 

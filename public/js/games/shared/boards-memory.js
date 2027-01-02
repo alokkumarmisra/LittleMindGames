@@ -58,7 +58,7 @@ function flipCard(card) {
       memLock = false;
       if (memPairs === MEM_PAIRS) {
         later(() => {
-          winGame("You found all the pairs! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Memory champion! 🌟`);
+          winGame("You found all the pairs! 🎊", winSub("Memory champion! 🌟"));
         }, 600);
       }
     }, 350);
@@ -78,11 +78,7 @@ const HD_TARGETS = 10;
 let hdFound = 0, hdHidden = [], hdCurrent = null, hdWrongTries = 0;
 
 function startHundred() {
-  ensureAudio(); sndPop();
-  mode = "hundred";
-  hdFound = 0;
-  buildBoard();
-  show("screen-hundred");
+  startGame({ mode: "hundred", screen: "screen-hundred", reset() { hdFound = 0; }, next: buildBoard });
 }
 
 function buildBoard() {
@@ -115,7 +111,7 @@ function nextHunt() {
   hdCurrent = hdHidden.find(n => !document.querySelector(`.board-cell[data-num="${n}"].revealed`));
   if (!hdCurrent) {
     winGame("You found all the hidden numbers! 🎊",
-      `You earned ${stars} star${stars === 1 ? "" : "s"}! Hundred board hero! 🌟`);
+      winSub("Hundred board hero! 🌟"));
     return;
   }
   $("hd-round").textContent = `Found ${hdFound} / ${HD_TARGETS}`;
@@ -168,11 +164,7 @@ const LG_ROUNDS = 10;
 let lgRound = 0, lgAnswer = 0;
 
 function startLogic() {
-  ensureAudio(); sndPop();
-  mode = "logic";
-  lgRound = 1;
-  nextLogic();
-  show("screen-logic");
+  startGame({ mode: "logic", screen: "screen-logic", reset() { lgRound = 1; }, next: nextLogic });
 }
 
 function nextLogic() {
@@ -229,25 +221,10 @@ function nextLogic() {
 }
 
 function answerLogic(num, btn, e) {
-  if (locked) return;
-  if (num === lgAnswer) {
-    locked = true;
-    sndYay();
-    addStar(e);
-    yayFb("lg-fb", pick(PRAISE));
-    const q = document.querySelector("#lg-row .q");
-    if (q) { q.classList.remove("q"); q.textContent = lgAnswer; }
-    later(() => {
-      lgRound++;
-      if (lgRound > LG_ROUNDS) {
-        winGame("Logic train completed! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Big brain alert! 🧠`);
-      } else nextLogic();
-    }, 1300);
-  } else {
-    sndBoop();
-    ohFb("lg-fb", "Say the numbers out loud. How much does each hop add? 🗣️");
-    btn.classList.add("shake");
-    later(() => btn.classList.remove("shake"), 450);
-  }
+  answerTap({ fb: "lg-fb", okMsg: pick(PRAISE), wrongMsg: "Say the numbers out loud. How much does each hop add? 🗣️",
+    reveal() { const q = document.querySelector("#lg-row .q"); if (q) { q.classList.remove("q"); q.textContent = lgAnswer; } },
+    delay: 1300,
+    advance: () => { lgRound++; lgRound > LG_ROUNDS ? winGame("Logic train completed! 🎊", winSub("Big brain alert! 🧠")) : nextLogic(); } },
+    num === lgAnswer, btn, e);
 }
 

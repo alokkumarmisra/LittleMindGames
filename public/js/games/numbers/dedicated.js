@@ -6,11 +6,7 @@ const COUNT_ROUNDS = 10;
 let countRound = 0, targetCount = 0;
 
 function startCount() {
-  ensureAudio(); sndPop();
-  mode = "count";
-  countRound = 1;
-  nextCountRound();
-  show("screen-count");
+  startGame({ mode: "count", screen: "screen-count", reset() { countRound = 1; }, next: nextCountRound });
 }
 
 function nextCountRound() {
@@ -23,31 +19,19 @@ function nextCountRound() {
 }
 
 function answerCount(num, btn, e) {
-  if (locked) return;
-  if (num === targetCount) {
-    locked = true;
-    sndYay();
-    addStar(e);
-    yayFb("count-fb", pick(PRAISE));
-    const objs = document.querySelectorAll("#count-area .obj");
-    objs.forEach((o, i) => {
-      setTimeout(() => {
-        o.classList.add("counted");
-        tone(400 + i * 60, 0, 0.12, "triangle", 0.18);
-      }, i * 130);
-    });
-    later(() => {
-      countRound++;
-      if (countRound > COUNT_ROUNDS) {
-        winGame("You counted to 10! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Counting superstar! 🌟`);
-      } else nextCountRound();
-    }, objs.length * 130 + 900);
-  } else {
-    sndBoop();
-    ohFb("count-fb", "Try again! 💪");
-    btn.classList.add("shake");
-    later(() => btn.classList.remove("shake"), 450);
-  }
+  const objs = document.querySelectorAll("#count-area .obj");
+  answerTap({ fb: "count-fb", okMsg: pick(PRAISE), wrongMsg: "Try again! 💪",
+    reveal() {
+      objs.forEach((o, i) => {
+        setTimeout(() => {
+          o.classList.add("counted");
+          tone(400 + i * 60, 0, 0.12, "triangle", 0.18);
+        }, i * 130);
+      });
+    },
+    delay: objs.length * 130 + 900,
+    advance: () => { countRound++; countRound > COUNT_ROUNDS ? winGame("You counted to 10! 🎊", winSub("Counting superstar! 🌟")) : nextCountRound(); } },
+    num === targetCount, btn, e);
 }
 
 /* ============================================================
@@ -82,7 +66,7 @@ function tapTile(n, tile, e) {
     expectingNext++;
     addStar(e);
     if (expectingNext > 10) {
-      winGame("You counted to 10! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Number master! 🌟`);
+      winGame("You counted to 10! 🎊", winSub("Number master! 🌟"));
       return;
     }
     $("order-prompt").textContent = `Find number ${expectingNext} 👆`;
@@ -108,11 +92,7 @@ const ML_ROUNDS = 10;
 let mlRound = 0, mlCorrectSide = null;
 
 function startMoreLess() {
-  ensureAudio(); sndPop();
-  mode = "moreless";
-  mlRound = 1;
-  nextMoreLess();
-  show("screen-moreless");
+  startGame({ mode: "moreless", screen: "screen-moreless", reset() { mlRound = 1; }, next: nextMoreLess });
 }
 
 function nextMoreLess() {
@@ -162,7 +142,7 @@ function tapGroup(sideId, e) {
     later(() => {
       mlRound++;
       if (mlRound > ML_ROUNDS) {
-        winGame("More or Less — you rock! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Comparison champ! 🌟`);
+        winGame("More or Less — you rock! 🎊", winSub("Comparison champ! 🌟"));
       } else nextMoreLess();
     }, objs.length * 110 + 900);
   } else {
@@ -183,11 +163,7 @@ const MS_ROUNDS = 10;
 let msRound = 0, msHidden = 0;
 
 function startMissing() {
-  ensureAudio(); sndPop();
-  mode = "missing";
-  msRound = 1;
-  nextMissing();
-  show("screen-missing");
+  startGame({ mode: "missing", screen: "screen-missing", reset() { msRound = 1; }, next: nextMissing });
 }
 
 function nextMissing() {
@@ -213,28 +189,11 @@ function nextMissing() {
 }
 
 function answerMissing(num, btn, e) {
-  if (locked) return;
-  if (num === msHidden) {
-    locked = true;
-    sndYay();
-    addStar(e);
-    yayFb("ms-fb", pick(PRAISE));
-    document.querySelectorAll("#ms-seq .chip.gone").forEach(c => {
-      c.classList.remove("gone");
-      c.style.animation = "pop-in 0.4s ease";
-    });
-    later(() => {
-      msRound++;
-      if (msRound > MS_ROUNDS) {
-        winGame("All the numbers found! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Detective of numbers! 🌟`);
-      } else nextMissing();
-    }, 1200);
-  } else {
-    sndBoop();
-    ohFb("ms-fb", "Look again! 🔍");
-    btn.classList.add("shake");
-    later(() => btn.classList.remove("shake"), 450);
-  }
+  answerTap({ fb: "ms-fb", okMsg: pick(PRAISE), wrongMsg: "Look again! 🔍",
+    reveal() { document.querySelectorAll("#ms-seq .chip.gone").forEach(c => { c.classList.remove("gone"); c.style.animation = "pop-in 0.4s ease"; }); },
+    delay: 1200,
+    advance: () => { msRound++; msRound > MS_ROUNDS ? winGame("All the numbers found! 🎊", winSub("Detective of numbers! 🌟")) : nextMissing(); } },
+    num === msHidden, btn, e);
 }
 
 /* ============================================================
@@ -244,11 +203,7 @@ const ADD_ROUNDS = 10;
 let addRound = 0, addTotal = 0;
 
 function startAdd() {
-  ensureAudio(); sndPop();
-  mode = "add";
-  addRound = 1;
-  nextAdd();
-  show("screen-add");
+  startGame({ mode: "add", screen: "screen-add", reset() { addRound = 1; }, next: nextAdd });
 }
 
 function nextAdd() {
@@ -272,27 +227,11 @@ function nextAdd() {
 }
 
 function answerAdd(num, btn, e) {
-  if (locked) return;
-  if (num === addTotal) {
-    locked = true;
-    sndYay();
-    addStar(e);
-    yayFb("add-fb", pick(PRAISE));
-    const box = $("add-box");
-    box.textContent = addTotal;
-    box.classList.add("filled");
-    later(() => {
-      addRound++;
-      if (addRound > ADD_ROUNDS) {
-        winGame("Adding is easy for you! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Math star! 🌟`);
-      } else nextAdd();
-    }, 1400);
-  } else {
-    sndBoop();
-    ohFb("add-fb", "Count them all again! 💪");
-    btn.classList.add("shake");
-    later(() => btn.classList.remove("shake"), 450);
-  }
+  answerTap({ fb: "add-fb", okMsg: pick(PRAISE), wrongMsg: "Count them all again! 💪",
+    reveal() { const box = $("add-box"); box.textContent = addTotal; box.classList.add("filled"); },
+    delay: 1400,
+    advance: () => { addRound++; addRound > ADD_ROUNDS ? winGame("Adding is easy for you! 🎊", winSub("Math star! 🌟")) : nextAdd(); } },
+    num === addTotal, btn, e);
 }
 
 /* ============================================================
@@ -302,11 +241,7 @@ const SUB_ROUNDS = 10;
 let subRound = 0, subLeft = 0;
 
 function startSub() {
-  ensureAudio(); sndPop();
-  mode = "sub";
-  subRound = 1;
-  nextSub();
-  show("screen-sub");
+  startGame({ mode: "sub", screen: "screen-sub", reset() { subRound = 1; }, next: nextSub });
 }
 
 function nextSub() {
@@ -336,23 +271,8 @@ function nextSub() {
 }
 
 function answerSub(num, btn, e) {
-  if (locked) return;
-  if (num === subLeft) {
-    locked = true;
-    sndYay();
-    addStar(e);
-    yayFb("sub-fb", pick(PRAISE));
-    later(() => {
-      subRound++;
-      if (subRound > SUB_ROUNDS) {
-        winGame("Take Away — you did it! 🎊", `You earned ${stars} star${stars === 1 ? "" : "s"}! Subtraction star! 🌟`);
-      } else nextSub();
-    }, 1400);
-  } else {
-    sndBoop();
-    ohFb("sub-fb", "Count the ones left! 💪");
-    btn.classList.add("shake");
-    later(() => btn.classList.remove("shake"), 450);
-  }
+  answerTap({ fb: "sub-fb", okMsg: pick(PRAISE), wrongMsg: "Count the ones left! 💪", delay: 1400,
+    advance: () => { subRound++; subRound > SUB_ROUNDS ? winGame("Take Away — you did it! 🎊", winSub("Subtraction star! 🌟")) : nextSub(); } },
+    num === subLeft, btn, e);
 }
 

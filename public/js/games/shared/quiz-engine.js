@@ -60,8 +60,7 @@ function quizAnswer(v, btn, e) {
     later(() => {
       quizRound++;
       if (quizRound > QUIZ_ROUNDS) {
-        winGame(quizCfg.winTitle || "Great job! 🎉",
-          "You earned " + stars + " star" + (stars === 1 ? "" : "s") + "! Superstar! 🌟");
+        winGame(quizCfg.winTitle || "Great job! 🎉", winSub("Superstar! 🌟"));
       } else quizNext();
     }, 900);
   } else {
@@ -92,7 +91,7 @@ function numOpts(correct, min, max, n) {
 function wordOpts(correct, pool, n) {
   return optsFrom(correct, pool, n).map((v) => qOpt(v, v));
 }
-function colorName(name) { const c = COLORS.find((x) => x[0] === name); return c ? c[1] : "#888"; }
+function colorName(name) { return colorHex(name) || "#888"; }
 function qShapeHTML(name, color, size) {
   const s = SHAPES.find((x) => x[0].toLowerCase() === String(name).toLowerCase());
   const clip = s && s[3] ? s[3].replace(/^clip-path:\s*/, "") : "";

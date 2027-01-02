@@ -47,6 +47,7 @@
     "js/games/superstars/quiz.js",
     "vendor/three.min.js",
     "js/features/hello-buddy.js",
+    "js/games/arcade/shell.js",
     "js/games/arcade/catch-alphabet.js",
     "js/games/arcade/touch-blast.js",
     "js/games/arcade/alphabet-match.js",

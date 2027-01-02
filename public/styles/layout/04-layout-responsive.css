@@ -2367,8 +2367,8 @@ body:has(.ca-screen.arcade.active) #music-btn { display: none; }
 .ca-hill-1 { left: -16%; width: 76%; }
 .ca-hill-2 { right: -20%; width: 90%; bottom: -32%; background: linear-gradient(180deg, #8AD463, #52B043); }
 
-/* floating arcade HUD — glass scrim, two rows:
-   row 1: info | targets | controls · row 2: speed / milestone / goal strip (v81) */
+/* floating arcade HUD — glass scrim, one row:
+   info | controls (v90: speed/next/goal moved to the right-edge rail) */
 .ca-screen.arcade .ca-hud {
   position: absolute;
   top: 0;
@@ -2461,9 +2461,9 @@ body:has(.ca-screen.arcade.active) #music-btn { display: none; }
 .ca-ic-fs.on { background: linear-gradient(180deg, #9575CD, #6C4BC4); }
 .ca-ic-exit { background: linear-gradient(180deg, #FF8A65, #E5533D); }
 
-/* tally + feedback sit under the (two-row) HUD */
+/* tally + feedback sit under the HUD (v90: one row now, so it sits higher) */
 .ca-screen.arcade .ca-tally {
-  top: calc(88px + env(safe-area-inset-top));
+  top: calc(74px + env(safe-area-inset-top));
   background: rgba(10, 26, 54, .5);
   color: #fff;
   -webkit-backdrop-filter: blur(6px);
@@ -2471,26 +2471,33 @@ body:has(.ca-screen.arcade.active) #music-btn { display: none; }
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .28), 0 3px 8px rgba(10, 26, 54, .25);
 }
 
-/* second HUD row: speed + next milestone + goal — compact glass chips, centred (v81) */
+/* status rail: speed + next milestone + goal — vertical glass chips riding the
+   RIGHT edge, mirroring the target-letter rail on the left (v90) */
 .ca-screen.arcade .ca-status {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 5px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
   margin: 0;
   padding: 0;
   background: none;
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+  pointer-events: none;   /* swipes steer the basket straight through the rail */
 }
 .ca-screen.arcade .ca-status .ca-chip {
   background: rgba(10, 26, 54, .45);
   color: #fff;
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .22);
   font-size: clamp(10px, 2.4vw, 12.5px);
-  padding: 2px 8px;
+  padding: 3px 9px;
+  text-align: center;
 }
 
 /* overlays: dim arcade glass instead of the white wash */
@@ -2535,8 +2542,8 @@ body:has(.ca-screen.arcade.active) #music-btn { display: none; }
   .ca-screen.arcade .ca-hud .ca-target-chip { width: 30px; height: 30px; font-size: 17px; }
   .ca-ic-btn { width: 34px; height: 34px; font-size: 15px; }
   .ca-screen.arcade .ca-say { width: 34px; height: 34px; font-size: 15px; }
-  .ca-screen.arcade .ca-tally { top: 64px; font-size: 9.5px; padding: 2px 6px; }
-  .ca-screen.arcade .ca-status { gap: 4px; }
+  .ca-screen.arcade .ca-tally { top: 54px; font-size: 9.5px; padding: 2px 6px; }
+  .ca-screen.arcade .ca-status { gap: 4px; right: 6px; }
   .ca-screen.arcade .ca-status .ca-chip { font-size: 9.5px; padding: 1px 6px; }
   .ca-screen.arcade .ca-intro-chip { width: 46px; height: 46px; font-size: 26px; }
   .ca-screen.arcade .ca-pause-text { font-size: 19px; }

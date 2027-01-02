@@ -59,7 +59,6 @@ let nbpRun = null;
 let nbpPaused = false;
 let nbpBound = false;
 let nbpQToken = 0;
-let nbpFbToken = 0;
 let nbpHintToken = 0;
 
 /* ---------------- persistence ---------------- */
@@ -72,31 +71,27 @@ function nbpLoad() {
         if (d.best && typeof d.best === "object") {
           for (const m of Object.keys(nbpStore.best)) nbpStore.best[m] = Math.max(0, Math.floor(Number(d.best[m]) || 0));
         }
-        nbpStore.unlockedLevel = Math.min(4, Math.max(1, Math.floor(Number(d.unlockedLevel) || 1)));
+        nbpStore.unlockedLevel = ARCADE_SHELL.clampInt(d.unlockedLevel, 1, 4);
         nbpStore.wins = Math.max(0, Math.floor(Number(d.wins) || 0));
         if (NBP_MODES[d.mode]) nbpMode = d.mode;
         if (d.level >= 1 && d.level <= nbpStore.unlockedLevel) nbpLevel = d.level;
-        if (d.opts && typeof d.opts === "object") {
-          for (const k of Object.keys(nbpStore.opts)) nbpStore.opts[k] = d.opts[k] !== false;
-        }
+        ARCADE_SHELL.mergeOpts(nbpStore.opts, d.opts);
       }
-    } else if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    } else if (prefersReducedMotion.matches) {
       nbpStore.opts.calm = true;   /* fresh install + OS asks for calm → honour it */
     }
   } catch (e) { /* fresh start */ }
   nbpSave();
 }
 function nbpSave() {
-  try {
-    localStorage.setItem(NBP_STORE_KEY, JSON.stringify({
-      best: nbpStore.best, unlockedLevel: nbpStore.unlockedLevel, wins: nbpStore.wins,
-      mode: nbpMode, level: nbpLevel, opts: nbpStore.opts,
-    }));
-  } catch (e) { /* storage blocked — game still works */ }
+  ARCADE_SHELL.writeStore(NBP_STORE_KEY, {
+    best: nbpStore.best, unlockedLevel: nbpStore.unlockedLevel, wins: nbpStore.wins,
+    mode: nbpMode, level: nbpLevel, opts: nbpStore.opts,
+  });
 }
-function nbpCalm() { return nbpStore.opts.calm || !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
-function nbpSnd(fn) { if (nbpStore.opts.sfx) fn(); }
-function nbpSay(text) { if (nbpStore.opts.voice) speak(text); }
+function nbpCalm() { return ARCADE_SHELL.calm(nbpStore.opts); }
+function nbpSnd(fn) { ARCADE_SHELL.snd(nbpStore.opts, fn); }
+function nbpSay(text) { ARCADE_SHELL.say(nbpStore.opts, text); }
 
 /* ---------------- sound: one bespoke bubble bloop ----------------
    Downward sine sweep = the classic "bloop". Built on the shared
@@ -240,26 +235,16 @@ function nbpBuildQuestions(level, modeKey) {
 
 /* ---------------- views ---------------- */
 function nbpShowView(name) {
-  const menu = $("nbp-menu"), play = $("nbp-play"), win = $("nbp-win");
-  if (menu) menu.hidden = name !== "menu";
-  if (play) play.hidden = name !== "play";
-  if (win) win.hidden = name !== "win";
-  const chip = $("nbp-round");
-  if (chip) {
-    if (name === "menu") chip.textContent = "Choose your setup";
-    else if (name === "win") chip.textContent = "Complete! 🎉";
-    else chip.textContent = NBP_MODES[nbpMode].emoji + " " + NBP_MODES[nbpMode].label + " · Lv " + nbpLevel;
-  }
-  const scr = $("screen-number-bubble-pop");
-  if (scr) scr.classList.toggle("calm", nbpCalm());
-  if (name !== "play") nbpPaused = false;
+  ARCADE_SHELL.showView({
+    menuId: "nbp-menu", playId: "nbp-play", winId: "nbp-win",
+    chipId: "nbp-round", screenId: "screen-number-bubble-pop",
+    menuChip: "Choose your setup", winChip: "Complete! 🎉",
+    playChip: () => NBP_MODES[nbpMode].emoji + " " + NBP_MODES[nbpMode].label + " · Lv " + nbpLevel,
+    calm: nbpCalm,
+    onLeavePlay: () => { nbpPaused = false; },
+  }, name);
 }
-function currentNbpView() {
-  const menu = $("nbp-menu"), win = $("nbp-win");
-  if (menu && !menu.hidden) return "menu";
-  if (win && !win.hidden) return "win";
-  return "play";
-}
+function currentNbpView() { return ARCADE_SHELL.currentView("nbp-menu", "nbp-win"); }
 
 /* ---------------- entry points ---------------- */
 function startNumberBubblePop() {
@@ -299,10 +284,7 @@ function nbpTogglePause() {
 }
 function nbpSetPauseUI(paused) {
   nbpPaused = paused;
-  const ov = $("nbp-pause-overlay");
-  if (ov) ov.hidden = !paused;
-  const btn = $("nbp-pause-btn");
-  if (btn) btn.textContent = paused ? "▶ Resume" : "⏸ Pause";
+  ARCADE_SHELL.setPauseUI(paused, "nbp-pause-overlay", "nbp-pause-btn");
 }
 function nbpShowHow() {
   ensureAudio(); nbpSnd(sndPop);
@@ -346,17 +328,10 @@ function nbpToggleMusic() {
   nbpPaintToggles();
 }
 function nbpPaintToggles() {
-  const set = (id, on, label) => {
-    const el = $(id);
-    if (!el) return;
-    el.classList.toggle("off", !on);
-    el.setAttribute("aria-pressed", on ? "true" : "false");
-    if (label) el.innerHTML = label;
-  };
-  set("nbp-tgl-music", musicOn, "🎵 Music");
-  set("nbp-tgl-fx", nbpStore.opts.sfx, "🔊 Sounds");
-  set("nbp-tgl-voice", nbpStore.opts.voice, "🗣 Voice");
-  set("nbp-tgl-calm", nbpStore.opts.calm, "🌙 Calm");
+  ARCADE_SHELL.paintToggle("nbp-tgl-music", musicOn, "🎵 Music");
+  ARCADE_SHELL.paintToggle("nbp-tgl-fx", nbpStore.opts.sfx, "🔊 Sounds");
+  ARCADE_SHELL.paintToggle("nbp-tgl-voice", nbpStore.opts.voice, "🗣 Voice");
+  ARCADE_SHELL.paintToggle("nbp-tgl-calm", nbpStore.opts.calm, "🌙 Calm");
 }
 function nbpPaintMenu() {
   /* mode buttons (static markup) */
@@ -395,7 +370,7 @@ function nbpPaintMenu() {
 
 /* ---------------- run ---------------- */
 function nbpStartRun() {
-  nbpQToken++; nbpFbToken++; nbpHintToken++;
+  nbpQToken++; ARCADE_SHELL.fbCancel("nbp-fb"); nbpHintToken++;
   nbpRun = {
     mode: nbpMode, level: nbpLevel,
     qs: nbpBuildQuestions(nbpLevel, nbpMode),
@@ -512,30 +487,19 @@ function nbpRenderBubbles(q) {
 function nbpUpdateHud() {
   const run = nbpRun;
   if (!run) return;
-  const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
-  set("nbp-score", run.score);
-  set("nbp-progress", "Q " + Math.min(run.qIdx + 1, run.qs.length) + " / " + run.qs.length);
+  ARCADE_SHELL.setText("nbp-score", run.score);
+  ARCADE_SHELL.setText("nbp-progress", "Q " + Math.min(run.qIdx + 1, run.qs.length) + " / " + run.qs.length);
   const M = NBP_LEVELS[run.level - 1] || NBP_LEVELS[0];
-  set("nbp-level-chip", "Lv " + run.level + " · " + M.min + "–" + M.max);
+  ARCADE_SHELL.setText("nbp-level-chip", "Lv " + run.level + " · " + M.min + "–" + M.max);
   const st = $("nbp-streak");
   if (st) { st.hidden = run.streak < 2; if (run.streak >= 2) st.textContent = "🔥 ×" + run.streak; }
-  set("nbp-correct", "✨ " + run.correct);
+  ARCADE_SHELL.setText("nbp-correct", "✨ " + run.correct);
   const bar = $("nbp-bar-fill");
   if (bar) bar.style.width = Math.round((run.qIdx / run.qs.length) * 100) + "%";
 }
 
 function nbpFb(msg, tone) {
-  const el = $("nbp-fb");
-  if (!el) return;
-  const tok = ++nbpFbToken;
-  el.textContent = msg || "";
-  el.className = "nbp-fb" + (tone ? " fb-" + tone : "");
-  if (!msg) return;
-  later(() => {
-    if (nbpFbToken !== tok) return;
-    el.textContent = "";
-    el.className = "nbp-fb";
-  }, tone === "yay" ? 1600 : 2600);
+  ARCADE_SHELL.fbTone("nbp-fb", "nbp-fb", msg, tone);
 }
 
 /* ---------------- answering ---------------- */
@@ -550,7 +514,7 @@ function nbpAnswer(n, el) {
     run.correct++;
     run.streak++;
     run.bestStreak = Math.max(run.bestStreak, run.streak);
-    const gained = 10 + Math.min(15, 5 * (run.streak - 1));
+    const gained = ARCADE_SHELL.streakGain(run.streak);
     run.score += gained;
     run.waiting = true;
     run.ready = false;
@@ -566,11 +530,7 @@ function nbpAnswer(n, el) {
     nbpSnd(sndMatch);
     nbpFb("⭐ +" + gained + "!", "yay");
     const scoreEl = $("nbp-score");
-    if (scoreEl && scoreEl.parentElement) {
-      scoreEl.parentElement.classList.remove("bump");
-      void scoreEl.parentElement.offsetWidth;
-      scoreEl.parentElement.classList.add("bump");
-    }
+    ARCADE_SHELL.bump(scoreEl && scoreEl.parentElement);
     const praise = NBP_PRAISE[Math.floor(Math.random() * NBP_PRAISE.length)];
     nbpSay(praise + " You popped " + q.answer + "!");
     const runRef = run;
@@ -605,10 +565,9 @@ function nbpFinish() {
   run.done = true;
   run.ready = false;
   nbpQToken++; nbpHintToken++;
-  run.score += 20;   /* round completion bonus */
-  const total = run.correct + run.wrong;
-  const acc = total ? Math.round((run.correct / total) * 100) : 100;
-  const starN = acc >= 85 ? 3 : acc >= 60 ? 2 : 1;   /* never zero — no failure screens */
+  run.score += ARCADE_SHELL.FINISH_BONUS;   /* round completion bonus */
+  const acc = ARCADE_SHELL.accPct(run.correct, run.wrong);
+  const starN = ARCADE_SHELL.starN(acc);
   const M = NBP_LEVELS[run.level - 1] || NBP_LEVELS[0];
   const isNewBest = run.score > (nbpStore.best[M.key] || 0);
   if (isNewBest) nbpStore.best[M.key] = run.score;
@@ -621,16 +580,15 @@ function nbpFinish() {
   nbpSave();
   nbpSnd(sndFanfare);
   burstConfetti(nbpCalm() ? 60 : 150);
-  const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
-  set("nbp-win-score", run.score);
-  set("nbp-win-best", nbpStore.best[M.key]);
-  set("nbp-win-acc", acc + "%");
-  set("nbp-win-correct", run.correct);
-  set("nbp-win-wrong", run.wrong);
-  set("nbp-win-count", run.correct + " / " + run.qs.length);
-  set("nbp-win-streak", run.bestStreak);
-  set("nbp-win-bonus", "+20");
-  set("nbp-win-stars-big", "★".repeat(starN) + "☆".repeat(3 - starN));
+  ARCADE_SHELL.setText("nbp-win-score", run.score);
+  ARCADE_SHELL.setText("nbp-win-best", nbpStore.best[M.key]);
+  ARCADE_SHELL.setText("nbp-win-acc", acc + "%");
+  ARCADE_SHELL.setText("nbp-win-correct", run.correct);
+  ARCADE_SHELL.setText("nbp-win-wrong", run.wrong);
+  ARCADE_SHELL.setText("nbp-win-count", run.correct + " / " + run.qs.length);
+  ARCADE_SHELL.setText("nbp-win-streak", run.bestStreak);
+  ARCADE_SHELL.setText("nbp-win-bonus", "+" + ARCADE_SHELL.FINISH_BONUS);
+  ARCADE_SHELL.setText("nbp-win-stars-big", ARCADE_SHELL.starString(starN));
   const nb = $("nbp-win-newbest");
   if (nb) nb.hidden = !isNewBest;
   const ul = $("nbp-win-unlock");

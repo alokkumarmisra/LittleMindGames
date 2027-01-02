@@ -100,7 +100,6 @@ let fltrRun = null;
 let fltrPaused = false;
 let fltrBound = false;
 let fltrQToken = 0;
-let fltrFbToken = 0;
 let fltrHintToken = 0;
 
 /* ---------------- persistence ---------------- */
@@ -113,33 +112,29 @@ function fltrLoad() {
         if (d.best && typeof d.best === "object") {
           for (const m of Object.keys(FLTR_MODES)) fltrStore.best[m] = Math.max(0, Math.floor(Number(d.best[m]) || 0));
         }
-        fltrStore.unlockedLevel = Math.min(9, Math.max(1, Math.floor(Number(d.unlockedLevel) || 1)));
+        fltrStore.unlockedLevel = ARCADE_SHELL.clampInt(d.unlockedLevel, 1, 9);
         fltrStore.wins = Math.max(0, Math.floor(Number(d.wins) || 0));
         if (FLTR_MODES[d.mode]) fltrMode = d.mode;
         if (d.level >= 1 && d.level <= fltrStore.unlockedLevel) fltrLevel = d.level;
         if (FLTR_CATS.some(x => x.id === d.category)) fltrCategory = d.category;
         fltrLower = d.lower === true;
-        if (d.opts && typeof d.opts === "object") {
-          for (const k of Object.keys(fltrStore.opts)) fltrStore.opts[k] = d.opts[k] !== false;
-        }
+        ARCADE_SHELL.mergeOpts(fltrStore.opts, d.opts);
       }
-    } else if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    } else if (prefersReducedMotion.matches) {
       fltrStore.opts.calm = true;   /* fresh install + OS asks for calm → honour it */
     }
   } catch (e) { /* fresh start */ }
   fltrSave();
 }
 function fltrSave() {
-  try {
-    localStorage.setItem(FLTR_STORE_KEY, JSON.stringify({
-      best: fltrStore.best, unlockedLevel: fltrStore.unlockedLevel, wins: fltrStore.wins,
-      mode: fltrMode, level: fltrLevel, category: fltrCategory, lower: fltrLower, opts: fltrStore.opts,
-    }));
-  } catch (e) { /* storage blocked — game still works */ }
+  ARCADE_SHELL.writeStore(FLTR_STORE_KEY, {
+    best: fltrStore.best, unlockedLevel: fltrStore.unlockedLevel, wins: fltrStore.wins,
+    mode: fltrMode, level: fltrLevel, category: fltrCategory, lower: fltrLower, opts: fltrStore.opts,
+  });
 }
-function fltrCalm() { return fltrStore.opts.calm || !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
-function fltrSnd(fn) { if (fltrStore.opts.sfx) fn(); }
-function fltrSay(text) { if (fltrStore.opts.voice) speak(text); }
+function fltrCalm() { return ARCADE_SHELL.calm(fltrStore.opts); }
+function fltrSnd(fn) { ARCADE_SHELL.snd(fltrStore.opts, fn); }
+function fltrSay(text) { ARCADE_SHELL.say(fltrStore.opts, text); }
 function fltrShow(ch) { return fltrLower ? ch.toLowerCase() : ch; }
 function fltrWord(item) { return item.w; }
 
@@ -172,26 +167,16 @@ function fltrBuildQuestions(level, category, modeKey) {
 
 /* ---------------- views ---------------- */
 function fltrShowView(name) {
-  const menu = $("fltr-menu"), play = $("fltr-play"), win = $("fltr-win");
-  if (menu) menu.hidden = name !== "menu";
-  if (play) play.hidden = name !== "play";
-  if (win) win.hidden = name !== "win";
-  const chip = $("fltr-round");
-  if (chip) {
-    if (name === "menu") chip.textContent = "Choose your setup";
-    else if (name === "win") chip.textContent = "Complete! 🎉";
-    else chip.textContent = FLTR_MODES[fltrMode].emoji + " " + FLTR_MODES[fltrMode].label + " · Lv " + fltrLevel;
-  }
-  const scr = $("screen-find-the-letter");
-  if (scr) scr.classList.toggle("calm", fltrCalm());
-  if (name !== "play") fltrPaused = false;
+  ARCADE_SHELL.showView({
+    menuId: "fltr-menu", playId: "fltr-play", winId: "fltr-win",
+    chipId: "fltr-round", screenId: "screen-find-the-letter",
+    menuChip: "Choose your setup", winChip: "Complete! 🎉",
+    playChip: () => FLTR_MODES[fltrMode].emoji + " " + FLTR_MODES[fltrMode].label + " · Lv " + fltrLevel,
+    calm: fltrCalm,
+    onLeavePlay: () => { fltrPaused = false; },
+  }, name);
 }
-function currentFltrView() {
-  const menu = $("fltr-menu"), win = $("fltr-win");
-  if (menu && !menu.hidden) return "menu";
-  if (win && !win.hidden) return "win";
-  return "play";
-}
+function currentFltrView() { return ARCADE_SHELL.currentView("fltr-menu", "fltr-win"); }
 
 /* ---------------- entry points ---------------- */
 function startFindTheLetter() {
@@ -233,10 +218,7 @@ function fltrTogglePause() {
 }
 function fltrSetPauseUI(paused) {
   fltrPaused = paused;
-  const ov = $("fltr-pause-overlay");
-  if (ov) ov.hidden = !paused;
-  const btn = $("fltr-pause-btn");
-  if (btn) btn.textContent = paused ? "▶ Resume" : "⏸ Pause";
+  ARCADE_SHELL.setPauseUI(paused, "fltr-pause-overlay", "fltr-pause-btn");
 }
 function fltrShowHow() {
   ensureAudio(); fltrSnd(sndPop);
@@ -302,18 +284,11 @@ function fltrToggleMusic() {
   fltrPaintToggles();
 }
 function fltrPaintToggles() {
-  const set = (id, on, label) => {
-    const el = $(id);
-    if (!el) return;
-    el.classList.toggle("off", !on);
-    el.setAttribute("aria-pressed", on ? "true" : "false");
-    if (label) el.innerHTML = label;
-  };
-  set("fltr-tgl-music", musicOn, "🎵 Music");
-  set("fltr-tgl-fx", fltrStore.opts.sfx, "🔊 Sounds");
-  set("fltr-tgl-voice", fltrStore.opts.voice, "🗣 Voice");
-  set("fltr-tgl-calm", fltrStore.opts.calm, "🌙 Calm");
-  set("fltr-tgl-lower", fltrLower, "🔡 Small letters");
+  ARCADE_SHELL.paintToggle("fltr-tgl-music", musicOn, "🎵 Music");
+  ARCADE_SHELL.paintToggle("fltr-tgl-fx", fltrStore.opts.sfx, "🔊 Sounds");
+  ARCADE_SHELL.paintToggle("fltr-tgl-voice", fltrStore.opts.voice, "🗣 Voice");
+  ARCADE_SHELL.paintToggle("fltr-tgl-calm", fltrStore.opts.calm, "🌙 Calm");
+  ARCADE_SHELL.paintToggle("fltr-tgl-lower", fltrLower, "🔡 Small letters");
 }
 function fltrPaintMenu() {
   /* mode buttons */
@@ -363,7 +338,7 @@ function fltrPaintMenu() {
 
 /* ---------------- run ---------------- */
 function fltrStartRun() {
-  fltrQToken++; fltrFbToken++; fltrHintToken++;
+  fltrQToken++; ARCADE_SHELL.fbCancel("fltr-fb"); fltrHintToken++;
   fltrRun = {
     mode: fltrMode, level: fltrLevel, category: fltrCategory,
     qs: fltrBuildQuestions(fltrLevel, fltrCategory, fltrMode),
@@ -434,28 +409,17 @@ function fltrRenderOpts(q) {
 function fltrUpdateHud() {
   const run = fltrRun;
   if (!run) return;
-  const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
-  set("fltr-score", run.score);
-  set("fltr-progress", "Q " + Math.min(run.qIdx + 1, run.qs.length) + " / " + run.qs.length);
+  ARCADE_SHELL.setText("fltr-score", run.score);
+  ARCADE_SHELL.setText("fltr-progress", "Q " + Math.min(run.qIdx + 1, run.qs.length) + " / " + run.qs.length);
   const lv = FLTR_LEVELS[run.level - 1];
-  set("fltr-level-chip", "Lv " + run.level + (lv && lv.band ? " · " + lv.band.charAt(0) + "–" + lv.band.charAt(lv.band.length - 1) : lv ? " · " + lv.label : ""));
+  ARCADE_SHELL.setText("fltr-level-chip", "Lv " + run.level + (lv && lv.band ? " · " + lv.band.charAt(0) + "–" + lv.band.charAt(lv.band.length - 1) : lv ? " · " + lv.label : ""));
   const st = $("fltr-streak");
   if (st) { st.hidden = run.streak < 2; if (run.streak >= 2) st.textContent = "🔥 ×" + run.streak; }
-  set("fltr-stars", "✨ " + run.correct);
+  ARCADE_SHELL.setText("fltr-stars", "✨ " + run.correct);
 }
 
 function fltrFb(msg, tone) {
-  const el = $("fltr-fb");
-  if (!el) return;
-  const tok = ++fltrFbToken;
-  el.textContent = msg || "";
-  el.className = "fltr-fb" + (tone ? " fb-" + tone : "");
-  if (!msg) return;
-  later(() => {
-    if (fltrFbToken !== tok) return;
-    el.textContent = "";
-    el.className = "fltr-fb";
-  }, tone === "yay" ? 1600 : 2600);
+  ARCADE_SHELL.fbTone("fltr-fb", "fltr-fb", msg, tone);
 }
 
 /* ---------------- answering ---------------- */
@@ -470,7 +434,7 @@ function fltrAnswer(ch, el) {
     run.correct++;
     run.streak++;
     run.bestStreak = Math.max(run.bestStreak, run.streak);
-    const gained = 10 + Math.min(15, 5 * (run.streak - 1));
+    const gained = ARCADE_SHELL.streakGain(run.streak);
     run.score += gained;
     run.waiting = true;
     run.ready = false;
@@ -483,11 +447,7 @@ function fltrAnswer(ch, el) {
     fltrSnd(sndMatch);
     fltrFb("⭐ +" + gained + "!", "yay");
     const scoreEl = $("fltr-score");
-    if (scoreEl && scoreEl.parentElement) {
-      scoreEl.parentElement.classList.remove("bump");
-      void scoreEl.parentElement.offsetWidth;
-      scoreEl.parentElement.classList.add("bump");
-    }
+    ARCADE_SHELL.bump(scoreEl && scoreEl.parentElement);
     const praise = FLTR_PRAISE[Math.floor(Math.random() * FLTR_PRAISE.length)];
     fltrSay(praise + " You found " + q.answer + "! " + fltrWord(q.item) + " starts with " + q.answer + "!");
     const runRef = run;
@@ -527,10 +487,9 @@ function fltrFinish() {
   run.done = true;
   run.ready = false;
   fltrQToken++; fltrHintToken++;
-  run.score += 20;   /* round completion bonus */
-  const total = run.correct + run.wrong;
-  const acc = total ? Math.round((run.correct / total) * 100) : 100;
-  const starN = acc >= 85 ? 3 : acc >= 60 ? 2 : 1;   /* never zero — no failure screens */
+  run.score += ARCADE_SHELL.FINISH_BONUS;   /* round completion bonus */
+  const acc = ARCADE_SHELL.accPct(run.correct, run.wrong);
+  const starN = ARCADE_SHELL.starN(acc);
   const isNewBest = run.score > (fltrStore.best[run.mode] || 0);
   if (isNewBest) fltrStore.best[run.mode] = run.score;
   fltrStore.wins++;
@@ -542,16 +501,15 @@ function fltrFinish() {
   fltrSave();
   fltrSnd(sndFanfare);
   burstConfetti(fltrCalm() ? 60 : 150);
-  const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
-  set("fltr-win-score", run.score);
-  set("fltr-win-best", fltrStore.best[run.mode]);
-  set("fltr-win-acc", acc + "%");
-  set("fltr-win-correct", run.correct);
-  set("fltr-win-wrong", run.wrong);
-  set("fltr-win-count", run.correct + " / " + run.qs.length);
-  set("fltr-win-bonus", "+20");
-  set("fltr-win-stars", "✨ " + run.correct);
-  set("fltr-win-stars-big", "★".repeat(starN) + "☆".repeat(3 - starN));
+  ARCADE_SHELL.setText("fltr-win-score", run.score);
+  ARCADE_SHELL.setText("fltr-win-best", fltrStore.best[run.mode]);
+  ARCADE_SHELL.setText("fltr-win-acc", acc + "%");
+  ARCADE_SHELL.setText("fltr-win-correct", run.correct);
+  ARCADE_SHELL.setText("fltr-win-wrong", run.wrong);
+  ARCADE_SHELL.setText("fltr-win-count", run.correct + " / " + run.qs.length);
+  ARCADE_SHELL.setText("fltr-win-bonus", "+" + ARCADE_SHELL.FINISH_BONUS);
+  ARCADE_SHELL.setText("fltr-win-stars", "✨ " + run.correct);
+  ARCADE_SHELL.setText("fltr-win-stars-big", ARCADE_SHELL.starString(starN));
   const nb = $("fltr-win-newbest");
   if (nb) nb.hidden = !isNewBest;
   const ul = $("fltr-win-unlock");

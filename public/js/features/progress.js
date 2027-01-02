@@ -43,10 +43,9 @@ function loadProgress() {
         for (const x of data.dailyRecorded) if (typeof x === "string" && x.indexOf(today + "|") === 0) dailyRecorded.add(x);
       }
       /* Grown-ups settings: validate everything; anything invalid falls back
-         to the safe default (full volume, limit off, consent OFF). */
+         to the safe default (full volume, limit off). */
       volumeLevel = Number.isFinite(data.volumeLevel) ? Math.min(1, Math.max(0, data.volumeLevel)) : 1;
       dailyLimitMin = Number.isFinite(data.dailyLimitMin) ? Math.min(240, Math.max(0, Math.floor(data.dailyLimitMin))) : 0;
-      analyticsConsent = data.analyticsConsent === true;
       playTotalSec = Number.isFinite(data.playTotalSec) ? Math.max(0, Math.floor(data.playTotalSec)) : 0;
       playTodayKey = typeof data.playTodayKey === "string" ? data.playTodayKey : "";
       playTodaySec = (playTodayKey === dailyKey() && Number.isFinite(data.playTodaySec))
@@ -72,7 +71,6 @@ function saveProgress() {
       dailyRecorded: [...dailyRecorded],
       volumeLevel,
       dailyLimitMin,
-      analyticsConsent,
       playTotalSec,
       playTodayKey,
       playTodaySec,
@@ -222,8 +220,6 @@ function renderGrownUps() {
   if (vl) vl.textContent = Math.round(volumeLevel * 100) + "%";
   const lim = $("gu-limit");
   if (lim) lim.value = String(dailyLimitMin);
-  const con = $("gu-consent");
-  if (con) con.checked = analyticsConsent === true;
 }
 function guVolumeInput(input) {
   setVolume(input.value / 100);
@@ -235,13 +231,6 @@ function setDailyLimit(min) {
   saveProgress();
   checkBreak(); /* lowering it below today's time makes the break appear at once */
   renderGrownUps();
-}
-function setAnalyticsConsent(on) {
-  analyticsConsent = on === true;
-  saveProgress();
-  /* Turning it OFF stops every event immediately (push() checks the flag);
-     an already-injected GTM container then simply has nothing to fire. */
-  if (analyticsConsent && typeof injectGtmContainer === "function") injectGtmContainer();
 }
 
 /* ---------- screen-time break overlay ----------
@@ -311,7 +300,6 @@ function doResetProgress() {
   /* Grown-ups settings go back to factory too (documented in the panel). */
   volumeLevel = 1;
   dailyLimitMin = 0;
-  analyticsConsent = false;
   playTotalSec = 0;
   playTodayKey = "";
   playTodaySec = 0;

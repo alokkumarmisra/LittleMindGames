@@ -3,9 +3,8 @@
    INIT: restore saved progress, sync toggles, enable offline PWA
    ============================================================ */
 loadProgress();
-/* Consent-gated analytics: inject the GTM container only if a grown-up
-   already opted in on this device (defined by analytics.js; silent otherwise,
-   and silent when the GTM stub was stripped, e.g. in tests). */
+/* Analytics: inject the GTM container on every load (defined by analytics.js;
+   silent when the GTM stub was stripped, e.g. in tests). */
 if (typeof injectGtmContainer === "function") injectGtmContainer();
 syncSoundBtns();
 syncMusicBtns();

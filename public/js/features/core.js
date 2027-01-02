@@ -112,13 +112,10 @@ const GAME_PROGRESS_MAX = 10;
    remain the individual on/off toggles).
    dailyLimitMin: daily screen-time limit in minutes (0 = off); a gentle
    break overlay appears once today's visible play time reaches it.
-   analyticsConsent: usage-data sharing is OPT-IN — false by default, so no
-   analytics leaves the device until a grown-up switches it on.
    playTotalSec / playTodayKey / playTodaySec: LOCAL-only play-time stats
    (visible time only, never uploaded), shown in the panel. */
 let volumeLevel = 1;
 let dailyLimitMin = 0;
-let analyticsConsent = false;
 let playTotalSec = 0;
 let playTodayKey = "";
 let playTodaySec = 0;

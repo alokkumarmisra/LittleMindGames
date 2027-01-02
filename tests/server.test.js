@@ -22,14 +22,15 @@ test("Node server renders the app and serves modular routes", async (t) => {
   assert.match(html, /id="screen-welcome"/);
   assert.match(html, /src="js\/features\/core\.js"/);
   assert.doesNotMatch(html, /\{\{(?:styles|screens|scripts)\}\}/);
-  /* Google Tag Manager: the shell must NOT carry a static container tag —
-     the dataLayer stub stays, and analytics.js injects the container on
-     every page load. */
+  /* Google Analytics 4: the shell loads gtag.js directly with the measurement
+     ID (no GTM container), and analytics.js sends events through gtag(). */
+  assert.match(html, /googletagmanager\.com\/gtag\/js\?id=G-86NHMM55TQ/);
+  assert.match(html, /gtag\('config', 'G-86NHMM55TQ'/);
   assert.doesNotMatch(html, /googletagmanager\.com\/gtm\.js/);
   assert.match(html, /window\.dataLayer/);
   const analytics = await (await fetch(`${base}/js/features/analytics.js`)).text();
-  assert.match(analytics, /GTM-W3QBHLXG/);
-  assert.match(analytics, /function injectGtmContainer/);
+  assert.match(analytics, /gtag\("event"/);
+  assert.doesNotMatch(analytics, /GTM-W3QBHLXG/);
 
   const health = await fetch(`${base}/api/health`);
   assert.equal(health.status, 200);

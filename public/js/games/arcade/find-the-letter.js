@@ -490,6 +490,7 @@ function fltrFinish() {
   run.score += ARCADE_SHELL.FINISH_BONUS;   /* round completion bonus */
   const acc = ARCADE_SHELL.accPct(run.correct, run.wrong);
   const starN = ARCADE_SHELL.starN(acc);
+  ARCADE_SHELL.awardHub("screen-find-the-letter", starN);
   const isNewBest = run.score > (fltrStore.best[run.mode] || 0);
   if (isNewBest) fltrStore.best[run.mode] = run.score;
   fltrStore.wins++;

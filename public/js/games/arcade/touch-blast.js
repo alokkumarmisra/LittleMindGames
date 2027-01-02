@@ -387,6 +387,7 @@ function tbFinish() {
   run.score += bonus;
   const acc = ARCADE_SHELL.accPct(run.correct, run.wrong);
   const starN = ARCADE_SHELL.starN(acc);   /* never zero */
+  ARCADE_SHELL.awardHub("screen-touch-blast", starN);   /* before the finale early-returns — a finale is a completed level too */
   tbStore.wins++;
   if (run.level < 6) tbStore.unlockedLevel = Math.max(tbStore.unlockedLevel, run.level + 1);
   const newThemes = [];

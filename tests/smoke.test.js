@@ -23,7 +23,7 @@ test("every manifest asset and screen partial exists", () => {
 });
 
 test("the rendered app contains every screen once and no duplicate element IDs", () => {
-  assert.equal(manifest.screens.length, 90);
+  assert.equal(manifest.screens.length, 91); /* 90 + screen-grownups (For Grown-Ups panel) */
   for (const screen of manifest.screens) {
     assert.equal(html.split(`id="${screen.id}"`).length - 1, 1, `Screen rendered incorrectly: ${screen.id}`);
   }
@@ -42,11 +42,11 @@ function readGames() {
   return context.__games;
 }
 
-test("game catalogs contain 180 unique games, 30 per category", () => {
+test("game catalogs contain 186 unique games, 30 per class category + 6 arcade", () => {
   const games = readGames();
-  assert.equal(games.length, 180);
-  assert.equal(new Set(games.map((game) => game.key)).size, 180);
-  assert.equal(new Set(games.map((game) => game.mode)).size, 180);
+  assert.equal(games.length, 186);
+  assert.equal(new Set(games.map((game) => game.key)).size, 186);
+  assert.equal(new Set(games.map((game) => game.mode)).size, 186);
   const counts = {};
   for (const game of games) counts[game.category] = (counts[game.category] || 0) + 1;
   assert.deepEqual(counts, {
@@ -56,6 +56,7 @@ test("game catalogs contain 180 unique games, 30 per category", () => {
     shapes: 30,
     bigkids: 30,
     superstars: 30,
+    arcade: 6,
   });
 });
 

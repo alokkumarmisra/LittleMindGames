@@ -1344,6 +1344,13 @@
     color: #8a7a5a;
     letter-spacing: 2px;
     text-transform: uppercase;
+    margin-bottom: clamp(6px, 1.5vw, 10px);
+  }
+  /* Reward economy: the child's current rank on the printable certificate */
+  .cert-rank {
+    font-size: clamp(15px, 3.4vw, 22px);
+    font-weight: 800;
+    color: #7a3fd0;
     margin-bottom: clamp(12px, 3vw, 22px);
   }
   .cert-to {
@@ -1648,6 +1655,191 @@
     opacity: 0.85;
   }
   .parent-reset:hover { opacity: 1; }
+
+  /* ---------- parent gate modal (Tier-3 fix) ----------
+     The reset button's old confirm()-only "gate" was one tap away for a
+     child. This overlay demands a deliberate 3-second hold; releasing early
+     cancels. Fixed overlay so it works from any scroll position. */
+  .parent-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 1000; /* above the break overlay (900): the gate is its escape hatch */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(47, 75, 124, 0.45);
+  }
+  .parent-gate[hidden] { display: none; }
+  .parent-gate-card {
+    width: min(92vw, 380px);
+    padding: 22px 20px;
+    text-align: center;
+    background: #FFF9F0;
+    border-radius: 22px;
+    box-shadow: 0 12px 40px rgba(47, 75, 124, 0.35);
+  }
+  .parent-gate-title {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-size: 22px;
+    color: #2F4B7C;
+  }
+  .parent-gate-text {
+    margin: 0 0 16px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #4a6fa5;
+  }
+  .parent-gate-hold {
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 16px;
+    font-family: var(--font-display);
+    font-size: 17px;
+    color: #fff;
+    background: linear-gradient(180deg, #FF8A8A, #F05656);
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    touch-action: none; /* hold, don't scroll */
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .parent-gate-hold:active { transform: scale(0.98); }
+  .parent-gate-track {
+    height: 10px;
+    margin: 10px 0 14px;
+    background: rgba(74, 111, 165, 0.15);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .parent-gate-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #FFD75E, #F05656);
+    border-radius: 6px;
+  }
+  .parent-gate-cancel {
+    padding: 8px 18px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #4a6fa5;
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(74, 111, 165, 0.3);
+    border-radius: 12px;
+    cursor: pointer;
+  }
+
+  /* ---------- For Grown-Ups panel + screen-time break overlay ----------
+     The panel reuses the More screen's card vocabulary; the break overlay is
+     a gentle full-cover card (gate z-index 1000 sits above it at 900). */
+  .grownup-inner { width: 100%; max-width: 640px; margin: 0 auto; }
+  .grownup-sub { margin: 0 0 14px; font-size: 13px; color: #6b7a99; text-align: center; }
+  .gu-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin: 0 0 4px; }
+  .gu-stats > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.65);
+    border-radius: 12px;
+    padding: 8px 12px;
+  }
+  .gu-stats dt { font-size: 12px; color: #6b7a99; font-weight: 700; }
+  .gu-stats dd { margin: 0; font-size: 14px; font-weight: 800; color: #2F4B7C; text-align: right; }
+  .gu-row { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; color: #2F4B7C; margin: 6px 0; }
+  .gu-row select, .gu-row input[type="range"] { flex: 1; }
+  .gu-row select {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: #2F4B7C;
+    background: #fff;
+    border: 2px solid rgba(74, 111, 165, 0.35);
+    border-radius: 10px;
+    padding: 8px 10px;
+    min-height: 44px; /* touch-target floor */
+  }
+  .gu-row input[type="range"] { accent-color: #9457e8; min-height: 44px; }
+  .gu-note { margin: 8px 0 0; font-size: 12px; line-height: 1.45; color: #6b7a99; }
+  .gu-consent-row input[type="checkbox"] { width: 22px; height: 22px; accent-color: #58c878; flex: none; }
+  .gu-danger .parent-reset { margin: 4px auto 0; }
+
+  .break-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(47, 75, 124, 0.55);
+  }
+  .break-card {
+    width: min(92vw, 420px);
+    padding: 26px 22px;
+    text-align: center;
+    background: #FFF9F0;
+    border-radius: 24px;
+    box-shadow: 0 14px 44px rgba(47, 75, 124, 0.4);
+  }
+  .break-emoji { font-size: 54px; margin-bottom: 6px; }
+  .break-card h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: 26px; color: #2F4B7C; }
+  .break-card p { margin: 0 0 16px; font-size: 15px; line-height: 1.5; color: #4a6fa5; }
+  .break-btns { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .break-btns .btn { min-width: 180px; }
+  /* The gold gradient normally lives under .more-card .btn.btn-gold; the
+     break card is not a .more-card, so it gets the same treatment here
+     (base .btn is white text with no background — invisible on cream). */
+  .break-btns .btn-gold { background: linear-gradient(180deg, #FFE68C, #FFC93C); color: #7A5100; text-shadow: none; }
+
+  /* ---------- first-run coach marks (coach.js) ----------
+     Same full-cover scrim as the break overlay, one step up in z-order
+     (950: above the break scrim at 900, below the parental gate at 1000). */
+  .coach-scrim { z-index: 950; }
+  .coach-card {
+    width: min(92vw, 420px);
+    padding: 26px 22px;
+    text-align: center;
+    background: #FFF9F0;
+    border-radius: 24px;
+    box-shadow: 0 14px 44px rgba(47, 75, 124, 0.4);
+  }
+  .coach-emoji { font-size: 54px; margin-bottom: 6px; }
+  .coach-card h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: 26px; color: #2F4B7C; }
+  .coach-text { margin: 0 0 14px; font-size: 15px; line-height: 1.5; color: #4a6fa5; min-height: 3.2em; }
+  .coach-dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 14px; }
+  .coach-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(74, 111, 165, 0.25); }
+  .coach-dot.on { background: #9457e8; }
+  .coach-next { min-width: 180px; }
+  .coach-skip {
+    display: block;
+    margin: 10px auto 0;
+    padding: 6px 14px;
+    font-family: inherit;
+    font-size: 12px;
+    color: #6b7a99;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  /* ---------- mid-game exit confirmation (navigation.js) ----------
+     Reuses the break scrim + card; only the secondary button is new. */
+  .exit-leave {
+    min-width: 180px;
+    padding: 10px 18px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    color: #4a6fa5;
+    background: rgba(255, 255, 255, 0.85);
+    border: 2px solid rgba(74, 111, 165, 0.35);
+    border-radius: 16px;
+    cursor: pointer;
+  }
 
   @media (max-width: 360px) {
     .screen { padding-left: 8px; padding-right: 8px; }

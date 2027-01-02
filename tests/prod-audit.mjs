@@ -3,9 +3,9 @@
    Requires: jsdom (devDependency). No browser needed.
 
    Layer 1: static integrity — SW precache vs disk, index.html refs vs precache,
-   orphan css/js, manifest icons, GAMES registry (180 unique keys, per-class
+   orphan css/js, manifest icons, GAMES registry (186 unique keys, per-class
    serials, screens/cards/starters present for every game).
-   Layer 2: dynamic play-through of ALL 180 games in jsdom — every game entered
+   Layer 2: dynamic play-through of ALL 186 games in jsdom — every game entered
    via its real category card click, every in-screen button clicked, bad-text
    (undefined/NaN/[object Object]) sweep after start/each click/settle/win,
    console+window error capture, chrome (back/home/music) exercised.
@@ -151,7 +151,7 @@ const ev = (code) => window.eval(code);
 
 /* ---------------- GAMES data integrity ---------------- */
 const GAMES = ev("GAMES");
-const catScreen = (cat) => (cat === "color" ? "screen-color-cat" : cat === "shapes" ? "screen-shapes-cat" : "screen-" + cat);
+const catScreen = (cat) => (cat === "color" ? "screen-color-cat" : cat === "shapes" ? "screen-shapes-cat" : cat === "arcade" ? "screen-more-games" : "screen-" + cat);
 const seenKeys = new Set(); const seenSerials = new Set(); /* serial = position within a class band, unique per category */
 const cats = new Set();
 for (const g of GAMES) {
@@ -165,7 +165,7 @@ for (const g of GAMES) {
   if (!document.getElementById(catScreen(g.category))) staticIssues.push("missing category screen #" + catScreen(g.category) + " (" + g.key + ")");
   if (ev("typeof " + g.starter) !== "function") staticIssues.push("missing starter " + g.starter + " (" + g.key + ")");
 }
-if (GAMES.length !== 180) staticIssues.push("GAMES length " + GAMES.length + " != 180");
+if (GAMES.length !== 186) staticIssues.push("GAMES length " + GAMES.length + " != 186");
 log("games: " + GAMES.length + " | categories: " + [...cats].sort().join(", "));
 /* every game must have a card on its category screen */
 for (const cat of cats) { ev('show("' + catScreen(cat) + '")'); }
@@ -241,7 +241,7 @@ for (const g of GAMES) {
   if (newErrs.length) issues.push("ERRORS: " + newErrs.slice(0, 3).map((s) => s.slice(0, 220)).join(" | "));
   markIssues(g.key, 1, issues);
   pass1Done++;
-  if (pass1Done % 20 === 0) log("pass1: " + pass1Done + "/180 games, " + gameIssues.length + " with issues");
+  if (pass1Done % 20 === 0) log("pass1: " + pass1Done + "/" + GAMES.length + " games, " + gameIssues.length + " with issues");
 }
 
 /* ---------------- Pass 2: fresh random branches (start + one click) ---------------- */
@@ -284,4 +284,4 @@ try { dom.window.close(); } catch (e) {}
 console.log(out.slice(-80).join("\n"));
 const clean = staticIssues.length === 0 && gameIssues.length === 0 && errors.length === 0;
 process.exitCode = clean ? 0 : 1;
-console.log(clean ? "AUDIT: CLEAN — 180 games, 0 issues" : "AUDIT: ISSUES FOUND — see tests/audit-report.txt");
+console.log(clean ? "AUDIT: CLEAN — " + GAMES.length + " games, 0 issues" : "AUDIT: ISSUES FOUND — see tests/audit-report.txt");

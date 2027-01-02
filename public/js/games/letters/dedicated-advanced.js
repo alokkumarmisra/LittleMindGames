@@ -137,6 +137,9 @@ function startAbcOrder() {
     grid.appendChild(t);
   });
   show("screen-abcorder");
+  /* Tier-2 fix: the round-1 prompt was never spoken — the per-tap speech
+     only starts after the first correct tile. Mirror Numbers in Order. */
+  speak("Find letter A");
 }
 
 function tapAbcTile(letter, tile, e) {
@@ -372,6 +375,20 @@ function answerCase(letter, btn, e) {
    ============================================================ */
 const CERT_STAR_GOAL = 50;
 
+/* Reward economy: a rank ladder over the one-time 50-star unlock, so the
+   lifetime star total keeps meaning something long after the certificate.
+   The daily hero bonus (+3/day) and the welcome 200-star track feed it. */
+const CERT_RANKS = [
+  { min: 50, name: "Bronze Star", emoji: "\u{1F949}" },
+  { min: 150, name: "Silver Star", emoji: "\u{1F948}" },
+  { min: 300, name: "Gold Star", emoji: "\u{1F947}" },
+];
+function certRank() {
+  let cur = null, next = null;
+  for (const r of CERT_RANKS) { if (stars >= r.min) cur = r; else { next = r; break; } }
+  return { cur, next };
+}
+
 function openCertificate() {
   ensureAudio(); sndPop();
   mode = "cert";
@@ -384,7 +401,8 @@ function openCertificate() {
   if (!unlocked) {
     $("cert-lock-text").innerHTML =
       `🔒 Collect <b>${CERT_STAR_GOAL - stars}</b> more star${CERT_STAR_GOAL - stars === 1 ? "" : "s"} to unlock your certificate!<br>` +
-      `You have ⭐ ${stars} so far. You've completed ${gamesWon.size} game${gamesWon.size === 1 ? "" : "s"}. Keep playing! 💪`;
+      `You have ⭐ ${stars} so far. You've completed ${gamesWon.size} game${gamesWon.size === 1 ? "" : "s"}. Keep playing! 💪<br>` +
+      `Rank ladder: ` + CERT_RANKS.map(r => r.emoji + " " + r.name.split(" ")[0] + " " + r.min).join(" • ");
   } else {
     // restore the child's previously saved name without inserting HTML
     $("cert-name").value = certName;
@@ -400,6 +418,10 @@ function updateCertName() {
   $("cert-name-display").textContent = name || "Superstar";
   const today = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
   $("cert-date").textContent = today;
+  /* Reward economy: the printable keepsake carries the child's current rank */
+  const rk = certRank();
+  const rankEl = $("cert-rank");
+  if (rankEl) rankEl.textContent = rk.cur ? rk.cur.emoji + " " + rk.cur.name + " Champion" : "";
   $("cert-stars-row").textContent = "⭐".repeat(Math.min(10, Math.max(5, Math.round(stars / 10))));
   $("cert-body-text").innerHTML =
     `for playing <b>${gamesWon.size}</b> learning game${gamesWon.size === 1 ? "" : "s"}, earning <b>${stars}</b> star${stars === 1 ? "" : "s"}, ` +

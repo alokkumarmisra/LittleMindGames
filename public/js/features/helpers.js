@@ -83,7 +83,9 @@ function startGame(cfg) {
   mode = cfg.mode;
   if (cfg.reset) cfg.reset();
   cfg.next();
-  show(cfg.screen);
+  /* keepSpeech: cfg.next() may have spoken round 1's prompt already —
+     show() must not cancel it (see navigation.js). */
+  show(cfg.screen, { keepSpeech: true });
 }
 
 /* One answer skeleton for the dedicated round-based games (Phase 3): the
@@ -173,14 +175,15 @@ function hexLum(hex) {
    white, pale tints), with a matching text-shadow. Keeps every colour-answer
    button legible — no more white-on-white.
    Phase 2: the old NTSC formula (0.299/0.587/0.114, cut 0.55) is gone; this
-   runs on the shared WCAG core instead. The 0.35 cut is calibrated so every
-   colour that actually reaches here — the COLORS palette, the rainbow/mix
-   hexes, "#fff" — keeps the exact ink decision the NTSC formula made
-   (verified across the whole palette; the two scales rank a few mid-tones
-   differently, hence a different threshold than NTSC's 0.55). */
+   runs on the shared WCAG core instead.
+   Tier-4 fix: the cut is now the true contrast crossover — #333 beats #fff
+   above lum 0.245 (where the two WCAG ratios cross). The old 0.35 cut left
+   mid-tones (e.g. lum 0.3) on white at ~3:1 when dark ink would read ~4.2:1.
+   Worst case for any background is now ~3.55:1 — WCAG AA for large text —
+   instead of ~2.5:1. */
 function optTextOn(btn, bgHex) {
   const lum = hexLum(bgHex);
-  const dark = lum !== null && lum > 0.35;
+  const dark = lum !== null && lum > 0.245;
   btn.style.color = dark ? "#333" : "#fff";
   btn.style.textShadow = dark ? "none" : "0 2px 4px rgba(0,0,0,0.25)";
 }
@@ -204,8 +207,10 @@ function wcagLum(css) {
    Bright or Dark…) hardcoded color:#fff, so a White/Yellow button turned
    white-on-white. inkOn() measures the button's real background (WCAG
    relative luminance) and its current ink; ONLY when the contrast is poor
-   (< 2.5:1 — these are big bold labels) it flips the text: dark charcoal on
-   light backgrounds, white on dark ones, with a matching emboss/shadow.
+   (< 3:1 — the WCAG AA threshold for large text, and these are big bold
+   labels; Tier-4 raised the old 2.5 gate that systematically approved
+   failing combinations) it flips the text: dark charcoal on light
+   backgrounds, white on dark ones, with a matching emboss/shadow.
    Intentional ink that already reads (e.g. grape on the pale pattern cards)
    is left alone, and class-painted candy gradients (c0–c3, .letter,
    .hindi-opt, .dm-opt) carry no inline background so they keep their
@@ -222,7 +227,7 @@ function inkOn(el) {
   if (lum === null) return; /* unknown background — keep CSS ink */
   const ink = wcagLum(cs.color);
   const ratio = (x, y) => (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
-  if (ink !== null && ratio(ink, lum) >= 2.5) return; /* already readable */
+  if (ink !== null && ratio(ink, lum) >= 3) return; /* already readable (WCAG AA large text) */
   const dark = lum > 0.245; /* light bg → dark ink, dark bg → light ink */
   el.style.color = dark ? "#333" : "#fff";
   el.style.textShadow = dark ? "0 1px 0 rgba(255,255,255,.45)" : "0 2px 4px rgba(0,0,0,.25)";

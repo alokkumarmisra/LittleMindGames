@@ -4,7 +4,12 @@
    addStar and winGame) and BEFORE bootstrap.js (so the very first show() is
    already tracked).
 
-   The GTM container itself is centralized in app-shell.html (one tag).
+   The GTM container is CONSENT-GATED (backlog fix: the old static tag in
+   app-shell.html tracked minors with no gate). analytics.js now injects it
+   only after a grown-up opts in under "For Grown-Ups" (analyticsConsent in
+   localStorage); until then push() is a no-op — no analytics data leaves the
+   device. The dataLayer stub stays in app-shell.html: it is harmless offline
+   and lets events queue from the moment consent exists.
    Because every "page" here is a div that show() swaps in place, the browser
    never navigates and GTM sees no page views on its own — this module pushes
    one event per view/game action so the GTM/GA4 container gets complete
@@ -21,12 +26,39 @@
    No personal data is ever sent — screen ids, game keys and durations only.
    If the GTM snippet is missing (dataLayer undefined) this module stays
    completely silent, so the app never breaks because of analytics. */
+/* No-op stub — replaced inside the IIFE below when GTM is present, so
+   ARCADE_SHELL.awardHub can always call window.trackArcadeWin (the six arcade
+   games finish on their own win cards, so winGame — and with it the game_win
+   event — never fires for them). */
+window.trackArcadeWin = function () {};
+
 (function () {
   if (typeof window.dataLayer === "undefined") return;
 
   function push(obj) {
+    /* OPT-IN: usage data flows only after a grown-up enabled it in the
+       For Grown-Ups panel. Everything else stays on the device. */
+    if (typeof analyticsConsent === "undefined" || analyticsConsent !== true) return;
     try { window.dataLayer.push(obj); } catch (e) { /* never break the app */ }
   }
+
+  /* The GTM container tag, injected only with consent (bootstrap calls this
+     after loadProgress; the consent toggle calls it again when switched on). */
+  const GTM_ID = "GTM-W3QBHLXG";
+  function injectGtmContainer() {
+    if (typeof analyticsConsent === "undefined" || analyticsConsent !== true) return;
+    if (window.__gtmLoaded) return;
+    window.__gtmLoaded = true;
+    try {
+      window.dataLayer.push(["js", new Date()]);
+      const s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtm.js?id=" + GTM_ID;
+      document.head.appendChild(s);
+    } catch (e) { /* never break the app */ }
+  }
+  window.injectGtmContainer = injectGtmContainer;
+
   const now = () => (window.performance && performance.now) ? performance.now() : Date.now();
 
   /* ---------- game identity ---------- */
@@ -50,6 +82,7 @@
     "screen-path": "Skill Path",
     "screen-daily": "Daily Adventure",
     "screen-more": "More & Settings",
+    "screen-grownups": "For Grown-Ups",
     "screen-more-games": "Game Zone",
     "screen-win": "Victory",
     "screen-cert": "Certificate",
@@ -202,6 +235,23 @@
   function elapsedSinceGameStart() {
     return gameStartAt ? now() - gameStartAt : 0;
   }
+
+  /* ---------- game_win for the six arcade games ----------
+     They complete runs on their own win cards instead of the hub win screen,
+     so the winGame wrap above never sees them. ARCADE_SHELL.awardHub calls
+     this once per completed run with the registry entry. */
+  window.trackArcadeWin = function (g) {
+    if (!g) return;
+    push({
+      event: "game_win",
+      game_key: g.key,
+      game_title: g.title,
+      category: g.category,
+      screen_id: curScreen,
+      ms_in_game: Math.round(elapsedSinceGameStart()),
+      stars_total: typeof stars === "number" ? stars : 0,
+    });
+  };
 
   /* ---------- wrap addStar(): star_earned ---------- */
   const _addStar = window.addStar;

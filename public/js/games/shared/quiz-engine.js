@@ -12,7 +12,8 @@
    ============================================================ */
 const QUIZ_ROUNDS = 10;
 let quizCfg = null, quizRound = 0, quizQ = null;
-let quizLevel = 1, quizStreak = 0, quizFirstTry = true; // adaptive difficulty (1..3)
+let quizLevel = 1, quizStreak = 0, quizFirstTry = true, quizMisses = 0; // adaptive difficulty (1..3) + per-round miss count
+let quizBtns = []; // current round's option buttons, parallel to quizQ.options (error-assist)
 
 function quizStart(cfg) {
   ensureAudio(); sndPop();
@@ -23,10 +24,18 @@ function quizStart(cfg) {
   quizNext();
 }
 function quizNext() {
-  locked = false; quizFirstTry = true;
+  locked = false; quizFirstTry = true; quizMisses = 0; quizBtns = [];
   clearFb("quiz-fb");
   $("quiz-round").textContent = "Round " + quizRound + " / " + QUIZ_ROUNDS;
-  if (quizCfg.adaptive) $("quiz-hint").textContent = (quizCfg.hint || "") + "  \u2022  Level " + quizLevel + "/3";
+  /* Tier-2 fix: hints are teaching, not an adaptive-only perk. All 83
+     non-adaptive quiz games define hand-written hints that the old `adaptive`
+     gate silently dropped. The element is set EVERY round (not just when
+     adaptive) so a hint can never leak across games; the Level readout stays
+     adaptive-only. */
+  const hintEl = $("quiz-hint");
+  if (hintEl) hintEl.textContent = quizCfg.adaptive
+    ? (quizCfg.hint || "") + "  \u2022  Level " + quizLevel + "/3"
+    : (quizCfg.hint || "");
   quizQ = quizCfg.gen(quizRound, quizLevel);
   $("quiz-prompt").textContent = quizQ.prompt;
   $("quiz-stage").innerHTML = quizQ.stage || "";
@@ -41,12 +50,23 @@ function quizNext() {
     fitOptLabel(b);
     b.setAttribute("aria-label", o.label);
     b.onclick = (e) => quizAnswer(o.value, b, e);
+    quizBtns.push(b);
     box.appendChild(b);
     fitOptText(b); /* v60: shrink-to-fit so "1400" never clips in the square */
     inkOn(b); /* v61: readable ink on inline-painted colour buttons */
   });
   if (quizQ.speak) speak(quizQ.speak);
 }
+
+/* Tier-4 fix: the shared quiz screen's "Hear it again" button. Re-speaks
+   the current round's speech — the generator's speak string when defined,
+   else the visible prompt — so pre-readers who missed it can replay it. */
+function repeatQuizPrompt() {
+  if (!quizQ) return;
+  ensureAudio();
+  speak(quizQ.speak || quizQ.prompt || "");
+}
+
 function quizAnswer(v, btn, e) {
   if (locked) return;
   if (v === quizQ.correct) {
@@ -66,9 +86,36 @@ function quizAnswer(v, btn, e) {
   } else {
     if (quizCfg.adaptive) { quizFirstTry = false; quizStreak = 0; if (quizLevel > 1) quizLevel--; }
     sndBoop();
-    ohFb("quiz-fb", "Try again! 💪");
-    btn.classList.add("shake");
+    quizMisses++;
+    btn.classList.add("shake", "opt-tapped");
     later(() => btn.classList.remove("shake"), 450);
+    /* Reward economy (interim adaptive difficulty for the 113 non-adaptive
+       generators): staged error-assist so a stuck child never dead-ends.
+       Miss 1: plain retry. Miss 2: the question is re-spoken and one
+       untouched wrong option fades out (2-option rounds skip the fade —
+       removing the only wrong option would reveal the answer). Miss 3:
+       the correct option gets a static glow. The child still taps the
+       answer themselves — motor practice and the star are unchanged. */
+    if (quizMisses === 2) {
+      speak(quizQ.speak || quizQ.prompt || "");
+      const isWrong = (b, i) => quizQ.options[i].value !== quizQ.correct;
+      const fresh = quizBtns.filter((b, i) => isWrong(b, i) && !b.classList.contains("opt-tapped"));
+      const pool = fresh.length ? fresh : quizBtns.filter(isWrong);
+      if (quizQ.options.length > 2 && pool.length) {
+        const dim = pick(pool);
+        dim.disabled = true;
+        dim.classList.add("opt-dim");
+        ohFb("quiz-fb", "Take another look! 👀");
+      } else {
+        ohFb("quiz-fb", "Try again! 💪");
+      }
+    } else if (quizMisses >= 3) {
+      const ci = quizQ.options.findIndex((o) => o.value === quizQ.correct);
+      if (ci >= 0 && quizBtns[ci]) quizBtns[ci].classList.add("opt-glow");
+      ohFb("quiz-fb", "Tap the glowing one! ⭐");
+    } else {
+      ohFb("quiz-fb", "Try again! 💪");
+    }
   }
 }
 

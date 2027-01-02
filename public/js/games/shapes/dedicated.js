@@ -103,6 +103,9 @@ function nextPattern() {
     if (!opts.includes(o)) opts.push(o);
   }
   renderOptions("pp-options", shuffle(opts), answerPattern, patOpt);
+  /* Tier-2 fix: spoken prompts for pre-readers. The answers are emoji, so the
+     confirmation stays generic (speech skips emoji glyphs). */
+  speak("What comes next in the pattern?");
 }
 
 function patOpt(v, i) {
@@ -118,7 +121,7 @@ function patOpt(v, i) {
 }
 
 function answerPattern(item, btn, e) {
-  answerTap({ fb: "pp-fb", okMsg: pick(PRAISE), wrongMsg: "Say the pattern out loud! 🗣️",
+  answerTap({ fb: "pp-fb", okMsg: pick(PRAISE), wrongMsg: "Say the pattern out loud! 🗣️", speakOk: "Yes! Pattern complete!",
     reveal() { const q = document.querySelector("#pp-row .q"); if (q) { q.classList.remove("q"); q.textContent = ppAnswer; q.style.background = "rgba(255,255,255,0.7)"; q.style.border = "4px solid rgba(255,255,255,0.8)"; } },
     delay: 1400,
     advance: () => { ppRound++; ppRound > PP_ROUNDS ? winGame("Patterns are easy for you! 🎊", winSub("Pattern pro! 🌟")) : nextPattern(); } },
@@ -157,6 +160,7 @@ function nextOdd() {
     b.onclick = (e) => tapOdd(i === oddPos, b, e);
     grid.appendChild(b);
   }
+  speak("Find the one that is different!");
 }
 
 function tapOdd(isOdd, btn, e) {
@@ -166,6 +170,7 @@ function tapOdd(isOdd, btn, e) {
     sndYay();
     addStar(e);
     yayFb("oo-fb", `Found it! ${pick(PRAISE)}`);
+    speak("You found it! Great eyes!");
     btn.classList.add("found");
     later(() => {
       ooRound++;

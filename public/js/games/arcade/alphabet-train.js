@@ -488,6 +488,7 @@ function atrnFinish() {
   run.score += ARCADE_SHELL.FINISH_BONUS;   /* level completion bonus */
   const acc = ARCADE_SHELL.accPct(run.correct, run.wrong);
   const starN = ARCADE_SHELL.starN(acc);
+  ARCADE_SHELL.awardHub("screen-alphabet-train", starN);
   const isNewBest = run.score > (atrnStore.best[run.mode] || 0);
   if (isNewBest) atrnStore.best[run.mode] = run.score;
   atrnStore.wins++;

@@ -41,8 +41,12 @@
 
     <footer class="app-footer">
       <div class="total-stars">⭐ Total Stars: <span class="star-count">0</span></div>
-      <div class="footer-chips"><span>🎮 180 Games</span><span>📴 Works Offline</span><span>🆓 No Sign-Up</span></div>
-      <button type="button" class="parent-reset" onclick="resetProgress()">🔒 Parent: Reset Progress</button>
+      <div class="footer-chips"><span>🎮 <span class="js-games-count">186</span> Games</span><span>📴 Works Offline</span><span>🆓 No Sign-Up</span></div>
+      <!-- One gated door to everything grown-up: stats, screen-time limit,
+           volume, usage-data consent and (inside the panel) the reset. The
+           Tier-3 hold-to-confirm gate modal moved to app-shell.html so it
+           works from every screen. -->
+      <button type="button" class="parent-reset" onclick="openGrownUps()">🔒 For Grown-Ups: Stats &amp; Limits</button>
       <p class="footer-tagline">Made with 💖 for little learners.</p>
     </footer>
   </div>

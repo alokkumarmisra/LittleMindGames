@@ -22,9 +22,15 @@ test("Node server renders the app and serves modular routes", async (t) => {
   assert.match(html, /id="screen-welcome"/);
   assert.match(html, /src="js\/features\/core\.js"/);
   assert.doesNotMatch(html, /\{\{(?:styles|screens|scripts)\}\}/);
-  /* Google Tag Manager must stay wired into the shell (added back per 0d0a6de) */
-  assert.match(html, /googletagmanager\.com\/gtm\.js\?id=GTM-W3QBHLXG/);
+  /* Google Tag Manager is CONSENT-GATED (backlog fix): the shell must NOT
+     carry a static container tag anymore (it tracked minors with no gate).
+     The dataLayer stub stays, and analytics.js injects the container only
+     after a grown-up opts in. */
+  assert.doesNotMatch(html, /googletagmanager\.com\/gtm\.js/);
   assert.match(html, /window\.dataLayer/);
+  const analytics = await (await fetch(`${base}/js/features/analytics.js`)).text();
+  assert.match(analytics, /GTM-W3QBHLXG/);
+  assert.match(analytics, /function injectGtmContainer/);
 
   const health = await fetch(`${base}/api/health`);
   assert.equal(health.status, 200);

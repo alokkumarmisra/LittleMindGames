@@ -1043,6 +1043,15 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .more-games-link:hover { filter: brightness(1.03); transform: translateY(-1px); }
 .more-games-link:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(122, 63, 208, .18), 0 3px 8px rgba(52, 75, 115, .12); }
+/* Tier-3 fix: secondary-link row on the welcome screen (Daily / Game Zone /
+   More) so the retention loop is discoverable from the first screen. */
+.welcome-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+}
 
 /* ---------------- SCREEN 2: CATEGORIES (HOME) ---------------- */
 #screen-home {

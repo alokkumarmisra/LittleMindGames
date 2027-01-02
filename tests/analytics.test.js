@@ -74,11 +74,6 @@ function buildDom() {
       w.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
       w.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} };
       w.CSS = w.CSS || {}; w.CSS.supports = w.CSS.supports || (() => true);
-      /* Consent-gated analytics (backlog fix): usage data is OPT-IN, so seed
-         the grown-up consent flag — this test verifies tracking works once a
-         grown-up has enabled it. The silent-when-absent test below builds its
-         own DOM without the seed and asserts nothing is pushed. */
-      w.localStorage.setItem("littlemindgames-progress-v1", JSON.stringify({ analyticsConsent: true }));
     },
   });
   return { dom, errors };

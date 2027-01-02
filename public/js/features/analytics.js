@@ -4,12 +4,10 @@
    addStar and winGame) and BEFORE bootstrap.js (so the very first show() is
    already tracked).
 
-   The GTM container is CONSENT-GATED (backlog fix: the old static tag in
-   app-shell.html tracked minors with no gate). analytics.js now injects it
-   only after a grown-up opts in under "For Grown-Ups" (analyticsConsent in
-   localStorage); until then push() is a no-op — no analytics data leaves the
-   device. The dataLayer stub stays in app-shell.html: it is harmless offline
-   and lets events queue from the moment consent exists.
+   Tracking is ALWAYS ON: analytics.js injects the GTM container on every page
+   load and push() sends every event unconditionally. The dataLayer stub in
+   app-shell.html is harmless offline and lets events queue until the container
+   script arrives.
    Because every "page" here is a div that show() swaps in place, the browser
    never navigates and GTM sees no page views on its own — this module pushes
    one event per view/game action so the GTM/GA4 container gets complete
@@ -36,17 +34,13 @@ window.trackArcadeWin = function () {};
   if (typeof window.dataLayer === "undefined") return;
 
   function push(obj) {
-    /* OPT-IN: usage data flows only after a grown-up enabled it in the
-       For Grown-Ups panel. Everything else stays on the device. */
-    if (typeof analyticsConsent === "undefined" || analyticsConsent !== true) return;
     try { window.dataLayer.push(obj); } catch (e) { /* never break the app */ }
   }
 
-  /* The GTM container tag, injected only with consent (bootstrap calls this
-     after loadProgress; the consent toggle calls it again when switched on). */
+  /* The GTM container tag, injected on every page load (bootstrap calls this
+     once at startup; the guard keeps a second call from double-loading). */
   const GTM_ID = "GTM-W3QBHLXG";
   function injectGtmContainer() {
-    if (typeof analyticsConsent === "undefined" || analyticsConsent !== true) return;
     if (window.__gtmLoaded) return;
     window.__gtmLoaded = true;
     try {

@@ -2,11 +2,9 @@
 <html lang="en">
 <head>
 <!-- Google Tag Manager -->
-<!-- CONSENT-GATED (backlog fix): the container script is NOT loaded here
-     anymore (the old static tag tracked minors with no gate). analytics.js
-     injects it only after a grown-up opts in under "For Grown-Ups"; the
-     dataLayer stub stays — harmless offline, and events queue from the moment
-     consent exists. -->
+<!-- The container script is NOT loaded here statically: analytics.js injects
+     it on every page load. The dataLayer stub stays — harmless offline, and
+     events queue until the container arrives. -->
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -32,9 +30,8 @@
 {{styles}}
 </head>
 <body>
-<!-- The GTM noscript iframe was removed with the consent gate: consent
-     cannot be expressed without JavaScript, and the app does not run without
-     it anyway — so there is no non-JS visitor for the tag to serve. -->
+<!-- No GTM noscript iframe: the app does not run without JavaScript anyway,
+     so there is no non-JS visitor for the tag to serve. -->
 <noscript><div style="padding:16px;margin:12px;background:#fff3cd;color:#5c3b00;border-radius:12px;font-family:Arial,sans-serif;text-align:center;">Little Mind Games needs JavaScript turned on to play.</div></noscript>
 
 <!-- ========== MASTER SHELL: HEADER ==========

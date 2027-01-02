@@ -1763,7 +1763,6 @@
   }
   .gu-row input[type="range"] { accent-color: #9457e8; min-height: 44px; }
   .gu-note { margin: 8px 0 0; font-size: 12px; line-height: 1.45; color: #6b7a99; }
-  .gu-consent-row input[type="checkbox"] { width: 22px; height: 22px; accent-color: #58c878; flex: none; }
   .gu-danger .parent-reset { margin: 4px auto 0; }
 
   .break-overlay {

@@ -8,7 +8,7 @@
   </div>
   <div class="grownup-inner">
     <h2 class="more-title"><span aria-hidden="true">🔒</span> For Grown-Ups</h2>
-    <p class="grownup-sub">Play stats, screen-time limits and privacy — everything here is stored only on this device.</p>
+    <p class="grownup-sub">Play stats, screen-time limits and volume — everything here is stored only on this device.</p>
 
     <section class="more-card" aria-labelledby="gu-stats-title">
       <h3 class="more-card-title" id="gu-stats-title">📊 Play Stats</h3>
@@ -47,18 +47,9 @@
       <p class="gu-note">Controls sound effects, music and the helper voice together. The Sound and Music buttons still switch each off individually.</p>
     </section>
 
-    <section class="more-card" aria-labelledby="gu-consent-title">
-      <h3 class="more-card-title" id="gu-consent-title">📈 Usage Data</h3>
-      <label class="gu-row gu-consent-row" for="gu-consent">
-        <input type="checkbox" id="gu-consent" onchange="setAnalyticsConsent(this.checked)">
-        <span>Share anonymous usage data</span>
-      </label>
-      <p class="gu-note">Off by default. When on, the app reports which screens and games were used and for how long (no names, no personal data) to help improve Little Mind Games. Turning it off stops reporting immediately.</p>
-    </section>
-
     <section class="more-card gu-danger" aria-labelledby="gu-reset-title">
       <h3 class="more-card-title" id="gu-reset-title">🔄 Start Fresh</h3>
-      <p class="gu-note">Resetting erases stars, completed games, certificate progress and the settings above (volume, limit, usage-data consent). The usual 3-second hold confirms it.</p>
+      <p class="gu-note">Resetting erases stars, completed games, certificate progress and the settings above (volume, limit). The usual 3-second hold confirms it.</p>
       <div class="button-container">
         <button type="button" class="parent-reset" onclick="resetProgress()">🔒 Reset all progress</button>
       </div>
